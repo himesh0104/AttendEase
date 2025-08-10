@@ -1,97 +1,25 @@
-# AttendEase
+# AttendEase Flutter
 
-A modern attendance management system built with React and Node.js.
-
-## Project Structure
-
-```
-ATTENDEASE/
-├── AttendEase/           # Frontend React application
-├── attendease-backend/   # Backend Node.js server
-└── README.md            # This file
-```
+A Flutter version of the AttendEase app for web, Android, and iOS.
 
 ## Getting Started
 
-### Prerequisites
+1. Install Flutter: https://flutter.dev/docs/get-started/install
+2. Run `flutter pub get` to install dependencies.
+3. Run `flutter run -d chrome` for web, or use an emulator/device for Android/iOS.
 
-- Node.js (v16 or higher)
-- npm or yarn
-- Git
+## Project Structure
 
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/ATTENDEASE.git
-cd ATTENDEASE
-```
-
-2. Install frontend dependencies:
-```bash
-cd AttendEase
-npm install
-```
-
-3. Install backend dependencies:
-```bash
-cd ../attendease-backend
-npm install
-```
-
-### Running the Application
-
-1. Start the backend server:
-```bash
-cd attendease-backend
-npm start
-```
-
-2. Start the frontend development server:
-```bash
-cd AttendEase
-npm run dev
-```
-
-The frontend will be available at `http://localhost:5173` and the backend at `http://localhost:3000`.
+- `lib/` - Main source code
+- `assets/` - Images and fonts
+- `test/` - Tests
 
 ## Features
+- Authentication (login/signup)
+- Dashboard
+- Modular structure for admin, faculty, student
+- API integration
 
-- User authentication and authorization
-- Attendance tracking and management
-- Real-time updates
-- Responsive design
-- Admin dashboard
-- Report generation
+---
 
-## Tech Stack
-
-### Frontend
-- React
-- Vite
-- Tailwind CSS
-- Shadcn UI
-
-### Backend
-- Node.js
-- Express
-- Prisma
-- PostgreSQL
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Contact
-
-Your Name - your.email@example.com
-
-Project Link: [https://github.com/yourusername/ATTENDEASE](https://github.com/yourusername/ATTENDEASE) 
+This project is a work in progress. Migrate features from the original React/Node app as needed. 
