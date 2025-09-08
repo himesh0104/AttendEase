@@ -1,0 +1,441 @@
+import { useState } from 'react';
+import { useStudent } from '../../contexts/StudentContext';
+import { Card } from '../ui/card';
+import { Button } from '../ui/button';
+import { XCircle,
+  Filter,
+  Download,
+  Search,
+  ChevronDown,
+  Loader2,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  FileText } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+
+const ITEMS_PER_PAGE = 10;
+
+const ScanHistoryTab = () => {
+  const { courses, scanHistory, loading, exportScanHistory } = useStudent();
+  const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCourse, setSelectedCourse] = useState('all');
+  const [dateRange, setDateRange] = useState({ start: '', end: '' });
+  const [exporting, setExporting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState({ key: 'timestamp', direction: 'desc' });
+  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+      </div>
+    );
+  }
+
+  // Calculate summary statistics
+  const summary = scanHistory.reduce((acc, record) => {
+    acc.total++;
+    acc[record.status.toLowerCase()]++;
+    return acc;
+  }, { total: 0, present: 0, absent: 0, late: 0 });
+
+  const getStatusColor = (status) => {
+    switch (status.toLowerCase()) {
+      case 'present':
+        return 'text-green-400 bg-green-500/20';
+      case 'absent':
+        return 'text-red-400 bg-red-500/20';
+      case 'late':
+        return 'text-yellow-400 bg-yellow-500/20';
+      default:
+        return 'text-purple-400 bg-purple-500/20';
+    }
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status.toLowerCase()) {
+      case 'present':
+        return <CheckCircle className="h-4 w-4" />;
+      case 'absent':
+        return <XCircle className="h-4 w-4" />;
+      case 'late':
+        return <AlertCircle className="h-4 w-4" />;
+      default:
+        return null;
+    }
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Invalid Date';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return 'Invalid Date';
+    return date.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
+  const formatTime = (dateString) => {
+    if (!dateString) return 'Invalid Time';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return 'Invalid Time';
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const handleExport = async (format) => {
+    try {
+      setExporting(true);
+      const data = await exportScanHistory(format);
+      const blob = new Blob([data], {
+        type: format === 'csv' ? 'text/csv' : 'application/json'
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scan-history-${new Date().toISOString().split('T')[0]}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success(`Scan history exported as ${format.toUpperCase()}`);
+      setShowExportMenu(false);
+    } catch (error) {
+      toast.error('Failed to export scan history');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleSort = (key) => {
+    setSortConfig(prev => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
+    }));
+  };
+
+  const filteredHistory = scanHistory
+    .filter(scan => {
+      if (filter !== 'all' && scan.status.toLowerCase() !== filter) return false;
+      if (selectedCourse !== 'all' && scan.courseId !== selectedCourse) return false;
+      if (dateRange.start && new Date(scan.date) < new Date(dateRange.start)) return false;
+      if (dateRange.end && new Date(scan.date) > new Date(dateRange.end)) return false;
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      return (
+        scan.course?.code.toLowerCase().includes(query) ||
+        scan.course?.name.toLowerCase().includes(query)
+      );
+    }
+    return true;
+    })
+    .sort((a, b) => {
+      if (sortConfig.key === 'timestamp') {
+        return sortConfig.direction === 'asc'
+          ? new Date(a.date) - new Date(b.date)
+          : new Date(b.date) - new Date(a.date);
+      }
+      return sortConfig.direction === 'asc'
+        ? a[sortConfig.key]?.localeCompare(b[sortConfig.key])
+        : b[sortConfig.key]?.localeCompare(a[sortConfig.key]);
+    });
+
+  const totalPages = Math.ceil(filteredHistory.length / ITEMS_PER_PAGE);
+  const paginatedHistory = filteredHistory.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card className="p-4 bg-white/5 backdrop-blur-sm border-white/10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-purple-200">Total Records</p>
+              <p className="text-2xl font-semibold text-white">{summary.total}</p>
+            </div>
+            <Calendar className="h-8 w-8 text-purple-400" />
+          </div>
+        </Card>
+        <Card className="p-4 bg-white/5 backdrop-blur-sm border-white/10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-purple-200">Present</p>
+              <p className="text-2xl font-semibold text-green-400">{summary.present}</p>
+            </div>
+            <CheckCircle className="h-8 w-8 text-green-400" />
+          </div>
+        </Card>
+        <Card className="p-4 bg-white/5 backdrop-blur-sm border-white/10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-purple-200">Absent</p>
+              <p className="text-2xl font-semibold text-red-400">{summary.absent}</p>
+            </div>
+            <XCircle className="h-8 w-8 text-red-400" />
+          </div>
+        </Card>
+        <Card className="p-4 bg-white/5 backdrop-blur-sm border-white/10">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-purple-200">Late</p>
+              <p className="text-2xl font-semibold text-yellow-400">{summary.late}</p>
+            </div>
+            <AlertCircle className="h-8 w-8 text-yellow-400" />
+          </div>
+        </Card>
+      </div>
+
+      {/* Header with filters */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <h3 className="text-xl font-semibold text-white">Attendance History</h3>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={filter === 'all' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setFilter('all')}
+            className="text-purple-200"
+          >
+            All
+          </Button>
+          <Button
+            variant={filter === 'present' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setFilter('present')}
+            className="text-purple-200"
+          >
+            Present
+          </Button>
+          <Button
+            variant={filter === 'absent' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setFilter('absent')}
+            className="text-purple-200"
+          >
+            Absent
+          </Button>
+          <Button
+            variant={filter === 'late' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setFilter('late')}
+            className="text-purple-200"
+          >
+            Late
+          </Button>
+        </div>
+      </div>
+
+      {/* Search and filters */}
+      <Card className="p-4 bg-white/5 backdrop-blur-sm border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-400" />
+            <input
+              type="text"
+              placeholder="Search by course..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-3 py-2 rounded-md bg-white/5 border border-white/10 text-white placeholder-purple-200/50"
+            />
+          </div>
+          <div className="relative">
+            <select
+              value={selectedCourse}
+              onChange={(e) => setSelectedCourse(e.target.value)}
+              className="w-full pl-3 pr-10 py-2 rounded-md bg-white/5 border border-white/10 text-white appearance-none"
+            >
+              <option value="all">All Courses</option>
+              {courses?.map(course => (
+                <option key={course.id} value={course.id}>
+                  {course.code} - {course.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-400 pointer-events-none" />
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={dateRange.start}
+              onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+              className="w-full px-3 py-2 rounded-md bg-white/5 border border-white/10 text-white"
+            />
+            <input
+              type="date"
+              value={dateRange.end}
+              onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+              className="w-full px-3 py-2 rounded-md bg-white/5 border border-white/10 text-white"
+            />
+          </div>
+        </div>
+      </Card>
+
+      {/* Export button with menu */}
+      <div className="flex justify-end">
+        <div className="relative">
+        <Button
+          variant="ghost"
+          className="text-purple-200 hover:text-white hover:bg-white/10"
+            onClick={() => setShowExportMenu(!showExportMenu)}
+            disabled={exporting}
+        >
+            {exporting ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+          <Download className="h-4 w-4 mr-2" />
+            )}
+            {exporting ? 'Exporting...' : 'Export History'}
+        </Button>
+          {showExportMenu && !exporting && (
+            <div className="absolute right-0 mt-2 w-48 bg-white/10 backdrop-blur-sm border border-white/10 rounded-md shadow-lg z-10">
+              <div className="py-1">
+                <button
+                  className="w-full px-4 py-2 text-left text-sm text-white hover:bg-white/10 flex items-center"
+                  onClick={() => handleExport('csv')}
+                >
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  Export as CSV
+                </button>
+                <button
+                  className="w-full px-4 py-2 text-left text-sm text-white hover:bg-white/10 flex items-center"
+                  onClick={() => handleExport('pdf')}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Export as PDF
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Scan history list */}
+      <div className="space-y-4">
+        {filteredHistory.length > 0 ? (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="text-left text-purple-200 border-b border-white/10">
+                    <th className="pb-3">
+                      <button
+                        className="flex items-center gap-1 hover:text-white"
+                        onClick={() => handleSort('timestamp')}
+                      >
+                        Date/Time
+                        <ArrowUpDown className="h-4 w-4" />
+                      </button>
+                    </th>
+                    <th className="pb-3">
+                      <button
+                        className="flex items-center gap-1 hover:text-white"
+                        onClick={() => handleSort('course')}
+                      >
+                        Course
+                        <ArrowUpDown className="h-4 w-4" />
+                      </button>
+                    </th>
+                    <th className="pb-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedHistory.map(scan => {
+                    const course = courses.find(c => c.id === scan.courseId);
+                    const cls = scan.classContext;
+                    return (
+                      <tr key={scan.id} className="border-b border-white/10">
+                        <td className="py-4">
+                          <div className="flex flex-col">
+                            <span className="text-white">{formatDate(scan.date)}</span>
+                            <span className="text-sm text-purple-200">{formatTime(scan.date)}</span>
+                          </div>
+                        </td>
+                        <td className="py-4">
+                          <span>
+                            {cls?.name ? `${cls.name}${course?.name ? ` (${course.name})` : ''}` : `${course.code} - ${course.name}`}
+                          </span>
+                        </td>
+                        <td className="py-4">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(scan.status)}`}>
+                      {getStatusIcon(scan.status)}
+                      <span className="ml-1">
+                        {scan.status.charAt(0).toUpperCase() + scan.status.slice(1)}
+                      </span>
+                    </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+                </tbody>
+              </table>
+              </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between mt-4">
+                <div className="text-sm text-purple-200">
+                  Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, filteredHistory.length)} of {filteredHistory.length} records
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="text-purple-200"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                    className="text-purple-200"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <Card className="p-8 bg-white/5 backdrop-blur-sm border-white/10">
+            <div className="text-center">
+              <Calendar className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-white mb-2">
+                No Attendance Records Found
+              </h3>
+              <p className="text-purple-200">
+                {filter === 'all'
+                  ? "You don't have any attendance records yet."
+                  : `No ${filter} attendance records found.`}
+              </p>
+            </div>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ScanHistoryTab;
+import { CheckCircle } from 'lucide-react';
+import { Calendar } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { Filter } from 'lucide-react';
+import { Download } from 'lucide-react'; 

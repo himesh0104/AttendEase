@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Deep blue/purple gradient background */
+    --background: 235 60% 10%;
+    --foreground: 0 0% 98%;
+    --card: 235 60% 14%;
+    --card-foreground: 0 0% 98%;
+    --popover: 235 60% 14%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 259 100% 67%; /* #7c3aed (purple-500) */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 100% 61%; /* #2563eb (blue-600) */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 235 30% 18%;
+    --muted-foreground: 235 10% 70%;
+    --accent: 259 100% 67%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 235 30% 18%;
+    --input: 235 30% 18%;
+    --ring: 259 100% 67%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 235 60% 10%;
+    --foreground: 0 0% 98%;
+    --card: 235 60% 14%;
+    --card-foreground: 0 0% 98%;
+    --popover: 235 60% 14%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 259 100% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 100% 61%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 235 30% 18%;
+    --muted-foreground: 235 10% 70%;
+    --accent: 259 100% 67%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 235 30% 18%;
+    --input: 235 30% 18%;
+    --ring: 259 100% 67%;
+  }
+
+  * {
+    @apply border-[hsl(var(--border))];
+  }
+  body {
+    @apply bg-[hsl(var(--background))] text-[hsl(var(--foreground))];
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Custom Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-in-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+/* Custom Selection */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Custom styles for the login page */
+.glass-card {
+  background-color: rgba(var(--background), 0.9);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-gradient {
+  background: linear-gradient(to bottom right, rgba(17, 24, 39, 0.9) 0%, rgba(31, 41, 55, 0.9) 100%);
+}
+
+.input-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #6366f1;
+  border-color: #6366f1;
+}
+
+.button-hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 0 0 20px rgba(99, 102, 241, 0.2); /* hover:shadow-lg and hover:shadow-indigo-500/20 */
+}
+
+.click-animation {
+  transition: transform 0.2s ease-in-out;
+  transform: scale(0.98);
+}
+
+.tab-hover {
+  background-color: rgba(31, 41, 55, 0.5); /* hover:bg-gray-800/50 */
+}
+
+/* Card styling for admin pages */
+.card {
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.45);
+  transition: all 0.3s ease;
+} 
