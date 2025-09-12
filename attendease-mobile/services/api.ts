@@ -1,8 +1,14 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 
-// Base API configuration
-const API_BASE_URL = 'http://10.197.34.198:5000/api'; // Backend URL - using local IP for mobile
+// Use EXPO_PUBLIC_API_URL if defined, otherwise fallback
+const API_BASE_URL =
+  Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL ||
+  (Platform.OS === 'android'
+    ? 'http://10.0.2.2:5000/api' // Android emulator
+    : 'http://10.186.250.198:5000/api'); // Device LAN IP
 
 // Create axios instance
 const api = axios.create({
@@ -10,8 +16,23 @@ const api = axios.create({
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
+    Accept: 'application/json',
   },
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      await AsyncStorage.removeItem('token');
+      console.warn('⚠️ Token expired. Redirect to login.');
+    }
+    if (error.response?.status === 403) {
+      console.warn('⚠️ 403 Forbidden. Maybe token is missing or invalid.', error.response.data);
+    }
+    return Promise.reject(error);
+  }
+);
 
 // Request interceptor to add auth token
 api.interceptors.request.use(
@@ -26,23 +47,42 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle errors
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid
-      await AsyncStorage.removeItem('token');
-      // You might want to redirect to login here
-    }
-    return Promise.reject(error);
+// Role utilities
+const ROLE_KEY = 'role';
+
+const setStoredRole = async (role: string | undefined) => {
+  if (!role) return;
+  try {
+    await AsyncStorage.setItem(ROLE_KEY, role);
+  } catch {}
+};
+
+const getStoredRole = async (): Promise<string | null> => {
+  try {
+    return await AsyncStorage.getItem(ROLE_KEY);
+  } catch {
+    return null;
   }
-);
+};
+
+const ensureRole = async (requiredRole: 'STUDENT' | 'FACULTY' | 'ADMIN') => {
+  let role = await getStoredRole();
+  if (!role) {
+    try {
+      const me = await api.get('/auth/me');
+      role = me.data?.role || me.data?.data?.role || null;
+      if (role) await setStoredRole(role);
+    } catch {
+      // ignore, will fail the check below
+    }
+  }
+  if (role !== requiredRole) {
+    throw new Error(`Forbidden: requires ${requiredRole} role`);
+  }
+};
 
 // Auth Service
 export const authService = {
@@ -50,6 +90,15 @@ export const authService = {
     try {
       console.log('Mobile login request:', { email, password: '[REDACTED]' });
       const response = await api.post('/auth/login', { email, password });
+
+      // ✅ Store token after login
+      if (response.data?.token) {
+        await AsyncStorage.setItem('token', response.data.token);
+      }
+      // ✅ Store role for guarding API calls
+      const loginRole = response.data?.data?.role || response.data?.role;
+      await setStoredRole(loginRole);
+
       console.log('Mobile login response:', response.data);
       return response.data;
     } catch (error: any) {
@@ -57,18 +106,14 @@ export const authService = {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status,
-        config: error.config
+        config: error.config,
       });
-      
+
       if (error.code === 'ECONNREFUSED' || error.message.includes('Network Error')) {
         throw new Error('Cannot connect to server. Please check your internet connection and try again.');
       }
-      
-      if (error.response?.data?.message) {
-        throw new Error(error.response.data.message);
-      }
-      
-      throw new Error(error.message || 'Login failed');
+
+      throw new Error(error.response?.data?.message || error.message || 'Login failed');
     }
   },
 
@@ -83,33 +128,32 @@ export const authService = {
         message: error.message,
         response: error.response?.data,
         status: error.response?.status,
-        config: error.config
+        config: error.config,
       });
-      
+
       if (error.code === 'ECONNREFUSED' || error.message.includes('Network Error')) {
         throw new Error('Cannot connect to server. Please check your internet connection and try again.');
       }
-      
-      if (error.response?.data?.message) {
-        throw new Error(error.response.data.message);
-      }
-      
-      throw new Error(error.message || 'Signup failed. Please try again.');
+
+      throw new Error(error.response?.data?.message || error.message || 'Signup failed. Please try again.');
     }
   },
 
   getCurrentUser: async () => {
-    try {
-      const response = await api.get('/auth/me');
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Failed to get user data');
-    }
-  },
+  try {
+    const response = await api.get('/auth/me');
+    const meRole = response.data?.role || response.data?.data?.role;
+    await setStoredRole(meRole);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to get user data');
+  }
+},
 
   logout: async () => {
     try {
       await AsyncStorage.removeItem('token');
+      await AsyncStorage.removeItem(ROLE_KEY);
       return { success: true };
     } catch (error) {
       throw new Error('Logout failed');
@@ -122,6 +166,7 @@ export const studentService = {
   // Get student profile
   getProfile: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/profile');
       console.log('[API] Student profile response:', response.data);
       return response.data;
@@ -134,6 +179,7 @@ export const studentService = {
   // Update student profile
   updateProfile: async (profileData: any) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.put('/student/profile', profileData);
       console.log('[API] Update profile response:', response.data);
       return response.data;
@@ -146,6 +192,7 @@ export const studentService = {
   // Get student courses
   getCourses: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/courses');
       console.log('[API] Student courses response:', response.data);
       return response.data;
@@ -158,6 +205,7 @@ export const studentService = {
   // Get attendance records
   getAttendance: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/attendance');
       console.log('[API] Student attendance response:', response.data);
       return response.data;
@@ -170,6 +218,7 @@ export const studentService = {
   // Get scan history
   getScanHistory: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/scan-history');
       console.log('[API] Scan history response:', response.data);
       return response.data;
@@ -182,6 +231,7 @@ export const studentService = {
   // Get attendance statistics
   getStatistics: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/statistics');
       console.log('[API] Student statistics response:', response.data);
       return response.data;
@@ -194,8 +244,9 @@ export const studentService = {
   // Export scan history
   exportScanHistory: async (format = 'csv') => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get(`/student/scan-history/export?format=${format}`, {
-        responseType: 'blob'
+        responseType: 'blob',
       });
       console.log('[API] Export scan history response:', response.data);
       return response.data;
@@ -208,6 +259,7 @@ export const studentService = {
   // Mark attendance (using scan-qr endpoint)
   markAttendance: async (sessionId: string) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post('/student/scan-qr', { sessionId });
       console.log('[API] Mark attendance response:', response.data);
       return response.data;
@@ -223,6 +275,7 @@ export const studentService = {
   // Submit leave request
   submitLeaveRequest: async (data: any) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post('/student/leave-requests', data);
       console.log('[API] Submit leave request response:', response.data);
       return response.data;
@@ -235,6 +288,7 @@ export const studentService = {
   // Get all available courses
   getAllCourses: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/all-courses');
       console.log('[API] All courses response:', response.data);
       return response.data;
@@ -247,6 +301,7 @@ export const studentService = {
   // Request enrollment in a course
   requestEnrollment: async (courseId: string) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post('/student/enroll', { courseId });
       console.log('[API] Request enrollment response:', response.data);
       return response.data;
@@ -259,6 +314,7 @@ export const studentService = {
   // Get announcements for student
   getAnnouncements: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/announcements');
       console.log('[API] Student announcements response:', response.data);
       return response.data;
@@ -271,6 +327,7 @@ export const studentService = {
   // Get leave requests for student
   getLeaveRequests: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/leave-requests');
       console.log('[API] Student leave requests response:', response.data);
       return response.data;
@@ -283,6 +340,7 @@ export const studentService = {
   // Create a new leave request
   createLeaveRequest: async (leaveRequestData: any) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post('/student/leave-requests', leaveRequestData);
       console.log('[API] Create leave request response:', response.data);
       return response.data;
@@ -295,6 +353,7 @@ export const studentService = {
   // Get today's scheduled classes
   getTodayClasses: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/today-classes');
       console.log('[API] Today classes response:', response.data);
       return response.data;
@@ -307,6 +366,7 @@ export const studentService = {
   // Get upcoming scheduled classes
   getUpcomingClasses: async () => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.get('/student/upcoming-classes');
       console.log('[API] Upcoming classes response:', response.data);
       return response.data;
@@ -319,6 +379,7 @@ export const studentService = {
   // Bookmark an announcement
   bookmarkAnnouncement: async (announcementId: string) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post(`/student/announcements/${announcementId}/bookmark`);
       console.log('[API] Bookmark announcement response:', response.data);
       return response.data;
@@ -331,6 +392,7 @@ export const studentService = {
   // Unbookmark an announcement
   unbookmarkAnnouncement: async (announcementId: string) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.delete(`/student/announcements/${announcementId}/bookmark`);
       console.log('[API] Unbookmark announcement response:', response.data);
       return response.data;
@@ -343,6 +405,7 @@ export const studentService = {
   // Legacy method for QR scanning (keeping for backward compatibility)
   scanQRCode: async (qrData: any) => {
     try {
+      await ensureRole('STUDENT');
       const response = await api.post('/student/scan-qr', qrData);
       console.log('[API] QR scan response:', response.data);
       return response.data;
@@ -357,133 +420,141 @@ export const studentService = {
 export const facultyService = {
   getProfile: async () => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.get('/faculty/profile');
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to get profile');
     }
   },
 
   getClasses: async () => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.get('/faculty/classes');
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to get classes');
     }
   },
 
   getAttendance: async (classId?: string) => {
     try {
+      await ensureRole('FACULTY');
       const url = classId ? `/faculty/attendance/${classId}` : '/faculty/attendance';
       const response = await api.get(url);
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to get attendance');
     }
   },
 
   markAttendance: async (attendanceData: any) => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.post('/faculty/mark-attendance', attendanceData);
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to mark attendance');
     }
   },
-
+  
   getAnalytics: async () => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.get('/faculty/analytics');
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to get analytics');
     }
   },
-
+  
   createAnnouncement: async (announcementData: any) => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.post('/faculty/announcements', announcementData);
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to create announcement');
     }
   },
-
+  
   getLeaveRequests: async () => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.get('/faculty/leave-requests');
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to get leave requests');
     }
   },
-
+  
   approveLeaveRequest: async (requestId: string, status: string) => {
     try {
+      await ensureRole('FACULTY');
       const response = await api.put(`/faculty/leave-requests/${requestId}`, { status });
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.response?.data?.message || 'Failed to update leave request');
     }
   },
-};
+  };
+  
+  // Admin Service
+  export const adminService = {
+    getUsers: async () => {
+      try {
+        const response = await api.get('/admin/users');
+        return response.data;
+      } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Failed to get users');
+      }
+    },
+  
+    createUser: async (userData: any) => {
+  try {
+    const response = await api.post('/admin/users', userData);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to create user');
+  }
+},
+  
+    updateUser: async (userId: string, userData: any) => {
+  try {
+    const response = await api.put(`/admin/users/${userId}`, userData);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to update user');
+  }
+},
 
-// Admin Service
-export const adminService = {
-  getUsers: async () => {
-    try {
-      const response = await api.get('/admin/users');
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to get users');
-    }
-  },
-
-  createUser: async (userData: any) => {
-    try {
-      const response = await api.post('/admin/users', userData);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to create user');
-    }
-  },
-
-  updateUser: async (userId: string, userData: any) => {
-    try {
-      const response = await api.put(`/admin/users/${userId}`, userData);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to update user');
-    }
-  },
-
-  deleteUser: async (userId: string) => {
-    try {
-      const response = await api.delete(`/admin/users/${userId}`);
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to delete user');
-    }
-  },
-
-  getDepartments: async () => {
-    try {
-      const response = await api.get('/admin/departments');
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to get departments');
-    }
-  },
-
-  getAnalytics: async () => {
-    try {
-      const response = await api.get('/admin/analytics');
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data?.message || 'Failed to get analytics');
-    }
-  },
-};
-
-export default api; 
+deleteUser: async (userId: string) => {
+  try {
+    const response = await api.delete(`/admin/users/${userId}`);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || 'Failed to delete user');
+  }
+},
+  
+    getDepartments: async () => {
+      try {
+        const response = await api.get('/admin/departments');
+        return response.data;
+      } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Failed to get departments');
+      }
+    },
+  
+    getAnalytics: async () => {
+      try {
+        const response = await api.get('/admin/analytics');
+        return response.data;
+      } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Failed to get analytics');
+      }
+    },
+  };
+  
+  export default api;

@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { studentService } from '../services/api';
 import Toast from 'react-native-toast-message';
+import { useAuth } from './AuthContext';
 
 interface Course {
   id: string;
@@ -108,6 +109,7 @@ interface StudentProviderProps {
 }
 
 export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) => {
+  const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
@@ -121,8 +123,19 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
+  const isStudent = user?.role === 'STUDENT';
+  const requireStudent = (): boolean => {
+    if (!isStudent) {
+      // Avoid spamming: show a concise message
+      Toast.show({ type: 'info', text1: 'Faculty account', text2: 'Student features are hidden', visibilityTime: 1500 });
+      return false;
+    }
+    return true;
+  };
+
   const fetchProfile = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getProfile();
       if (response.success) {
@@ -142,6 +155,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchCourses = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getCourses();
       if (response.success) {
@@ -161,6 +175,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchAttendance = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getAttendance();
       if (response.success) {
@@ -180,6 +195,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchScanHistory = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getScanHistory();
       if (response.success) {
@@ -199,6 +215,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchAnnouncements = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getAnnouncements();
       if (response.success) {
@@ -218,6 +235,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchLeaveRequests = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getLeaveRequests();
       if (response.success) {
@@ -268,6 +286,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const submitLeaveRequest = async (leaveData: any) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.submitLeaveRequest(leaveData);
       if (response.success) {
@@ -292,6 +311,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const scanQRCode = async (qrData: any) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.scanQRCode(qrData);
       if (response.success) {
@@ -318,6 +338,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
   // New API methods from web app integration
   const updateProfile = async (profileData: any) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.updateProfile(profileData);
       if (response.success) {
@@ -342,6 +363,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchAllCourses = async (): Promise<any[]> => {
     try {
+      if (!requireStudent()) return [];
       setLoading(true);
       const response = await studentService.getAllCourses();
       return response.success ? response.data : [];
@@ -360,6 +382,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const requestEnrollment = async (courseId: string) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.requestEnrollment(courseId);
       if (response.success) {
@@ -383,6 +406,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const markAttendance = async (sessionId: string) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.markAttendance(sessionId);
       if (response.success) {
@@ -408,6 +432,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const exportScanHistory = async (format = 'csv') => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.exportScanHistory(format);
       return response;
@@ -426,6 +451,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const getStatistics = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getStatistics();
       if (response.success) {
@@ -445,6 +471,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const bookmarkAnnouncement = async (announcementId: string) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.bookmarkAnnouncement(announcementId);
       if (response.success) {
@@ -469,6 +496,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const unbookmarkAnnouncement = async (announcementId: string) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.unbookmarkAnnouncement(announcementId);
       if (response.success) {
@@ -493,6 +521,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const createLeaveRequest = async (leaveRequestData: any) => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.createLeaveRequest(leaveRequestData);
       if (response.success) {
@@ -517,6 +546,7 @@ export const StudentProvider: React.FC<StudentProviderProps> = ({ children }) =>
 
   const fetchUpcomingClasses = async () => {
     try {
+      if (!requireStudent()) return;
       setLoading(true);
       const response = await studentService.getUpcomingClasses();
       if (response.success) {

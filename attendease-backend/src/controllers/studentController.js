@@ -194,11 +194,20 @@ exports.getAnnouncements = async (req, res) => {
 
 exports.getLeaveRequests = async (req, res) => {
   try {
+    if (!req.user.student) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Not a student account or student record missing.'
+      });
+    }
+
     const studentId = req.user.student.id;
+
     const leaveRequests = await prisma.leaveRequest.findMany({
-      where: { studentId: studentId },
+      where: { studentId },
       orderBy: { startDate: 'desc' }
     });
+
     res.json({ success: true, data: leaveRequests });
   } catch (error) {
     console.error('Error fetching leave requests:', error);

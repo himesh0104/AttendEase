@@ -3,8 +3,11 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform } from 'react-native';
 import Colors from '../../constants/Colors';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function TabLayout() {
+  const { user } = useAuth();
+  const role = user?.role;
   return (
     <Tabs
       screenOptions={{
@@ -40,6 +43,7 @@ export default function TabLayout() {
         headerTintColor: Colors.text.primary,
       }}
     >
+      {/* Student-only tabs */}
       <Tabs.Screen
         name="home"
         options={{
@@ -52,6 +56,7 @@ export default function TabLayout() {
             />
           ),
           headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
         }}
       />
       <Tabs.Screen
@@ -66,6 +71,7 @@ export default function TabLayout() {
             />
           ),
           headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
         }}
       />
       <Tabs.Screen
@@ -80,6 +86,7 @@ export default function TabLayout() {
             />
           ),
           headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
         }}
       />
       <Tabs.Screen
@@ -94,6 +101,7 @@ export default function TabLayout() {
             />
           ),
           headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
         }}
       />
       <Tabs.Screen
@@ -108,6 +116,24 @@ export default function TabLayout() {
             />
           ),
           headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
+        }}
+      />
+
+      {/* Faculty-only tab */}
+      <Tabs.Screen
+        name="faculty"
+        options={{
+          title: 'Faculty',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'briefcase' : 'briefcase-outline'}
+              size={focused ? size + 2 : size}
+              color={color}
+            />
+          ),
+          headerShown: false,
+          href: role === 'FACULTY' ? undefined : null,
         }}
       />
     </Tabs>
