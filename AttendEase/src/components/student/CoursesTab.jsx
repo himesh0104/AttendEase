@@ -1,211 +1,400 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStudent } from '../../contexts/StudentContext';
-import { Card } from '../ui/card';
-import { Loader2, User, BookOpen, GraduationCap, Search, PlusCircle, CheckCircle, Clock } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { 
+  BookOpen, 
+  Calendar, 
+  Clock, 
+  Users, 
+  TrendingUp, 
+  Filter, 
+  Search, 
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  GraduationCap,
+  Award,
+  Target,
+  BarChart3,
+  Star,
+  CheckCircle,
+  AlertCircle,
+  Info
+} from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { format } from 'date-fns';
 
 const CoursesTab = () => {
-  const { courses, loading, error, fetchAllCourses, requestEnrollment } = useStudent();
-  const [allCourses, setAllCourses] = useState([]);
-  const [enrollmentStatus, setEnrollmentStatus] = useState({});
-  const [loadingRequest, setLoadingRequest] = useState(null);
-  const [fetching, setFetching] = useState(true);
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all');
+  const { courses, loading, error } = useStudent();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [exporting, setExporting] = useState(false);
 
-  useEffect(() => {
-    const loadCourses = async () => {
-      setFetching(true);
-      try {
-        const all = await fetchAllCourses();
-        setAllCourses(all);
-        const enrolledIds = new Set(courses.map(c => c.course?.id || c.id));
-        const status = {};
-        all.forEach(course => {
-          if (enrolledIds.has(course.id)) {
-            status[course.id] = 'ENROLLED';
-          } else {
-            status[course.id] = 'AVAILABLE'; // Set default status for available courses
-          }
-        });
-        setEnrollmentStatus(status);
-      } catch (err) {
-        console.error("Error loading courses:", err); // Handle error appropriately
-      } finally {
-        setFetching(false);
-      }
-    };
-    loadCourses();
-  }, [fetchAllCourses, courses]);
+  // Calculate course statistics
+  const getCourseStats = () => {
+    if (!courses) return { total: 0, active: 0, completed: 0, averageGrade: 0 };
+    
+    const total = courses.length;
+    const active = courses.filter(course => course.status === 'active' || !course.status).length;
+    const completed = courses.filter(course => course.status === 'completed').length;
+    const averageGrade = courses.reduce((sum, course) => sum + (course.grade || 0), 0) / total || 0;
+    
+    return { total, active, completed, averageGrade };
+  };
 
-  const handleRequest = async (courseId) => {
-    // Prevent multiple requests for the same course if already loading or requested/enrolled
-    if (loadingRequest === courseId || enrollmentStatus[courseId] !== 'AVAILABLE') {
-      return;
-    }
+  // Filter courses based on search and filters
+  const getFilteredCourses = () => {
+    if (!courses) return [];
+    
+    return courses.filter(course => {
+      const matchesSearch = searchQuery === '' || 
+        course.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        course.code.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesSemester = semesterFilter === 'all' || 
+        course.semester.toString() === semesterFilter;
+      
+      const matchesStatus = statusFilter === 'all' || 
+        course.status === statusFilter;
+      
+      return matchesSearch && matchesSemester && matchesStatus;
+    });
+  };
 
-    setLoadingRequest(courseId);
+  const handleExport = async (format) => {
     try {
-      const response = await requestEnrollment(courseId);
-      if (response.success) {
-        setEnrollmentStatus(prev => ({ ...prev, [courseId]: 'REQUESTED' }));
-      } else {
-        setEnrollmentStatus(prev => ({ ...prev, [courseId]: 'AVAILABLE' })); // Handle unsuccessful request
-      }
-    } catch (err) {
-      if (err.message && err.message.includes('Enrollment request already pending')) {
-        setEnrollmentStatus(prev => ({ ...prev, [courseId]: 'REQUESTED' })); // Handle pending request
-      } else {
-        setEnrollmentStatus(prev => ({ ...prev, [courseId]: 'AVAILABLE' })); // Revert to available on other errors
-      }
+      setExporting(true);
+      // Mock export functionality - replace with actual API call
+      const data = getFilteredCourses();
+      const csvContent = [
+        ['Course Code', 'Course Name', 'Semester', 'Status', 'Grade', 'Faculty'],
+        ...data.map(course => [
+          course.code,
+          course.name,
+          course.semester,
+          course.status || 'active',
+          course.grade || 'N/A',
+          course.faculty?.name || 'N/A'
+        ])
+      ].map(row => row.join(',')).join('\n');
+      
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `courses-${new Date().toISOString().split('T')[0]}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast.success(`Courses exported as ${format.toUpperCase()}`);
+    } catch (error) {
+      toast.error('Failed to export courses');
     } finally {
-      setLoadingRequest(null);
+      setExporting(false);
     }
   };
 
-  // Filter and search logic
-  const filteredCourses = allCourses.filter(course => {
-    const matchesSearch = course.name.toLowerCase().includes(search.toLowerCase()) || course.code.toLowerCase().includes(search.toLowerCase());
-    const status = enrollmentStatus[course.id] || 'AVAILABLE';
-    if (filter === 'all') return matchesSearch;
-    if (filter === 'enrolled') return status === 'ENROLLED' && matchesSearch;
-    if (filter === 'available') return status === 'AVAILABLE' && matchesSearch;
-    return matchesSearch;
-  });
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'active':
+        return 'text-green-400 bg-green-500/20 border-green-500/30';
+      case 'completed':
+        return 'text-blue-400 bg-blue-500/20 border-blue-500/30';
+      case 'pending':
+        return 'text-yellow-400 bg-yellow-500/20 border-yellow-500/30';
+      default:
+        return 'text-purple-400 bg-purple-500/20 border-purple-500/30';
+    }
+  };
 
-  if (loading || fetching) {
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'active':
+        return <CheckCircle className="h-4 w-4" />;
+      case 'completed':
+        return <Award className="h-4 w-4" />;
+      case 'pending':
+        return <Clock className="h-4 w-4" />;
+      default:
+        return <Info className="h-4 w-4" />;
+    }
+  };
+
+  if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="p-6 text-red-400 bg-gradient-to-br from-red-900/20 to-pink-900/20 border border-red-500/30 rounded-2xl">
-        Error loading courses: {error}
-      </div>
-    );
-  }
-
-  if (!allCourses?.length) {
-    return (
-      <div className="p-6 text-purple-200 bg-gradient-to-br from-purple-900/20 to-blue-900/20 border border-white/10 rounded-2xl">
-        No courses available.
-      </div>
-    );
-  }
+  const stats = getCourseStats();
+  const filteredCourses = getFilteredCourses();
 
   return (
+    <div className="space-y-6">
+      <Tabs defaultValue="overview" onValueChange={() => {}}>
+        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+          <TabsTrigger value="overview" aria-label="Overview Tab">Overview</TabsTrigger>
+          <TabsTrigger value="courses" aria-label="Courses Tab">My Courses</TabsTrigger>
+          <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab */}
+        <TabsContent value="overview">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <GraduationCap className="h-6 w-6 text-purple-400" />
+                Course Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
     <div className="space-y-8">
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+                {/* Statistics Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <Card className="p-6 bg-gradient-to-br from-purple-600/20 to-blue-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <div className="text-center">
+                      <BookOpen className="h-8 w-8 text-purple-400 mx-auto mb-2" />
+                      <p className="text-sm text-purple-200">Total Courses</p>
+                      <p className="text-3xl font-bold text-purple-400">{stats.total}</p>
+                    </div>
+                  </Card>
+                  <Card className="p-6 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <div className="text-center">
+                      <CheckCircle className="h-8 w-8 text-green-400 mx-auto mb-2" />
+                      <p className="text-sm text-green-200">Active Courses</p>
+                      <p className="text-3xl font-bold text-green-400">{stats.active}</p>
+                    </div>
+                  </Card>
+                  <Card className="p-6 bg-gradient-to-br from-blue-600/20 to-cyan-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <div className="text-center">
+                      <Award className="h-8 w-8 text-blue-400 mx-auto mb-2" />
+                      <p className="text-sm text-blue-200">Completed</p>
+                      <p className="text-3xl font-bold text-blue-400">{stats.completed}</p>
+                    </div>
+                  </Card>
+                  <Card className="p-6 bg-gradient-to-br from-orange-600/20 to-amber-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <div className="text-center">
+                      <Star className="h-8 w-8 text-orange-400 mx-auto mb-2" />
+                      <p className="text-sm text-orange-200">Average Grade</p>
+                      <p className="text-3xl font-bold text-orange-400">{stats.averageGrade.toFixed(1)}</p>
+                    </div>
+                  </Card>
+                </div>
+
+                {/* Recent Courses */}
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-purple-400" />
+                    Recent Courses
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {courses?.slice(0, 6).map((course) => (
+                      <Card key={course.id} className="p-4 bg-gradient-to-br from-purple-700/30 to-blue-700/30 backdrop-blur-sm border-white/10 shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="flex items-start justify-between mb-2">
         <div>
-          <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl shadow-lg">
-              <BookOpen className="h-7 w-7 text-white" />
+                            <h4 className="font-semibold text-white text-sm">{course.code}</h4>
+                            <p className="text-purple-200 text-xs">{course.name}</p>
+                          </div>
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(course.status || 'active')}`}>
+                            {getStatusIcon(course.status || 'active')}
+                            <span className="ml-1 capitalize">{course.status || 'active'}</span>
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-purple-200">
+                          <span>Semester {course.semester}</span>
+                          {course.grade && <span>Grade: {course.grade}</span>}
+                        </div>
+                      </Card>
+                    ))}
             </div>
-            Courses
-          </h2>
-          <p className="text-purple-300 mt-3 text-lg">
-            Explore and enroll in available courses
-          </p>
         </div>
       </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      {/* Search and Filter Bar */}
-      <div className="flex flex-col md:flex-row md:items-center gap-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-purple-300" />
+        {/* Courses Tab */}
+        <TabsContent value="courses">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <BookOpen className="h-6 w-6 text-purple-400" />
+                My Courses
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="space-y-8">
+                {/* Filters */}
+                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                  <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <Filter className="h-5 w-5 text-purple-400" />
+                    Filter Courses
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    {/* Search Filter */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="search-filter">Search</label>
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-400" />
           <input
+                          id="search-filter"
             type="text"
-            placeholder="Search by course name, code, or instructor..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-white/10 border-2 border-white/20 rounded-xl text-white placeholder-purple-300/70 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400/50 backdrop-blur-sm hover:border-white/30 transition-all duration-200"
+                          placeholder="Search courses..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full h-12 pl-10 pr-3 bg-white/10 border-white/20 text-white rounded-lg focus:border-purple-400 focus:ring-purple-400/20"
           />
         </div>
-        <div className="flex gap-2 min-w-[180px]">
-          <Button
-            variant={filter === 'all' ? 'default' : 'outline'}
-            className={`rounded-xl px-4 py-2 font-semibold ${filter === 'all' ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white' : 'border-white/20 text-purple-200'}`}
-            onClick={() => setFilter('all')}
-          >
-            All
-          </Button>
-          <Button
-            variant={filter === 'enrolled' ? 'default' : 'outline'}
-            className={`rounded-xl px-4 py-2 font-semibold ${filter === 'enrolled' ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : 'border-white/20 text-purple-200'}`}
-            onClick={() => setFilter('enrolled')}
-          >
-            Enrolled
-          </Button>
-          <Button
-            variant={filter === 'available' ? 'default' : 'outline'}
-            className={`rounded-xl px-4 py-2 font-semibold ${filter === 'available' ? 'bg-gradient-to-r from-purple-400 to-blue-400 text-white' : 'border-white/20 text-purple-200'}`}
-            onClick={() => setFilter('available')}
-          >
-            Available
-          </Button>
+                    </div>
+                    {/* Semester Filter */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="semester-filter">Semester</label>
+                      <select
+                        id="semester-filter"
+                        value={semesterFilter}
+                        onChange={(e) => setSemesterFilter(e.target.value)}
+                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                      >
+                        <option value="all">All Semesters</option>
+                        {Array.from(new Set(courses?.map(c => c.semester) || [])).sort().map(sem => (
+                          <option key={sem} value={sem}>Semester {sem}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {/* Status Filter */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="status-filter">Status</label>
+                      <select
+                        id="status-filter"
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                      >
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                      </select>
+                    </div>
+                    {/* Export Buttons */}
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleExport('csv')}
+                        disabled={exporting}
+                        className="w-28 h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2"
+                        aria-label="Export as CSV"
+                      >
+                        {exporting ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileSpreadsheet className="h-4 w-4" />
+                        )}
+                        <span>Export CSV</span>
+                      </button>
+                    </div>
         </div>
       </div>
 
-      {/* Courses Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredCourses.map((course) => {
-          const status = enrollmentStatus[course.id] || 'AVAILABLE';
-          return (
-            <Card key={course.id} className="bg-gradient-to-br from-purple-900/70 to-blue-900/70 border border-white/10 rounded-2xl shadow-xl p-6 flex flex-col gap-4 hover:scale-[1.01] transition-transform backdrop-blur-md">
+                {/* Courses List */}
+                <div className="space-y-4">
+                  {filteredCourses.length > 0 ? (
+                    filteredCourses.map((course) => (
+                      <Card key={course.id} className="p-6 bg-gradient-to-br from-purple-700/30 to-blue-700/30 backdrop-blur-sm border-white/10 shadow-lg hover:shadow-xl transition-all duration-300">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <BookOpen className="h-7 w-7 text-purple-400" />
-                <span className="text-lg font-bold text-white">{course.name}</span>
-                <span className="ml-auto px-3 py-1 rounded-full text-xs font-semibold border bg-white/10 border-white/20 text-purple-200">
-                  {course.code}
+                              <h3 className="text-xl font-semibold text-white">{course.name}</h3>
+                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(course.status || 'active')}`}>
+                                {getStatusIcon(course.status || 'active')}
+                                <span className="ml-1 capitalize">{course.status || 'active'}</span>
                 </span>
               </div>
-              <div className="flex flex-col gap-2 text-sm text-purple-200">
-                <div className="flex items-center gap-2">
-                  <User  className="h-4 w-4 text-purple-300" />
-                  <span>Faculty: {course.faculty?.name || 'N/A'}</span>
+                            <p className="text-purple-200 text-sm mb-3">{course.code} • Semester {course.semester}</p>
+                            {course.faculty && (
+                              <p className="text-purple-300 text-sm mb-3">Faculty: {course.faculty.name}</p>
+                            )}
+                            <div className="flex items-center gap-4 text-sm text-purple-200">
+                              <span className="flex items-center gap-1">
+                                <Users className="h-4 w-4" />
+                                {course.students?.length || 0} students
+                              </span>
+                              {course.grade && (
+                                <span className="flex items-center gap-1">
+                                  <Award className="h-4 w-4" />
+                                  Grade: {course.grade}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end gap-2">
+                            <button
+                              className="px-3 py-1 border border-white/20 text-purple-200 hover:bg-white/10 rounded text-sm"
+                            >
+                              View Details
+                            </button>
+                          </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-purple-300" />
-                  <span>Department: {course.department || 'N/A'}</span>
+                      </Card>
+                    ))
+                  ) : (
+                    <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                      <div className="text-center">
+                        <BookOpen className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-semibold text-white mb-2">No Courses Found</h3>
+                        <p className="text-purple-200">
+                          {searchQuery || semesterFilter !== 'all' || statusFilter !== 'all'
+                            ? 'No courses match your current filters.'
+                            : "You don't have any courses enrolled yet."}
+                        </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-purple-300" />
-                  <span>Semester: {course.semester || 'N/A'}</span>
+                    </Card>
+                  )}
                 </div>
               </div>
-              <div className="mt-4 flex items-center gap-3">
-                {status === 'ENROLLED' ? (
-                  <span className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-200 border border-blue-400/30 animate-pulse">
-                    <CheckCircle className="h-4 w-4" /> Enrolled
-                  </span>
-                ) : status === 'REQUESTED' ? (
-                  <span className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-200 border border-yellow-400/30 animate-pulse">
-                    <Clock className="h-4 w-4" /> Request Pending
-                  </span>
-                ) : (
-                  <Button
-                    onClick={() => handleRequest(course.id)}
-                    disabled={loadingRequest === course.id}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 shadow-md hover:scale-105 transition-transform"
-                  >
-                    {loadingRequest === course.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <PlusCircle className="h-4 w-4" />
-                    )}
-                    {loadingRequest === course.id ? 'Requesting...' : 'Request Enrollment'}
-                  </Button>
-                )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Analytics Tab */}
+        <TabsContent value="analytics">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <BarChart3 className="h-6 w-6 text-purple-400" />
+                Course Analytics
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="p-6 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <div className="text-center">
+                    <TrendingUp className="h-8 w-8 text-green-400 mx-auto mb-2" />
+                    <p className="text-sm text-green-200">Completion Rate</p>
+                    <p className="text-3xl font-bold text-green-400">
+                      {stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0}%
+                    </p>
+                  </div>
+                </Card>
+                <Card className="p-6 bg-gradient-to-br from-blue-600/20 to-cyan-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <div className="text-center">
+                    <Target className="h-8 w-8 text-blue-400 mx-auto mb-2" />
+                    <p className="text-sm text-blue-200">Active Courses</p>
+                    <p className="text-3xl font-bold text-blue-400">{stats.active}</p>
+                  </div>
+                </Card>
               </div>
+            </CardContent>
             </Card>
-          );
-        })}
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

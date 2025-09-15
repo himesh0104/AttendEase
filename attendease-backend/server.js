@@ -48,6 +48,7 @@ const facultyRoutes = require('./src/routes/facultyRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const adminPromotionRoutes = require('./src/routes/adminPromotionRoutes');
 const authMiddleware = require('./src/middleware/authMiddleware');
+const schedulerService = require('./src/services/schedulerService');
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -92,4 +93,22 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`API available at http://localhost:${PORT}/api`);
+  
+  // Start the background scheduler for processing expired QR sessions
+  // Check every 5 minutes for expired sessions
+  schedulerService.start(5);
+  console.log('Background scheduler started - checking for expired QR sessions every 5 minutes');
+});
+
+// Graceful shutdown
+process.on('SIGINT', () => {
+  console.log('\nReceived SIGINT. Graceful shutdown...');
+  schedulerService.stop();
+  process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+  console.log('\nReceived SIGTERM. Graceful shutdown...');
+  schedulerService.stop();
+  process.exit(0);
 }); 

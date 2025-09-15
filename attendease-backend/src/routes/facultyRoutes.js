@@ -68,4 +68,9 @@ router.get('/classes/:classId/students/:studentId/attendance/export', facultyCon
 router.get('/class-history', facultyController.getClassHistory);
 router.get('/class-history/export', facultyController.exportClassHistory);
 
+// Attendance processing routes
+router.post('/attendance/process-expired', facultyController.processExpiredSessions);
+router.post('/attendance/sessions/:sessionId/mark-absent', facultyController.markAbsentForSession);
+router.get('/attendance/sessions/:sessionId/stats', facultyController.getSessionAttendanceStats);
+
 module.exports = router; 

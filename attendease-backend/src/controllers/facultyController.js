@@ -1051,6 +1051,7 @@ const facultyController = {
 
 const prisma = require('../lib/prisma');
 const bcrypt = require('bcryptjs');
+const AttendanceService = require('../services/attendanceService');
 
 // Create QR Session
 const createQRSession = async (req, res) => {
@@ -1495,6 +1496,93 @@ facultyController.exportClassHistory = async (req, res) => {
   } catch (error) {
     console.error('Error exporting class history:', error);
     res.status(500).json({ success: false, message: 'Failed to export class history' });
+  }
+};
+
+// Process expired QR sessions and mark absent students
+facultyController.processExpiredSessions = async (req, res) => {
+  try {
+    const result = await AttendanceService.processExpiredSessions();
+    
+    if (result.success) {
+      res.json({
+        success: true,
+        message: result.message,
+        totalProcessed: result.totalProcessed,
+        totalAbsentMarked: result.totalAbsentMarked,
+        results: result.results
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: result.message,
+        error: result.error
+      });
+    }
+  } catch (error) {
+    console.error('Error processing expired sessions:', error);
+    res.status(500).json({ success: false, message: 'Failed to process expired sessions' });
+  }
+};
+
+// Mark absent for a specific expired QR session
+facultyController.markAbsentForSession = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    
+    if (!sessionId) {
+      return res.status(400).json({ success: false, message: 'Session ID is required' });
+    }
+
+    const result = await AttendanceService.markAbsentForExpiredSession(sessionId);
+    
+    if (result.success) {
+      res.json({
+        success: true,
+        message: result.message,
+        processed: result.processed,
+        absentCount: result.absentCount,
+        totalEnrolled: result.totalEnrolled,
+        presentCount: result.presentCount
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: result.message,
+        error: result.error
+      });
+    }
+  } catch (error) {
+    console.error('Error marking absent for session:', error);
+    res.status(500).json({ success: false, message: 'Failed to mark absent for session' });
+  }
+};
+
+// Get attendance statistics for a QR session
+facultyController.getSessionAttendanceStats = async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    
+    if (!sessionId) {
+      return res.status(400).json({ success: false, message: 'Session ID is required' });
+    }
+
+    const result = await AttendanceService.getSessionAttendanceStats(sessionId);
+    
+    if (result.success) {
+      res.json({
+        success: true,
+        data: result.data
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        message: result.message
+      });
+    }
+  } catch (error) {
+    console.error('Error getting session attendance stats:', error);
+    res.status(500).json({ success: false, message: 'Failed to get session attendance statistics' });
   }
 };
 

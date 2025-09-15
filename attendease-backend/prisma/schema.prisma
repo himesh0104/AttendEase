@@ -230,22 +230,25 @@ model AnnouncementBookmark {
 }
 
 model QRSession {
-  id         String       @id @default(uuid()) @db.Uuid
-  subject    String
-  topic      String?
-  date       DateTime
-  time       String?
-  expiresAt  DateTime
-  courseId   String       @db.Uuid
-  createdAt  DateTime     @default(now()) @db.Timestamptz(6)
-  updatedAt  DateTime     @updatedAt @db.Timestamptz(6)
-  facultyId  String       @db.Uuid
-  attendance Attendance[]
-  course     Course       @relation(fields: [courseId], references: [id])
-  faculty    Faculty      @relation(fields: [facultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  id                    String       @id @default(uuid()) @db.Uuid
+  subject               String
+  topic                 String?
+  date                  DateTime
+  time                  String?
+  expiresAt             DateTime
+  courseId              String       @db.Uuid
+  createdAt             DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @db.Timestamptz(6)
+  facultyId             String       @db.Uuid
+  processedForAbsent    Boolean      @default(false)
+  processedAt           DateTime?
+  attendance            Attendance[]
+  course                Course       @relation(fields: [courseId], references: [id])
+  faculty               Faculty      @relation(fields: [facultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@index([courseId])
   @@index([facultyId])
+  @@index([processedForAbsent])
   @@map("qr_sessions")
 }
 

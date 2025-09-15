@@ -234,173 +234,184 @@ const ClassHistoryTab = () => {
 
   return (
     <div className="space-y-6">
-      {error && (
-        <Alert className="bg-red-500/20 border-red-500/50 text-red-200">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Filters */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10">
-        <CardHeader>
-          <CardTitle className="text-white flex items-center gap-2">
-            <BarChart3 className="h-5 w-5" />
-            Class History & Analytics
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-4 items-end">
-            {/* View Type */}
-            <div className="flex flex-col flex-1 min-w-[200px]">
-              <label className="text-purple-200 text-sm mb-2 block">View Type</label>
-              <Select value={viewType} onValueChange={setViewType}>
-                <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-purple-900 border-purple-700">
-                  <SelectItem value="week" className="text-white">Weekly</SelectItem>
-                  <SelectItem value="month" className="text-white">Monthly</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Period */}
-            <div className="flex flex-col flex-1 min-w-[200px]">
-              <label className="text-purple-200 text-sm mb-2 block">Period</label>
-              <Input
-                type={viewType === 'week' ? 'week' : 'month'}
-                value={selectedPeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full"
-                placeholder={`Select ${viewType}`}
-              />
-            </div>
-
-            {/* Filter Type */}
-            <div className="flex flex-col flex-1 min-w-[200px]">
-              <label className="text-purple-200 text-sm mb-2 block">Filter Type</label>
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-purple-900 border-purple-700">
-                  <SelectItem value="all" className="text-white">All Activities</SelectItem>
-                  <SelectItem value="classes" className="text-white">Classes Created</SelectItem>
-                  <SelectItem value="qr" className="text-white">QR Sessions</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Export Buttons */}
-            <div className="flex gap-2 min-w-[200px]">
-              <Button
-                onClick={() => exportHistory('csv')}
-                disabled={loading}
-                className="h-12 w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold rounded-lg shadow-md"
-              >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
-                Export CSV
-              </Button>
-              <Button
-                onClick={() => exportHistory('json')}
-                disabled={loading}
-                className="h-12 w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold rounded-lg shadow-md"
-              >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                Export JSON
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Content */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10">
-          <TabsTrigger value="overview" className="tab-trigger">
-            <TrendingUp className="h-4 w-4 mr-2" />
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="details" className="tab-trigger">
-            <Calendar className="h-4 w-4 mr-2" />
-            Detailed History
-          </TabsTrigger>
-          <TabsTrigger value="analytics" className="tab-trigger">
-            <BarChart3 className="h-4 w-4 mr-2" />
-            Analytics
-          </TabsTrigger>
+      <Tabs defaultValue="overview">
+        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+          <TabsTrigger value="overview" aria-label="Overview Tab">Overview</TabsTrigger>
+          <TabsTrigger value="details" aria-label="Details Tab">Detailed History</TabsTrigger>
+          <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
         </TabsList>
 
+        {/* Overview Tab */}
         <TabsContent value="overview">
-          <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <BarChart3 className="h-6 w-6 text-purple-400" />
+                Class History & Analytics
+              </CardTitle>
+            </CardHeader>
             <CardContent className="p-6">
-              {loading ? (
-                <div className="flex items-center justify-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+              <div className="space-y-8">
+                {error && (
+                  <Alert className="bg-red-500/20 border-red-500/50 text-red-200">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
+
+                {/* Filters */}
+                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                  <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <Filter className="h-5 w-5 text-purple-400" />
+                    Filter Records
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    {/* View Type */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="view-type">View Type</label>
+                      <Select value={viewType} onValueChange={setViewType}>
+                        <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-purple-900 border-purple-700">
+                          <SelectItem value="week" className="text-white">Weekly</SelectItem>
+                          <SelectItem value="month" className="text-white">Monthly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Period */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="period">Period</label>
+                      <Input
+                        id="period"
+                        type={viewType === 'week' ? 'week' : 'month'}
+                        value={selectedPeriod}
+                        onChange={(e) => setSelectedPeriod(e.target.value)}
+                        className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        placeholder={`Select ${viewType}`}
+                      />
+                    </div>
+
+                    {/* Filter Type */}
+                    <div>
+                      <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="filter-type">Filter Type</label>
+                      <Select value={filterType} onValueChange={setFilterType}>
+                        <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-purple-900 border-purple-700">
+                          <SelectItem value="all" className="text-white">All Activities</SelectItem>
+                          <SelectItem value="classes" className="text-white">Classes Created</SelectItem>
+                          <SelectItem value="qr" className="text-white">QR Sessions</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Export Buttons */}
+                    <div className="flex gap-2 col-span-2">
+                      <Button
+                        onClick={() => exportHistory('csv')}
+                        disabled={loading}
+                        className="w-28 h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none"
+                        aria-label="Export as CSV"
+                      >
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
+                        Export CSV
+                      </Button>
+                      <Button
+                        onClick={() => exportHistory('json')}
+                        disabled={loading}
+                        className="w-28 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none"
+                        aria-label="Export as JSON"
+                      >
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                        Export JSON
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  {(() => {
-                    const stats = getStats();
-                    return (
-                      <>
-                        <div className="text-center p-4 rounded-xl bg-green-500/20 border border-green-500/30">
-                          <BookOpen className="h-8 w-8 text-green-400 mx-auto mb-2" />
-                          <div className="text-2xl font-bold text-white">{stats.totalClasses}</div>
-                          <div className="text-green-200 text-sm">Classes Created</div>
-                        </div>
-                        <div className="text-center p-4 rounded-xl bg-purple-500/20 border border-purple-500/30">
-                          <QrCode className="h-8 w-8 text-purple-400 mx-auto mb-2" />
-                          <div className="text-2xl font-bold text-white">{stats.totalQRSessions}</div>
-                          <div className="text-purple-200 text-sm">QR Sessions</div>
-                        </div>
-                        <div className="text-center p-4 rounded-xl bg-orange-500/20 border border-orange-500/30">
-                          <TrendingUp className="h-8 w-8 text-orange-400 mx-auto mb-2" />
-                          <div className="text-2xl font-bold text-white">{stats.totalActivities}</div>
-                          <div className="text-orange-200 text-sm">Total Activities</div>
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
+
+                {/* Statistics Cards */}
+                {loading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {(() => {
+                      const stats = getStats();
+                      return (
+                        <>
+                          <Card className="p-6 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                            <div className="text-center">
+                              <BookOpen className="h-8 w-8 text-green-400 mx-auto mb-2" />
+                              <div className="text-3xl font-bold text-green-400">{stats.totalClasses}</div>
+                              <div className="text-green-200 text-sm">Classes Created</div>
+                            </div>
+                          </Card>
+                          <Card className="p-6 bg-gradient-to-br from-purple-600/20 to-violet-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                            <div className="text-center">
+                              <QrCode className="h-8 w-8 text-purple-400 mx-auto mb-2" />
+                              <div className="text-3xl font-bold text-purple-400">{stats.totalQRSessions}</div>
+                              <div className="text-purple-200 text-sm">QR Sessions</div>
+                            </div>
+                          </Card>
+                          <Card className="p-6 bg-gradient-to-br from-orange-600/20 to-amber-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                            <div className="text-center">
+                              <TrendingUp className="h-8 w-8 text-orange-400 mx-auto mb-2" />
+                              <div className="text-3xl font-bold text-orange-400">{stats.totalActivities}</div>
+                              <div className="text-orange-200 text-sm">Total Activities</div>
+                            </div>
+                          </Card>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="details">
-          <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <Calendar className="h-6 w-6 text-purple-400" />
+                Detailed History
+              </CardTitle>
+            </CardHeader>
             <CardContent className="p-6">
               {loading ? (
                 <div className="flex items-center justify-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+                  <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
                 </div>
               ) : getFilteredData().length > 0 ? (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-white">Type</TableHead>
-                        <TableHead className="text-white">Name/Title</TableHead>
-                        <TableHead className="text-white">Date</TableHead>
-                        <TableHead className="text-white">Time</TableHead>
-                        <TableHead className="text-white">Status</TableHead>
-                        <TableHead className="text-white">Details</TableHead>
+                      <TableRow className="border-white/10">
+                        <TableHead className="text-purple-200 font-semibold">Type</TableHead>
+                        <TableHead className="text-purple-200 font-semibold">Name/Title</TableHead>
+                        <TableHead className="text-purple-200 font-semibold">Date</TableHead>
+                        <TableHead className="text-purple-200 font-semibold">Time</TableHead>
+                        <TableHead className="text-purple-200 font-semibold">Status</TableHead>
+                        <TableHead className="text-purple-200 font-semibold">Details</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {getFilteredData().map((record, index) => {
                         const activityType = getActivityType(record);
                         return (
-                          <TableRow key={index}>
+                          <TableRow key={index} className="border-white/10 hover:bg-white/5 transition-colors">
                             <TableCell>
-                              <Badge className={`${getActivityColor(activityType)} text-white`}>
+                              <Badge className={`${getActivityColor(activityType)} text-white px-3 py-1 rounded-full text-xs font-medium`}>
                                 {getActivityIcon(activityType)}
                                 <span className="ml-1 capitalize">{activityType}</span>
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-white">
+                            <TableCell className="text-white font-medium">
                               {activityType === 'class'
                                 ? (record.name || record.title || record.className || 'N/A')
                                 : activityType === 'qr'
@@ -420,7 +431,7 @@ const ClassHistoryTab = () => {
                             <TableCell>
                               <Badge 
                                 variant={record.status === 'active' ? 'default' : 'secondary'}
-                                className={record.status === 'active' ? 'bg-green-500' : 'bg-gray-500'}
+                                className={`px-3 py-1 rounded-full text-xs font-medium ${record.status === 'active' ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}
                               >
                                 {record.status || 'completed'}
                               </Badge>
@@ -437,57 +448,87 @@ const ClassHistoryTab = () => {
                   </Table>
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <AlertTriangle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
-                  <p className="text-purple-200">No activity history found for the selected period.</p>
-                </div>
+                <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <div className="text-center">
+                    <AlertTriangle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-white mb-2">No Activity History Found</h3>
+                    <p className="text-purple-200">No activity history found for the selected period.</p>
+                  </div>
+                </Card>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="analytics">
-          <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+            <CardHeader className="border-b border-white/10">
+              <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
+                <BarChart3 className="h-6 w-6 text-purple-400" />
+                Analytics
+              </CardTitle>
+            </CardHeader>
             <CardContent className="p-6">
               {loading ? (
                 <div className="flex items-center justify-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+                  <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
                 </div>
               ) : getFilteredData().length > 0 ? (
-                <div className="grid grid-cols-1 gap-6">
+                <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-4">
+                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5 text-purple-400" />
                       {viewType === 'week' ? 'Weekly' : 'Monthly'} Activity Trend
                     </h3>
-                    <div className="h-80">
-                      <Line 
-                        data={viewType === 'week' ? getWeeklyData() : getMonthlyData()}
-                        options={{
-                          responsive: true,
-                          maintainAspectRatio: false,
-                          plugins: {
-                            legend: {
-                              labels: { color: '#e2e8f0' }
-                            }
-                          },
-                          scales: {
-                            y: {
-                              ticks: { color: '#e2e8f0' }
+                    <Card className="p-6 bg-gradient-to-br from-purple-900/40 to-blue-900/40 backdrop-blur-sm border-white/10 shadow-lg">
+                      <div className="h-80">
+                        <Line 
+                          data={viewType === 'week' ? getWeeklyData() : getMonthlyData()}
+                          options={{
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                              legend: {
+                                labels: { 
+                                  color: '#e2e8f0',
+                                  font: { size: 14 }
+                                }
+                              }
                             },
-                            x: {
-                              ticks: { color: '#e2e8f0' }
+                            scales: {
+                              y: {
+                                ticks: { 
+                                  color: '#e2e8f0',
+                                  font: { size: 12 }
+                                },
+                                grid: {
+                                  color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                              },
+                              x: {
+                                ticks: { 
+                                  color: '#e2e8f0',
+                                  font: { size: 12 }
+                                },
+                                grid: {
+                                  color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                              }
                             }
-                          }
-                        }}
-                      />
-                    </div>
+                          }}
+                        />
+                      </div>
+                    </Card>
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-8">
-                  <AlertTriangle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
-                  <p className="text-purple-200">No data available for analytics.</p>
-                </div>
+                <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <div className="text-center">
+                    <BarChart3 className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-white mb-2">No Analytics Data Available</h3>
+                    <p className="text-purple-200">No data available for analytics.</p>
+                  </div>
+                </Card>
               )}
             </CardContent>
           </Card>
