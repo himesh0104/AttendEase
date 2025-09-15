@@ -75,6 +75,63 @@ router.get('/scan-history', studentController.getScanHistory);
 router.post('/scan-qr', studentController.scanQR);
 router.get('/scan-history/export', studentController.exportScanHistory);
 
+// Debug endpoint to check QR session details
+router.get('/debug/qr-session/:sessionId', async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    
+    // Validate sessionId format
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(sessionId)) {
+      return res.status(400).json({ success: false, message: 'Invalid session ID format' });
+    }
+    
+    const qrSession = await prisma.qRSession.findUnique({ 
+      where: { id: sessionId },
+      include: {
+        faculty: {
+          select: { id: true, name: true, email: true }
+        },
+        course: {
+          select: { id: true, name: true, code: true }
+        }
+      }
+    });
+    
+    if (!qrSession) {
+      return res.status(404).json({ success: false, message: 'QR session not found' });
+    }
+    
+    const now = new Date();
+    const isActive = now >= qrSession.date && now <= qrSession.expiresAt;
+    const isExpired = now > qrSession.expiresAt;
+    const isNotYetActive = now < qrSession.date;
+    
+    res.json({
+      success: true,
+      session: {
+        id: qrSession.id,
+        subject: qrSession.subject,
+        date: qrSession.date,
+        expiresAt: qrSession.expiresAt,
+        faculty: qrSession.faculty,
+        course: qrSession.course
+      },
+      timing: {
+        now,
+        isActive,
+        isExpired,
+        isNotYetActive,
+        timeUntilExpiry: qrSession.expiresAt.getTime() - now.getTime(),
+        timeSinceStart: now.getTime() - qrSession.date.getTime()
+      }
+    });
+  } catch (error) {
+    console.error('Debug QR session error:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
 // Announcements
 router.get('/announcements', studentController.getAnnouncements);
 router.post('/announcements/:id/bookmark', studentController.bookmarkAnnouncement);

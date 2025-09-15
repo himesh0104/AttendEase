@@ -10,6 +10,13 @@ exports.scanQR = async (req, res) => {
     if (!sessionId) {
       return res.status(400).json({ success: false, message: 'Missing sessionId' });
     }
+    
+    // Validate sessionId format (should be UUID)
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(sessionId)) {
+      console.log('[scanQR] Invalid sessionId format:', sessionId);
+      return res.status(400).json({ success: false, message: 'Invalid session ID format' });
+    }
     // Find QR session
     const qrSession = await prisma.qRSession.findUnique({ where: { id: sessionId } });
     if (!qrSession) {
@@ -22,9 +29,18 @@ exports.scanQR = async (req, res) => {
     // Debug log for session timing
     const now = new Date();
     console.log('[scanQR] Timing check - now:', now, 'session start:', qrSession.date, 'expires:', qrSession.expiresAt);
-    if (now < qrSession.date || now > qrSession.expiresAt) {
-      console.log('[scanQR] Session not active');
-      return res.status(400).json({ success: false, message: 'QR session is not active' });
+    
+    // Check if session has expired
+    if (now > qrSession.expiresAt) {
+      console.log('[scanQR] Session expired');
+      return res.status(400).json({ success: false, message: 'QR session has expired' });
+    }
+    
+    // Check if session is too early (allow 5 minutes buffer before session start)
+    const fiveMinutesBefore = new Date(qrSession.date.getTime() - 5 * 60000);
+    if (now < fiveMinutesBefore) {
+      console.log('[scanQR] Session not yet active');
+      return res.status(400).json({ success: false, message: 'QR session is not yet active' });
     }
     // Check if attendance already marked
     const alreadyMarked = await prisma.attendance.findFirst({
