@@ -461,39 +461,6 @@ const QRScanner = () => {
             )}
           </div>
 
-          {/* Debug Information */}
-          {process.env.NODE_ENV === 'development' && (
-            <div className="bg-slate-800/40 rounded-xl p-4 border border-white/10">
-              <h3 className="text-white font-medium mb-3 flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-blue-400" />
-                Debug Information
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-white/70">Scanner State:</span>
-                  <span className="text-white">{isScanning ? 'Scanning' : 'Ready'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/70">Processing:</span>
-                  <span className="text-white">{isProcessing ? 'Yes' : 'No'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/70">Cooldown:</span>
-                  <span className="text-white">{scanCooldownRef.current ? 'Active' : 'Inactive'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-white/70">Last Scan Time:</span>
-                  <span className="text-white">{lastScanTimeRef.current ? new Date(lastScanTimeRef.current).toLocaleTimeString() : 'Never'}</span>
-                </div>
-                {html5QrCodeRef.current && (
-                  <div className="flex justify-between">
-                    <span className="text-white/70">Scanner Instance:</span>
-                    <span className="text-white">Active</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Scanner Container */}
           <div className="relative">
@@ -582,30 +549,7 @@ const QRScanner = () => {
                   <Zap className="h-5 w-5 ml-2 text-yellow-300" />
                 </button>
 
-                {/* Manual Input Section */}
-                <div className="bg-slate-800/40 rounded-xl p-4 border border-white/10">
-                  <p className="text-white/70 text-sm mb-3 text-center font-medium">
-                    Or enter session ID manually:
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      placeholder="Enter session ID or paste here"
-                      value={manualSessionId}
-                      onChange={(e) => setManualSessionId(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && handleManualSubmit()}
-                      className="flex-1 bg-white/10 text-white placeholder-white/50 rounded-lg px-4 py-3 border border-white/20 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 outline-none transition-all duration-200"
-                    />
-                    <button
-                      onClick={handleManualSubmit}
-                      disabled={!manualSessionId.trim() || isProcessing}
-                      className="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-white px-6 py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 sm:w-auto w-full"
-                    >
-                      Submit
-                    </button>
-                  </div>
-                  
-                </div>
+                
               </div>
             ) : (
               <button
@@ -750,57 +694,6 @@ const QRScanner = () => {
             </div>
           )}
 
-          {/* Debug Information for Failed Scans */}
-          {error && !error.includes('Camera') && process.env.NODE_ENV === 'development' && (
-            <div className="bg-red-500/10 border border-red-400/30 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-red-400 mt-0.5" />
-                <div className="w-full">
-                  <p className="text-red-200 font-medium mb-2">Debug Information</p>
-                  <div className="space-y-2 text-sm">
-                    <div>
-                      <span className="text-red-200/70">Error:</span>
-                      <span className="text-red-200 ml-2">{error}</span>
-                    </div>
-                    {lastScanResult && (
-                      <div>
-                        <span className="text-red-200/70">Last Scan Data:</span>
-                        <div className="text-red-200/80 font-mono text-xs bg-black/20 px-2 py-1 rounded mt-1 break-all">
-                          {JSON.stringify(lastScanResult, null, 2)}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ✅ SCANNING TIPS */}
-          <div className="bg-blue-500/5 border border-blue-400/20 rounded-xl p-4">
-            <h3 className="text-blue-200 font-medium mb-3 flex items-center gap-2">
-              <Zap className="h-4 w-4" />
-              Tips
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-blue-200/80 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Ensure good lighting for better scanning</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Keep the QR code steady in the frame</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Scan only during your scheduled class time</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Hold device steady for best results</span>
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>

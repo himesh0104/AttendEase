@@ -25,7 +25,6 @@ import AttendanceTab from '../components/student/AttendanceTab';
 import QRScanner from '../components/student/QRScanner';
 import AnnouncementsTab from '../components/student/AnnouncementsTab';
 import LeaveRequestsTab from '../components/student/LeaveRequestsTab';
-import SettingsModal from '../components/student/SettingsModal';
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -357,15 +356,6 @@ const StudentDashboard = () => {
                     <span className="hidden sm:inline">Leave Requests</span>
                   </TabsTrigger>
                 </TabsList>
-                <SettingsModal>
-                  <Button
-                    variant="ghost"
-                    className="text-slate-400 hover:text-blue-300 hover:bg-blue-900/30 px-4 py-2 rounded-lg transition-colors"
-                  >
-                    <User className="h-4 w-4 mr-2" />
-                    Settings
-                  </Button>
-                </SettingsModal>
               </div>
 
               <TabsContent value="courses">
