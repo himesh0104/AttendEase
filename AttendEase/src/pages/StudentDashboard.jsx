@@ -176,32 +176,31 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-      <div className="max-w-[1400px] mx-auto p-4 lg:p-6">
+    <div className="h-screen w-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-hidden">
+      <div className="h-full w-full p-2 lg:p-4">
         {/* Header */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-6">
+        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 lg:p-6">
-            <div className="space-y-3">
+            <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <Sparkles className="h-8 w-8 text-white drop-shadow-lg animate-bounce" aria-label="AttendEase Logo" />
-                <h1 className="text-2xl lg:text-3xl font-bold text-slate-100">
+                <Sparkles className="h-6 w-6 text-white drop-shadow-lg animate-bounce" aria-label="AttendEase Logo" />
+                <h1 className="text-xl lg:text-2xl font-bold text-slate-100">
                   Welcome back, {user?.name || 'Student'}!
                 </h1>
-                <span className="px-3 py-1 text-sm font-medium rounded-full bg-blue-900/50 text-blue-300 border border-blue-700">
+                <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-900/50 text-blue-300 border border-blue-700">
                   {user?.role || 'Student'}
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-slate-400">
+              <div className="flex items-center gap-4 text-slate-400 text-sm">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  <span className="text-sm">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                  <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  <span className="text-sm">{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
               </div>
-              <p className="text-slate-400 text-sm lg:text-base">Track your attendance, manage your classes, and stay updated with your academic progress.</p>
             </div>
             <Button
               className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition-all flex items-center gap-2 self-start lg:self-auto"
@@ -213,8 +212,8 @@ const StudentDashboard = () => {
           </div>
         </Card>
 
-        {/* Dashboard Content */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* QR Scanner Section */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
           {/* QR Scanner Section - Takes up 2 columns on xl screens */}
           <div className="xl:col-span-2">
             <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg overflow-hidden">
@@ -294,6 +293,10 @@ const StudentDashboard = () => {
                               <span className="text-blue-400">•</span>
                               <span>Scan only during your scheduled class time</span>
                             </li>
+                            <li className="flex items-start gap-2">
+                              <span className="text-blue-400">•</span>
+                              <span>Hold device steady for best results</span>
+                            </li>
                           </ul>
                         </CardContent>
                       </Card>
@@ -306,7 +309,7 @@ const StudentDashboard = () => {
 
           {/* Quick Stats Sidebar */}
           <div className="xl:col-span-1">
-            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-6">
+            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-100">Today's Overview</CardTitle>
               </CardHeader>
@@ -330,14 +333,14 @@ const StudentDashboard = () => {
           </div>
         </div>
 
-        {/* Main Dashboard Content */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mt-6">
+        {/* Main Dashboard Content - Tabs directly below QR scanner */}
+        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-slate-100">Dashboard</CardTitle>
+            <CardTitle className="text-xl font-bold text-slate-100">Dashboard</CardTitle>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="courses" className="w-full">
-              <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-6 gap-4">
+              <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4 gap-4">
                 <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10 w-full lg:w-auto">
                   <TabsTrigger value="courses" className="tab-trigger">
                     <BookOpen className="h-4 w-4 mr-2" />
