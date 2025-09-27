@@ -553,8 +553,8 @@ const QRScanner = () => {
               {!isScanning && !isProcessing && status === 'ready' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <Camera className="h-16 w-16 text-white/40 mb-4" />
-                  <p className="text-white/60 text-lg font-medium">High-Speed Scanner Ready</p>
-                  <p className="text-white/40 text-sm">Tap Start Scanning below</p>
+                  <p className="text-white/60 text-lg font-medium">QR Scanner Ready</p>
+                  <p className="text-white/40 text-sm">Tap Scan QR below</p>
                 </div>
               )}
 
@@ -578,7 +578,7 @@ const QRScanner = () => {
                   className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-purple-500/25 transition-all duration-200 text-lg disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   <Scan className="h-6 w-6 mr-3 group-hover:animate-pulse" />
-                  Start High-Speed Scanning
+                  Scan QR
                   <Zap className="h-5 w-5 ml-2 text-yellow-300" />
                 </button>
 
@@ -605,39 +605,6 @@ const QRScanner = () => {
                     </button>
                   </div>
                   
-                  {/* Test Buttons for specific UUIDs */}
-                  <div className="mt-3 pt-3 border-t border-white/10 space-y-2">
-                    <button
-                      onClick={() => {
-                        setManualSessionId('550e8400-e29b-41d4-a716-446655440000');
-                        handleManualSubmit();
-                      }}
-                      disabled={isProcessing}
-                      className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 disabled:from-gray-500 disabled:to-gray-600 text-white px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-sm"
-                    >
-                      Test with Sample UUID
-                    </button>
-                    <button
-                      onClick={() => {
-                        setManualSessionId('4adbbbed-6b52-4b36-afcb-201f73a81c23');
-                        handleManualSubmit();
-                      }}
-                      disabled={isProcessing}
-                      className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 disabled:from-gray-500 disabled:to-gray-600 text-white px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-sm"
-                    >
-                      Test with Detected UUID
-                    </button>
-                    <button
-                      onClick={() => {
-                        setManualSessionId('520f044f-8cab-48b3-9492-a4c1ed4b5891');
-                        handleManualSubmit();
-                      }}
-                      disabled={isProcessing}
-                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 disabled:from-gray-500 disabled:to-gray-600 text-white px-4 py-2 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-sm"
-                    >
-                      Test with Latest UUID
-                    </button>
-                  </div>
                 </div>
               </div>
             ) : (
@@ -809,28 +776,28 @@ const QRScanner = () => {
             </div>
           )}
 
-          {/* ✅ PERFORMANCE TIPS */}
+          {/* ✅ SCANNING TIPS */}
           <div className="bg-blue-500/5 border border-blue-400/20 rounded-xl p-4">
             <h3 className="text-blue-200 font-medium mb-3 flex items-center gap-2">
               <Zap className="h-4 w-4" />
-              Scanning Tips
+              Tips
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-blue-200/80 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Hold device steady</span>
+                <span>Ensure good lighting for better scanning</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Ensure good lighting</span>
+                <span>Keep the QR code steady in the frame</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Keep QR code in frame</span>
+                <span>Scan only during your scheduled class time</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
-                <span>Use back camera</span>
+                <span>Hold device steady for best results</span>
               </div>
             </div>
           </div>
