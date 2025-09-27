@@ -1,33 +1,56 @@
 require('dotenv').config();
 
+// Validate required environment variables
+const requiredEnvVars = ['DATABASE_URL', 'JWT_SECRET', 'ADMIN_INVITE_CODE'];
+const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
+
+if (missingEnvVars.length > 0) {
+  console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
+  console.error('Please check your .env file and ensure all required variables are set.');
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
 const prisma = require('./src/lib/prisma');
 
-// Debug loader - log every file being loaded
-const Module = require('module');
-const originalRequire = Module.prototype.require;
-
-Module.prototype.require = function (path) {
-  console.log("Requiring:", path);
-  return originalRequire.apply(this, arguments);
-};
-
-const fs = require('fs');
-const originalReadFileSync = fs.readFileSync;
-fs.readFileSync = function (path, options) {
-  console.log("Reading file:", path);
-  return originalReadFileSync.apply(this, arguments);
-};
+// Production optimizations
+if (process.env.NODE_ENV === 'production') {
+  // Disable debug logging in production
+  console.log = () => {};
+}
 
 // Initialize Express app
 const app = express();
 
 // Middleware
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:5000',
+  process.env.FRONTEND_URL,
+  process.env.MOBILE_APP_URL
+].filter(Boolean);
+
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5000', 'http://10.197.34.198:5000', 'http://10.197.34.198:*'],
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    
+    // In production, you might want to be more restrictive
+    if (process.env.NODE_ENV === 'production') {
+      console.warn(`CORS blocked origin: ${origin}`);
+      return callback(new Error('Not allowed by CORS'));
+    }
+    
+    return callback(null, true);
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   credentials: true
 }));
 
@@ -35,11 +58,13 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Request logging middleware
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
+// Request logging middleware (only in development)
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`);
+    next();
+  });
+}
 
 // Import routes
 const authRoutes = require('./src/routes/authRoutes');
@@ -58,8 +83,55 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/admin-promotion', adminPromotionRoutes);
 
 // Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
+app.get('/health', async (req, res) => {
+  try {
+    // Check database connection
+    await prisma.$queryRaw`SELECT 1`;
+    
+    res.json({ 
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      memory: process.memoryUsage(),
+      database: 'connected'
+    });
+  } catch (error) {
+    res.status(503).json({
+      status: 'error',
+      timestamp: new Date().toISOString(),
+      error: 'Database connection failed',
+      database: 'disconnected'
+    });
+  }
+});
+
+// Detailed health check
+app.get('/health/detailed', async (req, res) => {
+  try {
+    const dbStart = Date.now();
+    await prisma.$queryRaw`SELECT 1`;
+    const dbTime = Date.now() - dbStart;
+    
+    res.json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      memory: process.memoryUsage(),
+      database: {
+        status: 'connected',
+        responseTime: `${dbTime}ms`
+      },
+      environment: process.env.NODE_ENV,
+      version: process.env.npm_package_version || '1.0.0'
+    });
+  } catch (error) {
+    res.status(503).json({
+      status: 'error',
+      timestamp: new Date().toISOString(),
+      error: error.message,
+      database: 'disconnected'
+    });
+  }
 });
 
 // 404 handler
@@ -73,20 +145,36 @@ app.use((req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Error:', err);
+  // Log error details
+  console.error('Error occurred:', {
+    message: err.message,
+    stack: err.stack,
+    url: req.url,
+    method: req.method,
+    timestamp: new Date().toISOString()
+  });
+
+  // Don't leak error details in production
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  
   res.status(err.status || 500).json({
     success: false,
-    message: err.message || 'Something went wrong!',
-    error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    message: err.message || 'Internal server error',
+    ...(isDevelopment && { 
+      error: err.stack,
+      details: err
+    })
   });
 });
 
-// List all registered routes for debugging
-app._router.stack.forEach(function(r){
-  if (r.route && r.route.path){
-    console.log('Registered route:', r.route.path)
-  }
-})
+// List all registered routes for debugging (development only)
+if (process.env.NODE_ENV !== 'production') {
+  app._router.stack.forEach(function(r){
+    if (r.route && r.route.path){
+      console.log('Registered route:', r.route.path)
+    }
+  })
+}
 
 // Start server
 const PORT = process.env.PORT || 5000;

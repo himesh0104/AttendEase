@@ -6,9 +6,10 @@ import Constants from 'expo-constants';
 // Use EXPO_PUBLIC_API_URL if defined, otherwise fallback
 const API_BASE_URL =
   Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL ||
+  process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === 'android'
     ? 'http://10.0.2.2:5000/api' // Android emulator
-    : 'http://10.186.250.198:5000/api'); // Device LAN IP
+    : 'http://localhost:5000/api'); // Default fallback
 
 // Create axios instance
 const api = axios.create({

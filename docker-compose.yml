@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: attendease-db
+    environment:
+      POSTGRES_DB: attendease
+      POSTGRES_USER: attendease_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-attendease_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./enable-uuid.sql:/docker-entrypoint-initdb.d/enable-uuid.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendease_user -d attendease"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build: ./attendease-backend
+    container_name: attendease-backend
+    environment:
+      DATABASE_URL: postgresql://attendease_user:${POSTGRES_PASSWORD:-attendease_password}@postgres:5432/attendease
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-minimum-32-characters}
+      ADMIN_INVITE_CODE: ${ADMIN_INVITE_CODE:-ADMIN123}
+      FRONTEND_URL: http://localhost:3000
+      NODE_ENV: production
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./attendease-backend:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build: ./AttendEase
+    container_name: attendease-frontend
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

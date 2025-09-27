@@ -39,7 +39,7 @@ export default {
 			typedRoutes: true,
 		},
 		extra: {
-			EXPO_PUBLIC_API_URL: 'http://10.186.250.198:5000/api',
+			EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api',
 		},
 	},
 };
