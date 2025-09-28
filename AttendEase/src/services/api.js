@@ -285,7 +285,7 @@ export const facultyService = {
       throw new Error(error.response?.data?.message || 'Failed to delete scheduled class');
     }
   },
-  changePassword: (data) => api.put('/faculty/change-password', data),
+  changePassword: (data) => api.put('/faculty/change-password', data)
 };
 
 // Student Services
