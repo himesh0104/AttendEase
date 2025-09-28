@@ -10,7 +10,6 @@ const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-{{ ... }}
   useEffect(() => {
     const fetchStats = async () => {
       try {
