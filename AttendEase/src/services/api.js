@@ -81,7 +81,7 @@ export const authService = {
     }
   },
 
-  getCurrent:User  async () => {
+  getCurrentUser: async () => {
     try {
       const response = await api.get('/auth/me');
       return response.data;
