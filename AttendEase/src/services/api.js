@@ -81,7 +81,7 @@ export const authService = {
     }
   },
 
-  getCurrentUser: async () => {
+  getCurrent:User  async () => {
     try {
       const response = await api.get('/auth/me');
       return response.data;
@@ -481,6 +481,7 @@ export const studentService = {
       throw error;
     }
   },
+
   // Unbookmark an announcement
   unbookmarkAnnouncement: async (announcementId) => {
     try {
@@ -489,6 +490,8 @@ export const studentService = {
     } catch (error) {
       console.error('[studentService] Error unbookmarking announcement:', error);
       throw error;
+    }
+  }
 };
 
 // Admin Services
@@ -501,7 +504,7 @@ export const adminService = {
   deleteFaculty: (facultyId) => api.delete(`/admin/faculty/${facultyId}`),
   createStudent: (studentData) => api.post('/admin/students', studentData),
   updateStudent: (studentId, studentData) => api.put(`/admin/students/${studentId}`, studentData),
-  deleteStudent: (studentId) => api.delete(`/admin/students/${studentId}`),
+  deleteStudent: (studentId) => api.delete(`/admin/students/${studentId}`)
 };
 
 // Health Service
