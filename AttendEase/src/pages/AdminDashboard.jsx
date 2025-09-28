@@ -4,24 +4,18 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Users, BookOpen, UserCheck, LogOut, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import API_CONFIG from '@/config/api.config';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  // Only keep stats for analytics card
-  const [stats, setStats] = useState({
-    totalStudents: 0,
-    totalFaculty: 0,
-    totalClasses: 0,
-    activeClasses: 0
-  });
-
+{{ ... }}
   useEffect(() => {
     const fetchStats = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/admin/stats', {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/admin/stats`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -32,6 +26,7 @@ const AdminDashboard = () => {
         setStats(data);
       } catch (error) {
         console.error('Error fetching stats:', error);
+{{ ... }}
       } finally {
         setLoading(false);
       }

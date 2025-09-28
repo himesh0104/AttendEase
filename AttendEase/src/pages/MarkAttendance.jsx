@@ -3,26 +3,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {Loader2, AlertCircle} from 'lucide-react';
+import API_CONFIG from '@/config/api.config';
 
 const MarkAttendance = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-  const [sessionData, setSessionData] = useState(null);
-
-  useEffect(() => {
-    const fetchSessionData = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
+{{ ... }}
           setError('Please log in to mark attendance');
           setLoading(false);
           return;
         }
 
-        const response = await fetch(`http://localhost:5000/api/attendance/session/${sessionId}`, {
+        const response = await fetch(`${API_CONFIG.BASE_URL}/attendance/session/${sessionId}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
@@ -33,32 +26,13 @@ const MarkAttendance = () => {
         
         if (!response.ok) {
           throw new Error(data.message || 'Failed to fetch session data');
-        }
-
-        setSessionData(data.data);
-        setLoading(false);
-      } catch (err) {
-        console.error('Error fetching session data:', err);
-        setError(err.message || 'Failed to fetch session data');
-        setLoading(false);
-      }
-    };
-
-    fetchSessionData();
-  }, [sessionId]);
-
-  const markAttendance = async () => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem('token');
-      
-      if (!token) {
+{{ ... }}
         setError('Please log in to mark attendance');
         setLoading(false);
         return;
       }
 
-      const response = await fetch(`http://localhost:5000/api/attendance/mark`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/attendance/mark`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -69,7 +43,6 @@ const MarkAttendance = () => {
           classId: sessionData?.classId
         })
       });
-
       const data = await response.json();
       
       if (!response.ok) {

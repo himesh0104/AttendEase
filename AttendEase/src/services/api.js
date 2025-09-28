@@ -489,8 +489,6 @@ export const studentService = {
     } catch (error) {
       console.error('[studentService] Error unbookmarking announcement:', error);
       throw error;
-    }
-  },
 };
 
 // Admin Services
@@ -506,4 +504,12 @@ export const adminService = {
   deleteStudent: (studentId) => api.delete(`/admin/students/${studentId}`),
 };
 
-export default api; 
+// Health Service
+export const healthService = {
+  ping: async () => {
+    const response = await api.get('/health');
+    return response.data;
+  }
+};
+
+export default api;

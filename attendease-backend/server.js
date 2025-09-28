@@ -76,6 +76,11 @@ app.use('/api/faculty', authMiddleware, facultyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin-promotion', adminPromotionRoutes);
 
+// Simple API health check (scoped under /api for frontend baseURL convenience)
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 // Health check endpoint
 app.get('/health', async (req, res) => {
   try {
