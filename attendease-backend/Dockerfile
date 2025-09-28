@@ -4,17 +4,23 @@ FROM node:18-alpine
 # Set working directory
 WORKDIR /app
 
+# Avoid running Prisma generate in postinstall during npm ci (schema not yet copied)
+ENV PRISMA_SKIP_POSTINSTALL=1
+
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# Install all dependencies (dev included) so Prisma CLI is available
+RUN npm ci
 
 # Copy source code
 COPY . .
 
 # Generate Prisma client
 RUN npx prisma generate
+
+# Remove dev dependencies to slim the image
+RUN npm prune --omit=dev
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs
