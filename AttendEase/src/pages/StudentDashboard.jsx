@@ -1,5 +1,6 @@
 import React from 'react';
-import {useEffect, useCallback} from 'react';
+
+import { useEffect, useMemo } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -15,11 +16,11 @@ import {
   QrCode,
   TrendingUp,
   InfoIcon,
-  Sparkles
+  Sparkles,
+  Clock,
+  Calendar
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { Clock } from 'lucide-react';
-import { Calendar } from 'lucide-react';
 import CoursesTab from '../components/student/CoursesTab';
 import AttendanceTab from '../components/student/AttendanceTab';
 import QRScanner from '../components/student/QRScanner';
@@ -52,28 +53,8 @@ const StudentDashboard = () => {
     getAttendanceStats
   } = useStudent();
 
-  const fetchProfileCallback = useCallback(() => {
-    // Implementation of fetchProfile
-  }, []);
-
-  const fetchCoursesCallback = useCallback(() => {
-    // Implementation of fetchCourses
-  }, []);
-
-  const fetchAttendanceCallback = useCallback(() => {
-    // Implementation of fetchAttendance
-  }, []);
-
-  const fetchScanHistoryCallback = useCallback(() => {
-    // Implementation of fetchScanHistory
-  }, []);
-
-  const fetchStatisticsCallback = useCallback(() => {
-    // Implementation of fetchStatistics
-  }, []);
-
   // Calculate overall statistics from course-specific data
-  const overallStats = React.useMemo(() => {
+  const overallStats = useMemo(() => {
     const stats = getAttendanceStats();
     
     // Calculate present today (from today's classes)
@@ -113,6 +94,7 @@ const StudentDashboard = () => {
           fetchCourses(),
           fetchAttendance(),
           fetchScanHistory(),
+          fetchStatistics(),
           fetchAnnouncements(),
           fetchLeaveRequests(),
           fetchTodayClasses()
@@ -123,7 +105,7 @@ const StudentDashboard = () => {
     };
 
     loadData();
-  }, [user, navigate, fetchProfile, fetchCourses, fetchAttendance, fetchScanHistory, fetchAnnouncements, fetchLeaveRequests, fetchTodayClasses]);
+  }, [user, navigate, fetchProfile, fetchCourses, fetchAttendance, fetchScanHistory, fetchStatistics, fetchAnnouncements, fetchLeaveRequests, fetchTodayClasses]);
 
   const handleLogout = async () => {
     try {
@@ -176,207 +158,202 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="h-screen w-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-hidden">
-      <div className="h-full w-full p-2 lg:p-4">
-        {/* Header */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 lg:p-6">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <Sparkles className="h-6 w-6 text-white drop-shadow-lg animate-bounce" aria-label="AttendEase Logo" />
-                <h1 className="text-xl lg:text-2xl font-bold text-slate-100">
-                  Welcome back, {user?.name || 'Student'}!
-                </h1>
-                <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-900/50 text-blue-300 border border-blue-700">
-                  {user?.role || 'Student'}
-                </span>
-              </div>
-              <div className="flex items-center gap-4 text-slate-400 text-sm">
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-              </div>
+    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-y-auto overflow-x-hidden">
+      {/* Header Card */}
+      <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-4">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center p-4 gap-4">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-xl lg:text-2xl font-bold text-slate-100">
+              Welcome back, {user?.name || 'Student'}!
+            </h1>
+            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-900/50 text-blue-300 border border-blue-700">
+              {user?.role || 'Student'}
+            </span>
+          </div>
+          <div className="flex items-center gap-4 text-slate-400 text-sm">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4" />
+              <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
             </div>
-            <Button
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition-all flex items-center gap-2 self-start lg:self-auto"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
-            </Button>
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
           </div>
-        </Card>
+          <Button
+            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition-all flex items-center gap-2 self-start lg:self-auto"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+      </Card>
 
-        {/* QR Scanner Section */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
-          {/* QR Scanner Section - Takes up 2 columns on xl screens */}
-          <div className="xl:col-span-2">
-            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg overflow-hidden">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-blue-900/20 animate-gradient-x" />
-                <CardHeader className="relative">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-blue-900/50">
-                        <QrCode className="w-6 h-6 text-blue-400" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-xl lg:text-2xl font-bold text-slate-100">Quick Attendance</CardTitle>
-                        <p className="text-sm text-slate-400 mt-1">Scan your course QR code to mark attendance instantly</p>
-                      </div>
+      {/* QR Scanner Section */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
+        {/* QR Scanner Section - Takes up 2 columns on xl screens */}
+        <div className="xl:col-span-2">
+          <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg overflow-hidden">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-blue-900/20 animate-gradient-x" />
+              <CardHeader className="relative">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-blue-900/50">
+                      <QrCode className="w-6 h-6 text-blue-400" />
                     </div>
-                    <div className="hidden lg:flex items-center gap-4 text-sm text-slate-400">
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 rounded-full bg-green-500" />
-                        <span>Present</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 rounded-full bg-red-500" />
-                        <span>Absent</span>
-                      </div>
+                    <div>
+                      <CardTitle className="text-xl lg:text-2xl font-bold text-slate-100">Quick Attendance</CardTitle>
+                      <p className="text-sm text-slate-400 mt-1">Scan your course QR code to mark attendance instantly</p>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="relative">
-                  <div className="grid lg:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <QRScanner />
+                  <div className="hidden lg:flex items-center gap-4 text-sm text-slate-400">
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-green-500" />
+                      <span>Present</span>
                     </div>
-                    <div className="hidden lg:flex flex-col gap-4">
-                      <Card className="bg-white/10 border-white/10 shadow-md p-0">
-                        <CardHeader className="pb-2">
-                          <h3 className="font-semibold text-slate-100 mb-1 flex items-center gap-2">
-                            <QrCode className="h-5 w-5 text-blue-400" />
-                            How to mark attendance
-                          </h3>
-                        </CardHeader>
-                        <CardContent className="pt-0">
-                          <ol className="space-y-2 text-sm text-slate-300">
-                            <li className="flex items-start gap-2">
-                              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">1</span>
-                              <span>Click "Scan QR" to activate your camera</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">2</span>
-                              <span>Point your camera at the QR code displayed in class</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">3</span>
-                              <span>Wait for the success message to confirm your attendance</span>
-                            </li>
-                          </ol>
-                        </CardContent>
-                      </Card>
-                      <Card className="bg-white/10 border-white/10 shadow-md p-0">
-                        <CardHeader className="pb-2">
-                          <h3 className="font-semibold text-slate-100 mb-1 flex items-center gap-2">
-                            <InfoIcon className="h-5 w-5 text-blue-400" />
-                            Tips
-                          </h3>
-                        </CardHeader>
-                        <CardContent className="pt-0">
-                          <ul className="space-y-2 text-sm text-slate-300">
-                            <li className="flex items-start gap-2">
-                              <span className="text-blue-400">•</span>
-                              <span>Ensure good lighting for better scanning</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-blue-400">•</span>
-                              <span>Keep the QR code steady in the frame</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-blue-400">•</span>
-                              <span>Scan only during your scheduled class time</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-blue-400">•</span>
-                              <span>Hold device steady for best results</span>
-                            </li>
-                          </ul>
-                        </CardContent>
-                      </Card>
+                    <div className="flex items-center gap-1">
+                      <div className="w-2 h-2 rounded-full bg-red-500" />
+                      <span>Absent</span>
                     </div>
-                  </div>
-                </CardContent>
-              </div>
-            </Card>
-          </div>
-
-          {/* Quick Stats Sidebar */}
-          <div className="xl:col-span-1">
-            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-lg font-bold text-slate-100">Today's Overview</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-green-900/20 rounded-lg border border-green-500/20">
-                    <div className="text-2xl font-bold text-green-400">{overallStats.presentToday}</div>
-                    <div className="text-xs text-green-300">Present Today</div>
-                  </div>
-                  <div className="text-center p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
-                    <div className="text-2xl font-bold text-blue-400">{overallStats.attendanceRate}%</div>
-                    <div className="text-xs text-blue-300">Overall Rate</div>
                   </div>
                 </div>
-                <div className="text-center p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
-                  <div className="text-2xl font-bold text-purple-400">{overallStats.totalAbsences}</div>
-                  <div className="text-xs text-purple-300">Total Absences</div>
+              </CardHeader>
+              <CardContent className="relative">
+                <div className="grid lg:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <QRScanner />
+                  </div>
+                  <div className="hidden lg:flex flex-col gap-4">
+                    <Card className="bg-white/10 border-white/10 shadow-md p-0">
+                      <CardHeader className="pb-2">
+                        <h3 className="font-semibold text-slate-100 mb-1 flex items-center gap-2">
+                          <QrCode className="h-5 w-5 text-blue-400" />
+                          How to mark attendance
+                        </h3>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <ol className="space-y-2 text-sm text-slate-300">
+                          <li className="flex items-start gap-2">
+                            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">1</span>
+                            <span>Click "Scan QR" to activate your camera</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">2</span>
+                            <span>Point your camera at the QR code displayed in class</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center text-xs text-blue-300">3</span>
+                            <span>Wait for the success message to confirm your attendance</span>
+                          </li>
+                        </ol>
+                      </CardContent>
+                    </Card>
+                    <Card className="bg-white/10 border-white/10 shadow-md p-0">
+                      <CardHeader className="pb-2">
+                        <h3 className="font-semibold text-slate-100 mb-1 flex items-center gap-2">
+                          <InfoIcon className="h-5 w-5 text-blue-400" />
+                          Tips
+                        </h3>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <ul className="space-y-2 text-sm text-slate-300">
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400">•</span>
+                            <span>Ensure good lighting for better scanning</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400">•</span>
+                            <span>Keep the QR code steady in the frame</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400">•</span>
+                            <span>Scan only during your scheduled class time</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400">•</span>
+                            <span>Hold device steady for best results</span>
+                          </li>
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </div>
                 </div>
               </CardContent>
-            </Card>
-          </div>
+            </div>
+          </Card>
         </div>
 
-        {/* Main Dashboard Content - Tabs directly below QR scanner */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-xl font-bold text-slate-100">Dashboard</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="courses" className="w-full">
-              <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4 gap-4">
-                <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10 w-full lg:w-auto">
-                  <TabsTrigger value="courses" className="tab-trigger">
-                    <BookOpen className="h-4 w-4 mr-2" />
-                    <span className="hidden sm:inline">Courses</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="attendance" className="tab-trigger">
-                    <TrendingUp className="h-4 w-4 mr-2" />
-                    <span className="hidden sm:inline">Attendance</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="announcements" className="tab-trigger">
-                    <Bell className="h-4 w-4 mr-2" />
-                    <span className="hidden sm:inline">Announcements</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="leave-requests" className="tab-trigger">
-                    <CalendarX className="h-4 w-4 mr-2" />
-                    <span className="hidden sm:inline">Leave Requests</span>
-                  </TabsTrigger>
-                </TabsList>
+        {/* Quick Stats Sidebar */}
+        <div className="xl:col-span-1">
+          <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-lg font-bold text-slate-100">Today's Overview</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center p-3 bg-green-900/20 rounded-lg border border-green-500/20">
+                  <div className="text-2xl font-bold text-green-400">{overallStats.presentToday}</div>
+                  <div className="text-xs text-green-300">Present Today</div>
+                </div>
+                <div className="text-center p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
+                  <div className="text-2xl font-bold text-blue-400">{overallStats.attendanceRate}%</div>
+                  <div className="text-xs text-blue-300">Overall Rate</div>
+                </div>
               </div>
-
-              <TabsContent value="courses">
-                <CoursesTab />
-              </TabsContent>
-              <TabsContent value="attendance">
-                <AttendanceTab />
-              </TabsContent>
-              <TabsContent value="announcements">
-                <AnnouncementsTab />
-              </TabsContent>
-              <TabsContent value="leave-requests">
-                <LeaveRequestsTab />
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+              <div className="text-center p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                <div className="text-2xl font-bold text-purple-400">{overallStats.totalAbsences}</div>
+                <div className="text-xs text-purple-300">Total Absences</div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+
+      {/* Main Dashboard Content - Tabs directly below QR scanner */}
+      <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-xl font-bold text-slate-100">Dashboard</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="courses" className="w-full">
+            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4 gap-4">
+              <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10 w-full lg:w-auto">
+                <TabsTrigger value="courses" className="tab-trigger">
+                  <BookOpen className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Courses</span>
+                </TabsTrigger>
+                <TabsTrigger value="attendance" className="tab-trigger">
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Attendance</span>
+                </TabsTrigger>
+                <TabsTrigger value="announcements" className="tab-trigger">
+                  <Bell className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Announcements</span>
+                </TabsTrigger>
+                <TabsTrigger value="leave-requests" className="tab-trigger">
+                  <CalendarX className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Leave Requests</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent value="courses">
+              <CoursesTab />
+            </TabsContent>
+            <TabsContent value="attendance">
+              <AttendanceTab />
+            </TabsContent>
+            <TabsContent value="announcements">
+              <AnnouncementsTab />
+            </TabsContent>
+            <TabsContent value="leave-requests">
+              <LeaveRequestsTab />
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
     </div>
   );
 };
