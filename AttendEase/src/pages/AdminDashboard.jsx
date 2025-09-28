@@ -26,7 +26,6 @@ const AdminDashboard = () => {
         setStats(data);
       } catch (error) {
         console.error('Error fetching stats:', error);
-{{ ... }}
       } finally {
         setLoading(false);
       }
