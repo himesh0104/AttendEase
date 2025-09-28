@@ -1,5 +1,6 @@
 const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  // Hardcoded backend base URL for production
+  BASE_URL: 'https://attendease-opal.vercel.app/api',
   ENDPOINTS: {
     AUTH: {
       LOGIN: '/auth/login',

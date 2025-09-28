@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Hardcoded backend base URL for production
+const API_URL = 'https://attendease-opal.vercel.app/api';
 
 // Create axios instance with default config
 const api = axios.create({
