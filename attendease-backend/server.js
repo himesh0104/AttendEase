@@ -14,7 +14,6 @@ const express = require('express');
 const cors = require('cors');
 const prisma = require('./src/lib/prisma');
 
-// Production optimizations
 if (process.env.NODE_ENV === 'production') {
   // Disable debug logging in production
   console.log = () => {};
@@ -28,6 +27,9 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
   'http://localhost:5000',
+  // Hardcoded production frontends
+  'https://attend-ease-steel.vercel.app',
+  'https://attendease-six.vercel.app',
   process.env.FRONTEND_URL,
   process.env.MOBILE_APP_URL
 ].filter(Boolean);
@@ -36,16 +38,7 @@ app.use(cors({
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    
-    // In production, you might want to be more restrictive
-    if (process.env.NODE_ENV === 'production') {
-      console.warn(`CORS blocked origin: ${origin}`);
-      return callback(new Error('Not allowed by CORS'));
-    }
+{{ ... }}
     
     return callback(null, true);
   },
@@ -54,11 +47,12 @@ app.use(cors({
   credentials: true
 }));
 
+// Explicitly handle CORS preflight for all routes
+app.options('*', cors());
+
 // Body parser middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// Request logging middleware (only in development)
 if (process.env.NODE_ENV !== 'production') {
   app.use((req, res, next) => {
     console.log(`${req.method} ${req.url}`);
