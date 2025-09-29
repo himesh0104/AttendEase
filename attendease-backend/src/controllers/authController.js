@@ -134,7 +134,24 @@ const authController = {
       }
 
       // Verify password
-      const isValidPassword = await bcrypt.compare(password, user.password);
+      // Guard against users with missing/invalid password hashes to avoid 500s
+      if (!user.password || typeof user.password !== 'string' || user.password.length === 0) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email or password'
+        });
+      }
+
+      let isValidPassword = false;
+      try {
+        isValidPassword = await bcrypt.compare(password, user.password);
+      } catch (cmpErr) {
+        // If bcrypt throws (e.g., malformed hash), do not leak details
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid email or password'
+        });
+      }
       if (!isValidPassword) {
         return res.status(401).json({
           success: false,

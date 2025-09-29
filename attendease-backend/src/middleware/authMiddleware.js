@@ -54,10 +54,8 @@ const authMiddleware = async (req, res, next) => {
             }
           }
         });
-        
-        if (student) {
-          req.user.student = student;
-        }
+        // Attach extended profile if found; otherwise attach minimal fallback
+        req.user.student = student || { id: decoded.id };
       } else if (decoded.role === 'FACULTY') {
         const faculty = await prisma.faculty.findUnique({
           where: { id: decoded.id },
@@ -65,22 +63,23 @@ const authMiddleware = async (req, res, next) => {
             courses: true
           }
         });
-        
-        if (faculty) {
-          req.user.faculty = faculty;
-        }
+        req.user.faculty = faculty || { id: decoded.id };
       } else if (decoded.role === 'ADMIN') {
         const admin = await prisma.admin.findUnique({
           where: { id: decoded.id }
         });
-        
-        if (admin) {
-          req.user.admin = admin;
-        }
+        req.user.admin = admin || { id: decoded.id };
       }
     } catch (dbError) {
       console.error('Database error in auth middleware:', dbError);
-      // Continue without the extended profile - basic auth still works
+      // As a fallback, attach minimal role object so downstream routes can use req.user.<role>.id
+      if (decoded.role === 'STUDENT' && !req.user.student) {
+        req.user.student = { id: decoded.id };
+      } else if (decoded.role === 'FACULTY' && !req.user.faculty) {
+        req.user.faculty = { id: decoded.id };
+      } else if (decoded.role === 'ADMIN' && !req.user.admin) {
+        req.user.admin = { id: decoded.id };
+      }
     }
 
     next();
