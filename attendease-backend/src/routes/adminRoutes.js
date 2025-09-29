@@ -55,6 +55,8 @@ router.use(authenticateToken);
 
 // GET /api/admin/stats
 router.get('/stats', adminController.getStats);
+// Alias for frontend expectation: GET /api/admin/dashboard
+router.get('/dashboard', adminController.getStats);
 
 // User management
 router.get('/users', adminController.listUsers);

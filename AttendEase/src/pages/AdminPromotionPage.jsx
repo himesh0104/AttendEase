@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '@/services/api';
 import { Shield, Users, Eye, EyeOff, CheckCircle, AlertTriangle, Clock } from 'lucide-react';
 
 const AdminPromotionPage = () => {
@@ -19,20 +20,8 @@ const AdminPromotionPage = () => {
 
   const fetchEligibleUsers = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin-promotion/eligible-users', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setEligibleUsers(data.users || []);
-      } else {
-        setMessage({ type: 'error', text: 'Failed to fetch eligible users' });
-      }
+      const { data } = await api.get('/admin-promotion/eligible-users');
+      setEligibleUsers(data.users || []);
     } catch (error) {
       console.error('Error fetching eligible users:', error);
       setMessage({ type: 'error', text: 'Error fetching eligible users' });
@@ -43,18 +32,8 @@ const AdminPromotionPage = () => {
 
   const fetchPromotionHistory = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin-promotion/promotion-history', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setPromotionHistory(data.promotions || []);
-      }
+      const { data } = await api.get('/admin-promotion/promotion-history');
+      setPromotionHistory(data.promotions || []);
     } catch (error) {
       console.error('Error fetching promotion history:', error);
     }
@@ -74,36 +53,22 @@ const AdminPromotionPage = () => {
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('/api/admin-promotion/promote-to-admin', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          userId: selectedUser.id,
-          userType: selectedUser.userType,
-          adminPassword: adminPassword
-        })
+      const { data } = await api.post('/admin-promotion/promote-to-admin', {
+        userId: selectedUser.id,
+        userType: selectedUser.userType,
+        adminPassword: adminPassword
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage({ type: 'success', text: data.message });
-        setShowPasswordModal(false);
-        setSelectedUser(null);
-        setAdminPassword('');
-        // Refresh data
-        fetchEligibleUsers();
-        fetchPromotionHistory();
-      } else {
-        setMessage({ type: 'error', text: data.message || 'Failed to promote user' });
-      }
+      setMessage({ type: 'success', text: data.message });
+      setShowPasswordModal(false);
+      setSelectedUser(null);
+      setAdminPassword('');
+      // Refresh data
+      fetchEligibleUsers();
+      fetchPromotionHistory();
     } catch (error) {
       console.error('Error promoting user:', error);
-      setMessage({ type: 'error', text: 'Error promoting user to admin' });
+      setMessage({ type: 'error', text: error.message || 'Error promoting user to admin' });
     }
   };
 
