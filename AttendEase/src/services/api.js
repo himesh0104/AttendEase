@@ -1,11 +1,9 @@
 import axios from 'axios';
-
-// Hardcoded backend root URL for production (without trailing /api)
-const API_URL = 'https://attendease-opal.vercel.app';
+import { API_CONFIG } from '@/config/apiConfig';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_CONFIG.BASE_URL,
   
   headers: {
     'Content-Type': 'application/json',
@@ -20,10 +18,7 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    // Ensure all relative API calls hit the /api mount on the backend
-    if (config.url && config.url.startsWith('/') && !config.url.startsWith('/api')) {
-      config.url = `/api${config.url}`;
-    }
+    // All service calls use absolute paths relative to API_CONFIG.BASE_URL
     console.log(`[API] ${config.method.toUpperCase()} ${config.url}`, {
       headers: config.headers,
       data: config.data
