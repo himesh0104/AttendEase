@@ -1,31 +1,307 @@
-// src/prisma/client.ts
-
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DATABASE_URL not set in environment");
+generator client {
+  provider = "prisma-client-js"
 }
 
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
-
-// Optionally cache the client in dev mode to avoid many connections
-let prisma: PrismaClient;
-
-if (process.env.NODE_ENV === "production") {
-  prisma = new PrismaClient({ adapter });
-} else {
-  // @ts-ignore global typing hack
-  if (!(global as any).prisma) {
-    (global as any).prisma = new PrismaClient({ adapter });
-  }
-  prisma = (global as any).prisma;
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-export default prisma;
+model Department {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @unique
+  code        String?   @unique
+  description String?
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @updatedAt @db.Timestamptz(6)
+  students    Student[]
+  faculty     Faculty[]
+  batches     Batch[]
+  @@index([name])
+  @@index([code])
+  @@map("departments")
+}
+
+model Student {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  email              String                 @unique
+  password           String
+  name               String
+  date_of_birth      DateTime?
+  gender             String?
+  phone_number       String?
+  address            String?
+  profile_image      String?
+  blood_group        String?
+  emergency_contact  String?
+  emergency_phone    String?
+  roll_number        String?
+  semester           Int?
+  enrollment_number  String?
+  admission_year     Int?
+  current_cgpa       Float?
+  total_credits      Int?
+  program            String?
+  specialization     String?
+  section            String?
+  status             String?
+  batchId            String?                @db.Uuid
+  departmentId       String?                @db.Uuid
+  created_at         DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime               @updatedAt @db.Timestamptz(6)
+  role               String                 @default("STUDENT")
+  bookmarks          AnnouncementBookmark[]
+  attendance         Attendance[]
+  enrollmentRequests EnrollmentRequest[]
+  leaveRequests      LeaveRequest[]
+  supportTickets     SupportTicket[]
+  feedback           Feedback[]
+  batch              Batch?                 @relation(fields: [batchId], references: [id])
+  department         Department?            @relation(fields: [departmentId], references: [id])
+  courses            Course[]               @relation("CourseToStudent")
+  @@index([email])
+  @@index([enrollment_number])
+  @@index([roll_number])
+  @@index([departmentId])
+  @@map("students")
+}
+
+model Faculty {
+  email         String         @unique
+  password      String
+  name          String
+  created_at    DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime       @updatedAt @db.Timestamptz(6)
+  role          String         @default("FACULTY")
+  employeeId    String?
+  facultyId     String         @unique
+  id            String         @id @default(uuid()) @db.Uuid
+  department_id String?        @db.Uuid
+  announcements Announcement[]
+  courses       Course[]
+  qrSessions    QRSession[]
+  department    Department?    @relation(fields: [department_id], references: [id])
+
+  @@index([email])
+  @@index([department_id])
+  @@map("faculty")
+}
+
+model Admin {
+  id           String          @id @default(uuid()) @db.Uuid
+  email        String          @unique
+  password     String
+  name         String
+  created_at   DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime        @updatedAt @db.Timestamptz(6)
+  role         String          @default("ADMIN")
+  promoted_by  String?         @db.Uuid
+  promoted_at  DateTime?
+  activities   AdminActivity[]
+  supportTicketsResponded SupportTicket[]
+  feedbackReviewed        Feedback[]
+  @@index([email])
+  @@map("admins")
+}
+
+model AdminActivity {
+  id        String   @id @default(uuid()) @db.Uuid
+  admin_id  String   @db.Uuid
+  action    String
+  details   Json?
+  timestamp DateTime @default(now()) @db.Timestamptz(6)
+  admin     Admin    @relation(fields: [admin_id], references: [id], onDelete: Cascade)
+
+  @@index([admin_id])
+  @@index([action])
+  @@index([timestamp])
+  @@map("admin_activities")
+}
+
+model Course {
+  id                 String              @id @default(uuid()) @db.Uuid
+  name               String
+  code               String              @unique
+  semester           Int
+  created_at         DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime            @updatedAt @db.Timestamptz(6)
+  room               String?
+  schedule           String?
+  batch              String?
+  faculty_id         String              @db.Uuid
+  announcements      Announcement[]
+  attendance         Attendance[]
+  faculty            Faculty             @relation(fields: [faculty_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  enrollmentRequests EnrollmentRequest[]
+  leaveRequests      LeaveRequest[]
+  qrSessions         QRSession[]
+  students           Student[]           @relation("CourseToStudent")
+
+  @@index([code])
+  @@index([faculty_id])
+  @@map("courses")
+}
+
+model Attendance {
+  id          String     @id @default(uuid()) @db.Uuid
+  date        DateTime
+  status      String
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime   @updatedAt @db.Timestamptz(6)
+  student_id  String     @db.Uuid
+  course_id   String     @db.Uuid
+  qrSessionId String?    @db.Uuid
+  courses     Course     @relation(fields: [course_id], references: [id])
+  qrSession   QRSession? @relation(fields: [qrSessionId], references: [id])
+  students    Student    @relation(fields: [student_id], references: [id])
+
+  @@index([course_id])
+  @@index([date])
+  @@index([student_id])
+  @@index([qrSessionId])
+  @@map("attendance")
+}
+
+model LeaveRequest {
+  id        String   @id @default(uuid()) @db.Uuid
+  studentId String   @db.Uuid
+  courseId  String   @db.Uuid
+  startDate DateTime
+  endDate   DateTime
+  reason    String
+  type      String
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  course    Course   @relation(fields: [courseId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id])
+  @@index([studentId])
+  @@index([courseId])
+  @@map("leave_requests")
+}
+
+model EnrollmentRequest {
+  id        String   @id @default(uuid()) @db.Uuid
+  studentId String   @db.Uuid
+  courseId  String   @db.Uuid
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  course    Course   @relation(fields: [courseId], references: [id])
+  student   Student  @relation(fields: [studentId], references: [id])
+  @@index([studentId])
+  @@index([courseId])
+  @@map("enrollment_requests")
+}
+
+model Announcement {
+  id        String                 @id @default(uuid()) @db.Uuid
+  title     String
+  content   String
+  priority  String                 @default("normal")
+  courseId  String?                @db.Uuid
+  createdAt DateTime               @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime               @updatedAt @db.Timestamptz(6)
+  facultyId String                 @db.Uuid
+  bookmarks AnnouncementBookmark[]
+  course    Course?                @relation(fields: [courseId], references: [id])
+  faculty   Faculty                @relation(fields: [facultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  @@index([courseId])
+  @@index([facultyId])
+  @@map("announcements")
+}
+
+model AnnouncementBookmark {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  announcementId String       @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  announcement   Announcement @relation(fields: [announcementId], references: [id])
+  student        Student      @relation(fields: [userId], references: [id])
+  @@unique([userId, announcementId])
+  @@map("announcement_bookmarks")
+}
+
+model QRSession {
+  id                    String       @id @default(uuid()) @db.Uuid
+  subject               String
+  topic                 String?
+  date                  DateTime
+  time                  String?
+  expiresAt             DateTime
+  courseId              String       @db.Uuid
+  createdAt             DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @db.Timestamptz(6)
+  facultyId             String       @db.Uuid
+  processedForAbsent    Boolean      @default(false)
+  processedAt           DateTime?
+  attendance            Attendance[]
+  course                Course       @relation(fields: [courseId], references: [id])
+  faculty               Faculty      @relation(fields: [facultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  @@index([courseId])
+  @@index([facultyId])
+  @@index([processedForAbsent])
+  @@map("qr_sessions")
+}
+
+model Batch {
+  id           String      @id @default(uuid()) @db.Uuid
+  name         String
+  year         String
+  section      String?
+  capacity     Int?
+  description  String?
+  departmentId String?     @db.Uuid
+  createdAt    DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(6)
+  students     Student[]
+  department   Department? @relation(fields: [departmentId], references: [id])
+  @@index([departmentId])
+  @@map("Batch")
+}
+
+model SupportTicket {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+  status      String   @default("open") // open, in_progress, resolved, closed
+  priority    String   @default("medium") // low, medium, high, urgent
+  category    String?  // technical, academic, general, etc.
+  response    String?
+  userId      String   @db.Uuid
+  respondedBy String?  @db.Uuid
+  respondedAt DateTime?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+  
+  // Relations
+  user        Student  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  admin       Admin?   @relation(fields: [respondedBy], references: [id], onDelete: SetNull)
+  @@index([userId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("support_tickets")
+}
+
+model Feedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  rating    Int      // 1-5 star rating
+  message   String
+  category  String?  @default("general") // general, feature, bug, improvement
+  status    String   @default("open") // open, reviewed, addressed
+  userId    String   @db.Uuid
+  reviewedBy String? @db.Uuid
+  reviewedAt DateTime?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  
+  // Relations
+  user      Student  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  admin     Admin?   @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  @@index([userId])
+  @@index([rating])
+  @@index([category])
+  @@index([createdAt])
+  @@map("feedback")
+}
