@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Users, BookOpen, UserCheck, LogOut, Sparkles } from 'lucide-react';
+import { Loader2, Users, BookOpen, UserCheck, LogOut, Sparkles, Settings } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import API_CONFIG from '@/config/api.config';
@@ -10,6 +10,7 @@ const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ totalStudents: 0, totalFaculty: 0, totalClasses: 0, activeClasses: 0 });
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -234,4 +235,3 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
-import { Settings } from 'lucide-react'; 

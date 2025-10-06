@@ -1,3 +1,4 @@
+import API_CONFIG from '@/config/api.config';
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -60,9 +61,9 @@ const AttendanceOversight = () => {
     try {
       const token = localStorage.getItem('token');
       const [attendanceRes, coursesRes, studentsRes] = await Promise.all([
-        fetch('/api/admin/attendance', { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch('/api/admin/courses', { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch('/api/admin/users?role=STUDENT', { headers: { 'Authorization': `Bearer ${token}` } })
+        fetch(`${API_CONFIG.BASE_URL}/admin/attendance`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${API_CONFIG.BASE_URL}/admin/courses`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${API_CONFIG.BASE_URL}/admin/users?role=STUDENT`, { headers: { 'Authorization': `Bearer ${token}` } })
       ]);
 
       const [attendanceData, coursesData, studentsData] = await Promise.all([

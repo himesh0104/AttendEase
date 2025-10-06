@@ -1,3 +1,4 @@
+import API_CONFIG from '@/config/api.config';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '../components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
@@ -42,12 +43,12 @@ const UserManagement = () => {
   const fetchUsers = async (params = {}) => {
     setLoading(true);
     try {
-      let url = '/api/admin/users';
+      let url = `${API_CONFIG.BASE_URL}/admin/users`;
       const query = [];
       if (params.q) query.push(`q=${encodeURIComponent(params.q)}`);
       if (params.role && params.role !== 'All') query.push(`role=${params.role.toUpperCase()}`);
 
-      if (query.length) url = `/api/admin/users/search?${query.join('&')}`;
+      if (query.length) url = `${API_CONFIG.BASE_URL}/admin/users/search?${query.join('&')}`;
       const token = localStorage.getItem('token');
       const res = await fetch(url, {
         headers: {

@@ -1,3 +1,4 @@
+import API_CONFIG from '@/config/api.config';
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -53,9 +54,9 @@ const AnalyticsReports = () => {
     try {
       const token = localStorage.getItem('token');
       const [metricsRes, attendanceRes, departmentRes] = await Promise.all([
-        fetch(`/api/admin/analytics/metrics?range=${dateRange}`, { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch(`/api/admin/analytics/attendance?range=${dateRange}`, { headers: { 'Authorization': `Bearer ${token}` } }),
-        fetch('/api/admin/analytics/departments', { headers: { 'Authorization': `Bearer ${token}` } })
+        fetch(`${API_CONFIG.BASE_URL}/admin/analytics/metrics?range=${dateRange}`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${API_CONFIG.BASE_URL}/admin/analytics/attendance?range=${dateRange}`, { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch(`${API_CONFIG.BASE_URL}/admin/analytics/departments`, { headers: { 'Authorization': `Bearer ${token}` } })
       ]);
 
       const [metricsData, attendanceData, departmentData] = await Promise.all([
@@ -98,7 +99,7 @@ const AnalyticsReports = () => {
         params.append('course', reportForm.course);
       }
 
-      const res = await fetch(`/api/admin/analytics/reports?${params}`, {
+      const res = await fetch(`${API_CONFIG.BASE_URL}/admin/analytics/reports?${params}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 

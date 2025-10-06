@@ -8,6 +8,8 @@ import { FileSpreadsheet, Search, Download, Filter, Loader2, Bell, Calendar, Ale
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'react-hot-toast';
 import { TrendingUp } from 'lucide-react';
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { facultyService } from '@/services/api';
 
 import { BarChart3 } from 'lucide-react';
 import { Line, Bar } from 'react-chartjs-2';
@@ -76,47 +78,32 @@ const AttendanceTab = () => {
     fetchAttendanceRecords();
   }, [fetchAttendanceRecords]);
 
-  // Analytics fetch
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.detail === 'analytics') {
-        console.log('Analytics tab selected, fetching analytics...');
+  const handleTabChange = async (value) => {
+    if (value === 'analytics') {
+      try {
         setAnalyticsLoading(true);
         setAnalyticsError(null);
         setAnalyticsData(null);
-        fetch('/api/faculty/analytics', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'Content-Type': 'application/json'
-          }
-        })
-          .then(res => res.json())
-          .then(data => {
-            if (data.success) setAnalyticsData(data.data);
-            else setAnalyticsError(data.message || 'Failed to fetch analytics');
-          })
-          .catch((err) => {
-            setAnalyticsError('Failed to fetch analytics');
-            console.error('Analytics fetch error:', err);
-          })
-          .finally(() => setAnalyticsLoading(false));
+        const res = await facultyService.getAnalytics();
+        if (res?.success) {
+          setAnalyticsData(res.data || res.analytics || null);
+        } else {
+          setAnalyticsData(res?.data || res?.analytics || null);
+        }
+        if (!res) setAnalyticsError('Failed to fetch analytics');
+      } catch (err) {
+        setAnalyticsError('Failed to fetch analytics');
+        console.error('Analytics fetch error:', err);
+      } finally {
+        setAnalyticsLoading(false);
       }
-    };
-    window.addEventListener('facultyTabChange', handler);
-    return () => window.removeEventListener('facultyTabChange', handler);
-  }, []);
-
-  // Defaulters fetch
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.detail === 'defaulters') {
-        console.log('Defaulters tab selected, fetching defaulters...');
-        fetchDefaulters();
-      }
-    };
-    window.addEventListener('facultyTabChange', handler);
-    return () => window.removeEventListener('facultyTabChange', handler);
-  }, [fetchDefaulters]);
+    }
+    if (value === 'defaulters') {
+      try {
+        await fetchDefaulters();
+      } catch {}
+    }
+  };
 
   const handleFilterChange = () => {
     const filters = {
@@ -206,7 +193,7 @@ const AttendanceTab = () => {
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="records">
+      <Tabs defaultValue="records" onValueChange={handleTabChange}>
         <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
           <TabsTrigger value="records" aria-label="Attendance Records Tab">Attendance Records</TabsTrigger>
           <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
@@ -538,13 +525,13 @@ const AttendanceTab = () => {
                             <TableCell>
                               <div className="flex items-center gap-2">
                                 <ProgressRing 
-                                  percent={defaulter.attendancePercent} 
+                                  percent={(defaulter.attendancePercent ?? defaulter.attendancePercentage ?? 0)} 
                                   size={40} 
                                   stroke={6}
-                                  color={defaulter.attendancePercent < DEF_THRESHOLD ? '#f87171' : '#a78bfa'}
+                                  color={(defaulter.attendancePercent ?? defaulter.attendancePercentage ?? 0) < DEF_THRESHOLD ? '#f87171' : '#a78bfa'}
                                 />
                                 <span className="text-sm text-white/80">
-                                  {defaulter.attendancePercent}%
+                                  {(defaulter.attendancePercent ?? defaulter.attendancePercentage ?? 0)}%
                                 </span>
                               </div>
                             </TableCell>

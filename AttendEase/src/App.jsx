@@ -46,6 +46,7 @@ const AnnouncementsNotifications = lazy(() => import('./pages/AnnouncementsNotif
 const SystemSettingsSecurity = lazy(() => import('./pages/SystemSettingsSecurity'));
 const AnalyticsReports = lazy(() => import('./pages/AnalyticsReports'));
 const SupportFeedback = lazy(() => import('./pages/SupportFeedback'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 const App = () => {
   return (
@@ -163,7 +164,7 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
       <Toaster position="top-right" />

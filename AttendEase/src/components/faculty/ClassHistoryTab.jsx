@@ -40,9 +40,11 @@ const ClassHistoryTab = () => {
       };
 
       const response = await facultyService.getClassHistory(params);
-      if (response.success) {
-        setClassHistory(response.classHistory || []);
-        setQrSessions(response.qrSessions || []);
+      const data = response?.data || response;
+      const isSuccess = response?.success !== false; // treat missing flag as success
+      if (isSuccess) {
+        setClassHistory(data.classHistory || data.classes || data.records || []);
+        setQrSessions(data.qrSessions || data.qr || []);
       } else {
         setError(response.message || 'Failed to fetch class history');
       }
