@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +53,15 @@ const StudentDashboard = () => {
     getAttendanceStats
   } = useStudent();
 
+  // Track active tab and whether we've loaded its data already
+  const [activeTab, setActiveTab] = useState('courses');
+  const [loadedTabs, setLoadedTabs] = useState({
+    courses: false,
+    attendance: false,
+    announcements: false,
+    'leave-requests': false,
+  });
+
   // Calculate overall statistics from course-specific data
   const overallStats = useMemo(() => {
     const stats = getAttendanceStats();
@@ -86,26 +95,46 @@ const StudentDashboard = () => {
       navigate('/login');
       return;
     }
-
-    const loadData = async () => {
+    // Load only essentials first for fast first paint
+    const loadEssentials = async () => {
       try {
         await Promise.all([
           fetchProfile(),
-          fetchCourses(),
-          fetchAttendance(),
-          fetchScanHistory(),
-          fetchStatistics(),
-          fetchAnnouncements(),
-          fetchLeaveRequests(),
           fetchTodayClasses()
         ]);
       } catch (error) {
-        console.error('[StudentDashboard] Error loading data:', error);
+        console.error('[StudentDashboard] Error loading essentials:', error);
       }
     };
 
-    loadData();
-  }, [user, navigate, fetchProfile, fetchCourses, fetchAttendance, fetchScanHistory, fetchStatistics, fetchAnnouncements, fetchLeaveRequests, fetchTodayClasses]);
+    loadEssentials();
+  }, [user, navigate, fetchProfile, fetchTodayClasses]);
+
+  // Lazy-load tab data on first activation
+  useEffect(() => {
+    const loadForTab = async () => {
+      if (loadedTabs[activeTab]) return;
+      try {
+        if (activeTab === 'courses') {
+          await fetchCourses();
+        } else if (activeTab === 'attendance') {
+          await Promise.all([
+            fetchAttendance(),
+            fetchScanHistory(),
+            fetchStatistics()
+          ]);
+        } else if (activeTab === 'announcements') {
+          await fetchAnnouncements();
+        } else if (activeTab === 'leave-requests') {
+          await fetchLeaveRequests();
+        }
+        setLoadedTabs(prev => ({ ...prev, [activeTab]: true }));
+      } catch (err) {
+        console.error(`[StudentDashboard] Error loading data for tab: ${activeTab}`, err);
+      }
+    };
+    loadForTab();
+  }, [activeTab, loadedTabs, fetchCourses, fetchAttendance, fetchScanHistory, fetchStatistics, fetchAnnouncements, fetchLeaveRequests]);
 
   const handleLogout = async () => {
     try {
@@ -317,7 +346,7 @@ const StudentDashboard = () => {
           <CardTitle className="text-xl font-bold text-slate-100">Dashboard</CardTitle>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="courses" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4 gap-4">
               <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10 w-full lg:w-auto">
                 <TabsTrigger value="courses" className="tab-trigger">

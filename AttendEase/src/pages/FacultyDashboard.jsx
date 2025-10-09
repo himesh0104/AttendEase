@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { CardContent } from "@/components/ui/card";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { 
@@ -558,8 +559,27 @@ const FacultyDashboard = () => {
                   </CardHeader>
                   <CardContent className="p-6">
                     {enrollmentRequestsLoading ? (
-                      <div className="flex items-center justify-center h-32">
-                        <Loader2 className="h-8 w-8 animate-spin text-green-400" />
+                      <div className="space-y-4">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                          <Card key={i} className="p-4 bg-gradient-to-br from-green-700/20 to-blue-700/20 backdrop-blur-sm border-white/10 shadow-lg">
+                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                              <div className="flex-1 space-y-2">
+                                <div className="flex items-center gap-3">
+                                  <Skeleton className="w-10 h-10 rounded-full" />
+                                  <div className="space-y-2">
+                                    <Skeleton className="h-4 w-40" />
+                                    <Skeleton className="h-3 w-64" />
+                                  </div>
+                                </div>
+                                <Skeleton className="h-3 w-72 ml-13" />
+                              </div>
+                              <div className="flex gap-2">
+                                <Skeleton className="h-9 w-24 rounded-lg" />
+                                <Skeleton className="h-9 w-24 rounded-lg" />
+                              </div>
+                            </div>
+                          </Card>
+                        ))}
                       </div>
                     ) : enrollmentRequests.length === 0 ? (
                       <Card className="p-8 bg-gradient-to-br from-green-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">

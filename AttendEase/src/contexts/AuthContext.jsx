@@ -1,6 +1,6 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../services/api';
+import { authService, healthService } from '../services/api';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext(null);
@@ -20,7 +20,20 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    checkAuth();
+    let cancelled = false;
+    (async () => {
+      // Warm up backend (mitigate Render cold start) before auth check
+      try {
+        await healthService.ping();
+      } catch (e) {
+        // Non-blocking: proceed even if warm-up fails
+        console.warn('Health warm-up failed (non-blocking):', e?.message || e);
+      }
+      if (!cancelled) {
+        await checkAuth();
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const checkAuth = async () => {
@@ -51,7 +64,7 @@ export const AuthProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
+{{ ... }}
       const response = await authService.login(email, password);
       console.log('Login response:', response);
       

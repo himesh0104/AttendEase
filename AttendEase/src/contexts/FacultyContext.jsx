@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { facultyService } from '@/services/api';
+import { facultyService, healthService } from '@/services/api';
 import { useAuth } from './AuthContext';
 
 const FacultyContext = createContext();
@@ -37,6 +37,21 @@ export const FacultyProvider = ({ children }) => {
   const [enrollmentRequestsLoading, setEnrollmentRequestsLoading] = useState(false);
   const [facultyProfile, setFacultyProfile] = useState(null);
   const [facultyProfileLoading, setFacultyProfileLoading] = useState(false);
+
+  // Warm-up backend (mitigate cold start) – non-blocking
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await healthService.ping();
+      } catch (e) {
+        // proceed regardless
+        console.warn('FacultyContext warm-up failed (non-blocking):', e?.message || e);
+      }
+      if (cancelled) return;
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const fetchClasses = useCallback(async () => {
     try {

@@ -8,6 +8,7 @@ import { Bell, Tag, Search, Filter, Info, RefreshCw, Star, MessageSquare, Bookma
 import { useStudent } from '@/contexts/StudentContext';
 import { format } from 'date-fns';
 import { studentService } from '@/services/api';
+import { Skeleton, SkeletonText, SkeletonCardGrid } from "@/components/ui/skeleton";
 
 const AnnouncementsTab = () => {
   const { announcements, announcementsLoading, fetchAnnouncements } = useStudent();
@@ -125,11 +126,35 @@ const AnnouncementsTab = () => {
 
   if (announcementsLoading && !hasLoaded) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
-          <p className="text-purple-300">Loading announcements...</p>
+      <div className="space-y-8">
+        {/* Header skeleton */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 rounded-xl" />
+              <Skeleton className="h-8 w-56" />
+            </div>
+            <Skeleton className="h-4 w-80 mt-3" />
+          </div>
+          <div className="flex gap-3">
+            <Skeleton className="h-10 w-28 rounded-lg" />
+          </div>
         </div>
+
+        {/* Stats skeletons */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1,2,3,4].map(i => (
+            <Card key={i} className="bg-gradient-to-br from-white/5 to-purple-200/5 border border-white/10 shadow-xl">
+              <CardContent className="p-6">
+                <Skeleton className="h-8 w-12 mb-2" />
+                <Skeleton className="h-4 w-32" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* List skeletons */}
+        <SkeletonCardGrid count={6} />
       </div>
     );
   }

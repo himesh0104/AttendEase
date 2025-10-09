@@ -9,6 +9,7 @@ import { Users, Filter, TrendingUp, FileSpreadsheet, Download, Loader2, BarChart
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'react-hot-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Line } from 'react-chartjs-2';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend } from 'chart.js';
@@ -336,8 +337,16 @@ const ClassHistoryTab = () => {
 
                 {/* Statistics Cards */}
                 {loading ? (
-                  <div className="flex items-center justify-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="p-6 bg-white/5 border border-white/10 rounded-xl">
+                        <div className="text-center space-y-2">
+                        <Skeleton className="h-8 w-8 mx-auto rounded-full" />
+                        <Skeleton className="h-8 w-16 mx-auto" />
+                        <Skeleton className="h-4 w-24 mx-auto" />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -385,11 +394,14 @@ const ClassHistoryTab = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              {loading ? (
-                <div className="flex items-center justify-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                </div>
-              ) : getFilteredData().length > 0 ? (
+            {loading ? (
+  <div className="space-y-3">
+    <Skeleton className="h-10 w-full rounded-md" />
+    {Array.from({ length: 6 }).map((_, i) => (
+      <Skeleton key={i} className="h-8 w-full rounded-md" />
+    ))}
+  </div>
+) : getFilteredData().length > 0 ? (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -471,11 +483,18 @@ const ClassHistoryTab = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              {loading ? (
-                <div className="flex items-center justify-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-                </div>
-              ) : getFilteredData().length > 0 ? (
+            {loading ? (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="p-6 bg-white/5 border border-white/10 rounded-xl space-y-4">
+      <Skeleton className="h-5 w-64" />
+      <Skeleton className="h-64 w-full rounded-md" />
+    </div>
+    <div className="p-6 bg-white/5 border border-white/10 rounded-xl space-y-4">
+      <Skeleton className="h-5 w-64" />
+      <Skeleton className="h-64 w-full rounded-md" />
+    </div>
+  </div>
+) : getFilteredData().length > 0 ? (
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">

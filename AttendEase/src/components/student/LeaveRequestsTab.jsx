@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from "@/components/ui/label";
 import { Calendar } from "lucide-react";
 import { AlertTriangle } from 'lucide-react';
@@ -220,10 +221,41 @@ const LeaveRequestsTab = () => {
 
   if (leaveRequestsLoading && !hasLoaded) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
-          <p className="text-purple-300">Loading leave requests...</p>
+      <div className="space-y-8">
+        {/* Header skeleton */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-8 w-8 rounded-lg" />
+            <Skeleton className="h-7 w-56" />
+          </div>
+          <div className="flex gap-3">
+            <Skeleton className="h-10 w-28 rounded-lg" />
+            <Skeleton className="h-10 w-40 rounded-lg" />
+          </div>
+        </div>
+  
+        {/* Stats skeletons */}
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="bg-white/5 border-white/10 rounded-xl">
+              <div className="p-4">
+                <Skeleton className="h-8 w-12 mb-2" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+  
+        {/* Table/list skeleton */}
+        <div className="bg-white/5 border-white/10 rounded-xl overflow-hidden">
+          <div className="border-b border-white/10 p-4">
+            <Skeleton className="h-5 w-64" />
+          </div>
+          <div className="p-6 space-y-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-md" />
+            ))}
+          </div>
         </div>
       </div>
     );

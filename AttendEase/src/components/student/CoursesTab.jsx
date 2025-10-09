@@ -3,6 +3,7 @@ import { useStudent } from '../../contexts/StudentContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button'; 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { Skeleton, SkeletonCardGrid } from '../ui/skeleton';
 import { 
   BookOpen, 
   Calendar, 
@@ -205,8 +206,19 @@ const CoursesTab = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+      <div className="space-y-6">
+        <div className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <div className="border-b border-white/10 p-6">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-6 w-6" />
+              <Skeleton className="h-5 w-48" />
+            </div>
+          </div>
+          <div className="p-6">
+            <Skeleton className="h-10 w-full mb-4 rounded-xl" />
+            <SkeletonCardGrid count={6} />
+          </div>
+        </div>
       </div>
     );
   }

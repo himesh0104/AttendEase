@@ -5,12 +5,13 @@ import { Loader2, Users, BookOpen, UserCheck, LogOut, Sparkles, Settings } from 
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import API_CONFIG from '@/config/api.config';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ totalStudents: 0, totalFaculty: 0, totalClasses: 0, activeClasses: 0 });
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -35,10 +36,42 @@ const AdminDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-12 w-12 text-white animate-spin mx-auto" />
-          <p className="text-white text-lg">Loading dashboard...</p>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6">
+        <div className="max-w-7xl mx-auto space-y-8">
+          {/* Header skeleton */}
+          <div className="flex justify-between items-center">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-8 w-8 rounded-lg" />
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-6 w-20 rounded-full ml-2" />
+              </div>
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-4 w-64" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <Skeleton className="h-4 w-80" />
+            </div>
+            <Skeleton className="h-10 w-28 rounded-lg" />
+          </div>
+
+          {/* Analytics skeleton cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Card key={i} className="card">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-10 w-10 rounded-lg" />
+                    <Skeleton className="h-7 w-14" />
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-48 mt-2" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
     );

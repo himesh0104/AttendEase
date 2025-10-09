@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from 'react-router-dom';
 import { User } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Eye, EyeOff } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -355,11 +356,17 @@ const StudentAttendanceTab = () => {
             <TabsContent value="overview">
               <Card className="bg-white/5 backdrop-blur-lg border-white/10">
                 <CardContent className="p-6">
-                  {loading ? (
-                    <div className="flex items-center justify-center h-64">
-                      <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
-                    </div>
-                  ) : (
+                {loading ? (
+  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+    {Array.from({ length: 4 }).map((_, i) => (
+      <div key={i} className="text-center p-4 rounded-xl bg-white/5 border border-white/10">
+        <Skeleton className="h-8 w-8 mx-auto rounded-full mb-2" />
+        <Skeleton className="h-6 w-16 mx-auto" />
+        <Skeleton className="h-4 w-24 mx-auto mt-1" />
+      </div>
+    ))}
+  </div>
+) : (
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                       {(() => {
                         const stats = getAttendanceStats();
@@ -397,11 +404,14 @@ const StudentAttendanceTab = () => {
             <TabsContent value="details">
               <Card className="bg-white/5 backdrop-blur-lg border-white/10">
                 <CardContent className="p-6">
-                  {loading ? (
-                    <div className="flex items-center justify-center h-64">
-                      <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
-                    </div>
-                  ) : studentAttendance.length > 0 ? (
+                {loading ? (
+  <div className="space-y-3">
+    <Skeleton className="h-10 w-full rounded-md" />
+    {Array.from({ length: 6 }).map((_, i) => (
+      <Skeleton key={i} className="h-8 w-full rounded-md" />
+    ))}
+  </div>
+) : studentAttendance.length > 0 ? (
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
@@ -467,11 +477,18 @@ const StudentAttendanceTab = () => {
             <TabsContent value="analytics">
               <Card className="bg-white/5 backdrop-blur-lg border-white/10">
                 <CardContent className="p-6">
-                  {loading ? (
-                    <div className="flex items-center justify-center h-64">
-                      <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
-                    </div>
-                  ) : studentAttendance.length > 0 ? (
+                {loading ? (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <Skeleton className="h-5 w-56 mb-4" />
+      <Skeleton className="h-64 w-full rounded-md" />
+    </div>
+    <div>
+      <Skeleton className="h-5 w-56 mb-4" />
+      <Skeleton className="h-64 w-full rounded-md" />
+    </div>
+  </div>
+) : studentAttendance.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <h3 className="text-lg font-semibold text-white mb-4">Attendance Distribution</h3>
