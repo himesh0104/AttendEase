@@ -14,7 +14,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser ] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -44,17 +44,17 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       
-      const response = await authService.getCurrentUser();
+      const response = await authService.getCurrentUser ();
       if (response.success) {
-        setUser(response.data);
+        setUser (response.data);
       } else {
         localStorage.removeItem('token');
-        setUser(null);
+        setUser (null);
       }
     } catch (error) {
       console.error('Auth check failed:', error);
       localStorage.removeItem('token');
-      setUser(null);
+      setUser (null);
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,6 @@ export const AuthProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-{{ ... }}
       const response = await authService.login(email, password);
       console.log('Login response:', response);
       
@@ -73,7 +72,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('token', response.token);
         
         // Store user data
-        setUser(response.data);
+        setUser (response.data);
         
         // Extract role from token
         const tokenPayload = JSON.parse(atob(response.token.split('.')[1]));
@@ -104,7 +103,7 @@ export const AuthProvider = ({ children }) => {
       
       if (response.success) {
         localStorage.setItem('token', response.data.token);
-        setUser(response.data.user);
+        setUser (response.data.user);
         
         // Navigate based on role
         const role = response.data.user.role.toLowerCase();
@@ -127,7 +126,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     if (window.confirm('Are you sure you want to log out?')) {
       localStorage.removeItem('token');
-      setUser(null);
+      setUser (null);
       navigate('/login');
       toast.success('Logged out successfully');
     }
@@ -148,4 +147,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-}; 
+};
