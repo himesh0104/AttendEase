@@ -8,12 +8,19 @@ const ClassesTab = () => {
   const { 
     classes, 
     classesLoading, 
-    createClassLoading,
-{{ ... }}
+    createClassLoading
+  } = useFaculty();
+
+  const [showQRGenerator, setShowQRGenerator] = useState(false);
+  const [qrCodeData, setQrCodeData] = useState(null);
+  const [error, setError] = useState(null);
+
+  // Reset states on component mount or as needed
+  useEffect(() => {
     setShowQRGenerator(false);
     setQrCodeData(null);
     setError(null);
-  };
+  }, []);
 
   if (classesLoading) {
     return (
@@ -45,11 +52,25 @@ const ClassesTab = () => {
     <div className="space-y-10">
       {error && (
         <Alert className="bg-red-500/20 border-red-500/50 text-red-200">
-{{ ... }}
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
+      {/* Add your main content here, e.g., classes list */}
+      <div className="p-6">
+        {/* Placeholder for classes rendering */}
+        {classes?.length > 0 ? (
+          classes.map((cls) => (
+            <div key={cls.id} className="p-4 rounded-xl bg-white/5 border border-white/10 mb-4">
+              {/* Render class details */}
+              <div>{cls.name}</div>
+            </div>
+          ))
+        ) : (
+          <p>No classes found.</p>
+        )}
+      </div>
     </div>
   );
 };
 
-export default ClassesTab; 
+export default ClassesTab;
