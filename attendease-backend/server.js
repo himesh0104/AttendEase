@@ -79,12 +79,20 @@ const adminPromotionRoutes = require('./src/routes/adminPromotionRoutes');
 const authMiddleware = require('./src/middleware/authMiddleware');
 const schedulerService = require('./src/services/schedulerService');
 
-// Use routes
+// Use routes (support both direct server and Vercel serverless at /api)
 app.use('/api/auth', authRoutes);
 app.use('/api/student', authMiddleware, studentRoutes);
 app.use('/api/faculty', authMiddleware, facultyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin-promotion', adminPromotionRoutes);
+
+if (process.env.VERCEL) {
+  app.use('/auth', authRoutes);
+  app.use('/student', authMiddleware, studentRoutes);
+  app.use('/faculty', authMiddleware, facultyRoutes);
+  app.use('/admin', adminRoutes);
+  app.use('/admin-promotion', adminPromotionRoutes);
+}
 
 // Simple API health check (scoped under /api for frontend baseURL convenience)
 app.get('/api/health', (req, res) => {
@@ -185,27 +193,31 @@ if (process.env.NODE_ENV !== 'production') {
   })
 }
 
-// Start server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`API available at http://localhost:${PORT}/api`);
-  
-  // Start the background scheduler for processing expired QR sessions
-  // Check every 5 minutes for expired sessions
-  schedulerService.start(5);
-  console.log('Background scheduler started - checking for expired QR sessions every 5 minutes');
-});
+// Export app for Vercel serverless; start server only when not running on Vercel
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+    console.log(`API available at http://localhost:${PORT}/api`);
+    
+    // Start the background scheduler for processing expired QR sessions
+    // Check every 5 minutes for expired sessions
+    schedulerService.start(5);
+    console.log('Background scheduler started - checking for expired QR sessions every 5 minutes');
+  });
 
-// Graceful shutdown
-process.on('SIGINT', () => {
-  console.log('\nReceived SIGINT. Graceful shutdown...');
-  schedulerService.stop();
-  process.exit(0);
-});
+  // Graceful shutdown (local/serverful only)
+  process.on('SIGINT', () => {
+    console.log('\nReceived SIGINT. Graceful shutdown...');
+    schedulerService.stop();
+    process.exit(0);
+  });
 
-process.on('SIGTERM', () => {
-  console.log('\nReceived SIGTERM. Graceful shutdown...');
-  schedulerService.stop();
-  process.exit(0);
-}); 
+  process.on('SIGTERM', () => {
+    console.log('\nReceived SIGTERM. Graceful shutdown...');
+    schedulerService.stop();
+    process.exit(0);
+  });
+}
