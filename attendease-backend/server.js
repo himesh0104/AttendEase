@@ -22,38 +22,43 @@ if (process.env.NODE_ENV === 'production') {
 // Initialize Express app
 const app = express();
 
-// Middleware
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'http://localhost:5000',
-  // Hardcoded production frontends
-  'https://attend-ease-steel.vercel.app',
-  'https://attendease-six.vercel.app',
-  process.env.FRONTEND_URL,
-  process.env.MOBILE_APP_URL
-].filter(Boolean);
-
-app.use(cors({
+// CORS configuration (runs before all routes)
+const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or server-to-server)
     if (!origin) return callback(null, true);
+    const allowedOrigins = [
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://localhost:5000',
+      'https://attend-ease-steel.vercel.app',
+      'https://attendease-six.vercel.app',
+      process.env.FRONTEND_URL,
+      process.env.MOBILE_APP_URL
+    ].filter(Boolean);
 
-    // Allow only whitelisted origins
     if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
+      callback(null, true);
     } else {
-      console.warn(`🚫 CORS blocked request from: ${origin}`);
-      return callback(new Error('Not allowed by CORS'));
+      console.warn(`🚫 Blocked by CORS: ${origin}`);
+      callback(new Error('Not allowed by CORS'));
     }
   },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   credentials: true,
-}));
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+};
 
-// Explicitly handle CORS preflight for all routes
-app.options('*', cors());
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
+// Fallback headers to ensure Vercel never drops CORS headers
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'https://attend-ease-steel.vercel.app');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 
 // Body parser middleware
 app.use(express.json());
