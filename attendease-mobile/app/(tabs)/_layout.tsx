@@ -120,6 +120,23 @@ export default function TabLayout() {
         }}
       />
 
+      {/* AI Chat tab — visible to students */}
+      <Tabs.Screen
+        name="ai-chat"
+        options={{
+          title: 'AI Chat',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'sparkles' : 'sparkles-outline'}
+              size={focused ? size + 2 : size}
+              color={color}
+            />
+          ),
+          headerShown: false,
+          href: role === 'STUDENT' ? undefined : null,
+        }}
+      />
+
       {/* Faculty-only tab */}
       <Tabs.Screen
         name="faculty"

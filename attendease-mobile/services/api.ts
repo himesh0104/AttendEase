@@ -557,5 +557,107 @@ deleteUser: async (userId: string) => {
       }
     },
   };
+
+// AI Service
+export const aiService = {
+  chat: async (message: string) => {
+    try {
+      const response = await api.post('/ai/chat', { message });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'AI chat failed');
+    }
+  },
+
+  copilot: async (courseId?: string) => {
+    try {
+      const response = await api.get('/ai/copilot', { params: courseId ? { courseId } : {} });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Copilot failed');
+    }
+  },
+
+  insights: async () => {
+    try {
+      const response = await api.get('/ai/insights');
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Insights failed');
+    }
+  },
+
+  predictions: async (courseId?: string) => {
+    try {
+      const response = await api.get('/ai/predictions', { params: courseId ? { courseId } : {} });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Predictions failed');
+    }
+  },
+
+  recommendations: async () => {
+    try {
+      const response = await api.get('/ai/recommendations');
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Recommendations failed');
+    }
+  },
+
+  simulate: async (classesToAttend: number, totalUpcoming?: number, courseId?: string) => {
+    try {
+      const response = await api.post('/ai/simulate', { classesToAttend, totalUpcoming, courseId });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Simulation failed');
+    }
+  },
+
+  simulateBatch: async (courseId?: string) => {
+    try {
+      const response = await api.post('/ai/simulate/batch', { courseId });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Batch simulation failed');
+    }
+  },
+
+  classesNeeded: async (targetPct: number = 75, courseId?: string) => {
+    try {
+      const response = await api.post('/ai/classes-needed', { targetPct, courseId });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Classes needed failed');
+    }
+  },
+
+  getMemory: async () => {
+    try {
+      const response = await api.get('/ai/memory');
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Memory retrieval failed');
+    }
+  },
+
+  clearMemory: async () => {
+    try {
+      const response = await api.delete('/ai/memory');
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Memory clear failed');
+    }
+  },
+
+  report: async (type: string = 'weekly') => {
+    try {
+      const response = await api.post('/ai/report', { type });
+      return response.data;
+    } catch (error: any) {
+      throw new Error(error.response?.data?.message || 'Report generation failed');
+    }
+  },
+};
   
   export default api;

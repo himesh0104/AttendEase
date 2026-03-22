@@ -21,7 +21,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (user) {
       const role = user.role.toLowerCase();
-      navigate(`/${role}`);
+      navigate(`/${role}-dashboard`);
     }
 
     const params = new URLSearchParams(location.search);

@@ -1,84 +1,95 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * AttendEase Premium Color System
+ * Matches web dark glassmorphism palette
  */
-
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
 
 export default {
   light: {
-    text: '#000',
-    background: '#fff',
-    tint: tintColorLight,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorLight,
+    text: '#1F2937',
+    background: '#F9FAFB',
+    tint: '#6366F1',
+    tabIconDefault: '#9CA3AF',
+    tabIconSelected: '#6366F1',
   },
   dark: {
-    text: '#fff',
-    background: '#000',
-    tint: tintColorDark,
-    tabIconDefault: '#ccc',
-    tabIconSelected: tintColorDark,
+    text: '#F9FAFB',
+    background: '#0B0F19',
+    tint: '#A5B4FC',
+    tabIconDefault: '#6B7280',
+    tabIconSelected: '#A5B4FC',
   },
-  // AttendEase Theme Colors
+  // Premium Palette (matching web)
   primary: {
-    main: '#7c3aed', // purple-500
-    light: '#a855f7', // purple-400
-    dark: '#6d28d9', // purple-600
-    contrast: '#ffffff',
+    main: '#6366F1',     // Indigo-500
+    light: '#818CF8',    // Indigo-400
+    dark: '#4F46E5',     // Indigo-600
+    contrast: '#FFFFFF',
   },
   secondary: {
-    main: '#2563eb', // blue-600
-    light: '#3b82f6', // blue-500
-    dark: '#1d4ed8', // blue-700
-    contrast: '#ffffff',
+    main: '#8B5CF6',     // Violet-500
+    light: '#A78BFA',    // Violet-400
+    dark: '#7C3AED',     // Violet-600
+    contrast: '#FFFFFF',
   },
   background: {
-    primary: '#0f172a', // slate-900
-    secondary: '#1e293b', // slate-800
-    card: '#334155', // slate-700
-    surface: '#475569', // slate-600
+    primary: '#0B0F19',   // Premium dark
+    secondary: '#111827', // Surface
+    card: '#1a1f2e',      // Elevated
+    surface: '#1e2538',   // Cards
   },
   text: {
-    primary: '#f8fafc', // slate-50
-    secondary: '#cbd5e1', // slate-300
-    muted: '#94a3b8', // slate-400
-    disabled: '#64748b', // slate-500
+    primary: '#F9FAFB',
+    secondary: '#9CA3AF',
+    muted: '#6B7280',
+    disabled: '#4B5563',
+    accent: '#A5B4FC',
   },
   border: {
-    primary: '#475569', // slate-600
-    secondary: '#64748b', // slate-500
-    light: '#94a3b8', // slate-400
+    primary: 'rgba(255, 255, 255, 0.06)',
+    secondary: 'rgba(255, 255, 255, 0.1)',
+    accent: 'rgba(99, 102, 241, 0.3)',
   },
   success: {
-    main: '#10b981', // emerald-500
-    light: '#34d399', // emerald-400
-    dark: '#059669', // emerald-600
+    main: '#10B981',
+    light: '#34D399',
+    dark: '#059669',
+    soft: 'rgba(16, 185, 129, 0.15)',
   },
   error: {
-    main: '#ef4444', // red-500
-    light: '#f87171', // red-400
-    dark: '#dc2626', // red-600
+    main: '#EF4444',
+    light: '#F87171',
+    dark: '#DC2626',
+    soft: 'rgba(239, 68, 68, 0.15)',
   },
   warning: {
-    main: '#f59e0b', // amber-500
-    light: '#fbbf24', // amber-400
-    dark: '#d97706', // amber-600
+    main: '#F59E0B',
+    light: '#FBBF24',
+    dark: '#D97706',
+    soft: 'rgba(245, 158, 11, 0.15)',
   },
   info: {
-    main: '#3b82f6', // blue-500
-    light: '#60a5fa', // blue-400
-    dark: '#2563eb', // blue-600
+    main: '#3B82F6',
+    light: '#60A5FA',
+    dark: '#2563EB',
+    soft: 'rgba(59, 130, 246, 0.15)',
   },
   gradient: {
-    primary: ['#7c3aed', '#2563eb'], // purple to blue
-    secondary: ['#1e293b', '#334155'], // slate-800 to slate-700
-    background: ['#0f172a', '#1e293b', '#334155'], // slate-900 to slate-800 to slate-700
+    primary: ['#6366F1', '#8B5CF6'],     // Indigo to Violet
+    accent: ['#6366F1', '#8B5CF6', '#A78BFA'],
+    background: ['#0B0F19', '#111827'],
+    card: ['rgba(17, 24, 39, 0.6)', 'rgba(26, 31, 46, 0.6)'],
   },
   glass: {
-    background: 'rgba(255, 255, 255, 0.1)',
-    border: 'rgba(255, 255, 255, 0.1)',
-    backdrop: 'blur(10px)',
+    background: 'rgba(17, 24, 39, 0.6)',
+    border: 'rgba(255, 255, 255, 0.08)',
+    shadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+  },
+  // Risk level colors (for AI Copilot)
+  risk: {
+    critical: '#EF4444',
+    high: '#F59E0B',
+    medium: '#3B82F6',
+    low: '#10B981',
+    safe: '#10B981',
   },
 };

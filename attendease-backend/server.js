@@ -12,30 +12,29 @@ if (missingEnvVars.length > 0) {
 
 const express = require('express');
 const cors = require('cors');
+const http = require('http');
 const prisma = require('./src/lib/prisma');
-
-if (process.env.NODE_ENV === 'production') {
-  // Disable debug logging in production
-  console.log = () => {};
-}
+const { generalLimiter, authLimiter, aiLimiter } = require('./src/middleware/rateLimiter');
+const socketManager = require('./src/services/socketManager');
 
 // Initialize Express app
 const app = express();
+const server = http.createServer(app);
 
-// CORS configuration (runs before all routes)
+// CORS configuration
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:5000',
+  'https://attend-ease-steel.vercel.app',
+  'https://attendease-six.vercel.app',
+  process.env.FRONTEND_URL,
+  process.env.MOBILE_APP_URL,
+].filter(Boolean);
+
 const corsOptions = {
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    const allowedOrigins = [
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'http://localhost:5000',
-      'https://attend-ease-steel.vercel.app',
-      'https://attendease-six.vercel.app',
-      process.env.FRONTEND_URL,
-      process.env.MOBILE_APP_URL
-    ].filter(Boolean);
-
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
@@ -45,28 +44,27 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 };
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 
-// Fallback headers to ensure Vercel never drops CORS headers
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'https://attend-ease-steel.vercel.app');
-  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-  res.header('Access-Control-Allow-Credentials', 'true');
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
-  next();
-});
-
 // Body parser middleware
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Apply general rate limiter to all routes
+app.use(generalLimiter);
+
+// Request logging (development only)
 if (process.env.NODE_ENV !== 'production') {
   app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
+    const start = Date.now();
+    res.on('finish', () => {
+      const duration = Date.now() - start;
+      console.log(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`);
+    });
     next();
   });
 }
@@ -77,58 +75,65 @@ const studentRoutes = require('./src/routes/studentRoutes');
 const facultyRoutes = require('./src/routes/facultyRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const adminPromotionRoutes = require('./src/routes/adminPromotionRoutes');
+const aiRoutes = require('./src/routes/aiRoutes');
 const authMiddleware = require('./src/middleware/authMiddleware');
 const schedulerService = require('./src/services/schedulerService');
 
-// Use routes (support both direct server and Vercel serverless at /api)
-app.use('/api/auth', authRoutes);
+// Initialize AI orchestrator (registers event handlers)
+require('./src/services/aiOrchestrator');
+
+// Use routes with rate limiting per category
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/student', authMiddleware, studentRoutes);
 app.use('/api/faculty', authMiddleware, facultyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin-promotion', adminPromotionRoutes);
+app.use('/api/ai', authMiddleware, aiLimiter, aiRoutes);
 
 if (process.env.VERCEL) {
-  app.use('/auth', authRoutes);
+  app.use('/auth', authLimiter, authRoutes);
   app.use('/student', authMiddleware, studentRoutes);
   app.use('/faculty', authMiddleware, facultyRoutes);
   app.use('/admin', adminRoutes);
   app.use('/admin-promotion', adminPromotionRoutes);
 }
 
-// Simple API health check (scoped under /api for frontend baseURL convenience)
+// Health check endpoints
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Health check endpoint
 app.get('/health', async (req, res) => {
   try {
-    // Check database connection
     await prisma.$queryRaw`SELECT 1`;
+    const socketStats = socketManager.getStats();
     
     res.json({ 
       status: 'ok',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       memory: process.memoryUsage(),
-      database: 'connected'
+      database: 'connected',
+      websocket: {
+        connections: socketStats.totalConnections,
+      },
     });
   } catch (error) {
     res.status(503).json({
       status: 'error',
       timestamp: new Date().toISOString(),
       error: 'Database connection failed',
-      database: 'disconnected'
+      database: 'disconnected',
     });
   }
 });
 
-// Detailed health check
 app.get('/health/detailed', async (req, res) => {
   try {
     const dbStart = Date.now();
     await prisma.$queryRaw`SELECT 1`;
     const dbTime = Date.now() - dbStart;
+    const socketStats = socketManager.getStats();
     
     res.json({
       status: 'ok',
@@ -137,108 +142,82 @@ app.get('/health/detailed', async (req, res) => {
       memory: process.memoryUsage(),
       database: {
         status: 'connected',
-        responseTime: `${dbTime}ms`
+        responseTime: `${dbTime}ms`,
       },
+      websocket: socketStats,
       environment: process.env.NODE_ENV,
-      version: process.env.npm_package_version || '1.0.0'
+      version: process.env.npm_package_version || '1.0.0',
     });
   } catch (error) {
     res.status(503).json({
       status: 'error',
       timestamp: new Date().toISOString(),
       error: error.message,
-      database: 'disconnected'
+      database: 'disconnected',
     });
   }
 });
 
 // 404 handler
 app.use((req, res) => {
-  console.log(`404 - Not Found: ${req.method} ${req.url}`);
   res.status(404).json({
     success: false,
-    message: 'Route not found'
+    message: 'Route not found',
   });
 });
 
-// Error handling middleware
-app.use((err, req, res, next) => {
-  // Log error details
-  console.error('Error occurred:', {
+// Centralized error handler
+app.use((err, req, res, _next) => {
+  console.error('Error:', {
     message: err.message,
-    stack: err.stack,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     url: req.url,
     method: req.method,
-    timestamp: new Date().toISOString()
   });
 
-  // Don't leak error details in production
-  const isDevelopment = process.env.NODE_ENV === 'development';
-  
-  res.header('Access-Control-Allow-Origin', 'https://attend-ease-steel.vercel.app');
-  res.header('Vary', 'Origin');
-  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-  res.header('Access-Control-Allow-Credentials', 'true');
-
   const origin = req.headers.origin;
-  const allowedOrigins = [
-    'http://localhost:5173',
-    'http://localhost:3000',
-    'http://localhost:5000',
-    'https://attend-ease-steel.vercel.app',
-    'https://attendease-six.vercel.app',
-    process.env.FRONTEND_URL,
-    process.env.MOBILE_APP_URL
-  ].filter(Boolean);
   if (origin && allowedOrigins.includes(origin)) {
     res.header('Access-Control-Allow-Origin', origin);
+    res.header('Access-Control-Allow-Credentials', 'true');
   }
 
-  res.status(err.status || 500).json({
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({
     success: false,
     message: err.message || 'Internal server error',
-    ...(isDevelopment && { 
-      error: err.stack,
-      details: err
-    })
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 });
 
-// List all registered routes for debugging (development only)
-if (process.env.NODE_ENV !== 'production') {
-  app._router.stack.forEach(function(r){
-    if (r.route && r.route.path){
-      console.log('Registered route:', r.route.path)
-    }
-  })
-}
-
-// Export app for Vercel serverless; start server only when not running on Vercel
+// Export for Vercel; start server locally
 if (process.env.VERCEL) {
   module.exports = app;
 } else {
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-    console.log(`API available at http://localhost:${PORT}/api`);
+  server.listen(PORT, () => {
+    console.log(`\n🚀 Server running on port ${PORT}`);
+    console.log(`📡 API: http://localhost:${PORT}/api`);
+    console.log(`❤️  Health: http://localhost:${PORT}/health`);
+
+    // Initialize WebSocket
+    socketManager.initialize(server);
+    console.log(`🔌 WebSocket initialized`);
     
-    // Start the background scheduler for processing expired QR sessions
-    // Check every 5 minutes for expired sessions
+    // Start background scheduler
     schedulerService.start(5);
-    console.log('Background scheduler started - checking for expired QR sessions every 5 minutes');
+    console.log(`⏰ Scheduler running (5min interval)\n`);
   });
 
-  // Graceful shutdown (local/serverful only)
-  process.on('SIGINT', () => {
-    console.log('\nReceived SIGINT. Graceful shutdown...');
+  // Graceful shutdown
+  const shutdown = (signal) => {
+    console.log(`\n${signal} received. Shutting down gracefully...`);
     schedulerService.stop();
-    process.exit(0);
-  });
+    server.close(() => {
+      console.log('Server closed');
+      process.exit(0);
+    });
+  };
 
-  process.on('SIGTERM', () => {
-    console.log('\nReceived SIGTERM. Graceful shutdown...');
-    schedulerService.stop();
-    process.exit(0);
-  });
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }

@@ -1,189 +1,159 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import {Loader2, AlertCircle} from 'lucide-react';
-import API_CONFIG from '@/config/api.config';
+import { motion } from 'framer-motion';
+import api from '../services/api';
 
-const MarkAttendance = () => {
+export default function MarkAttendance() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-{{ ... }}
-          setError('Please log in to mark attendance');
-          setLoading(false);
-          return;
-        }
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(false);
+  const [sessionData, setSessionData] = useState(null);
 
-        const response = await fetch(`${API_CONFIG.BASE_URL}/attendance/session/${sessionId}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        });
+  useEffect(() => {
+    if (sessionId) {
+      fetchSession();
+    }
+  }, [sessionId]);
 
-        const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.message || 'Failed to fetch session data');
-{{ ... }}
-        setError('Please log in to mark attendance');
-        setLoading(false);
-        return;
+  const fetchSession = async () => {
+    try {
+      setLoading(true);
+      const { data } = await api.get(`/student/attendance/session/${sessionId}`);
+      if (data.success) {
+        setSessionData(data.session);
       }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}/attendance/mark`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          sessionId,
-          classId: sessionData?.classId
-        })
-      });
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to mark attendance');
-      }
-
-      setSuccess(true);
-      setLoading(false);
-      
-      // Redirect to dashboard after 3 seconds
-      setTimeout(() => {
-        navigate('/student-dashboard');
-      }, 3000);
     } catch (err) {
-      console.error('Error marking attendance:', err);
-      setError(err.message || 'Failed to mark attendance');
+      setError(err.response?.data?.message || 'Failed to load session');
+    } finally {
       setLoading(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-12 w-12 text-white animate-spin mx-auto" />
-          <p className="text-white text-lg">Loading session data...</p>
-        </div>
-      </div>
-    );
-  }
+  const markAttendance = async () => {
+    try {
+      setLoading(true);
+      const { data } = await api.post('/student/attendance/mark', {
+        sessionId,
+        classId: sessionData?.classId,
+      });
+      if (data.success) {
+        setSuccess(true);
+        setTimeout(() => navigate('/student-dashboard'), 3000);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to mark attendance');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 p-6">
-        <Card className="w-full max-w-md bg-white/10 backdrop-blur-sm border-white/20">
-          <CardHeader>
-            <div className="flex items-center gap-2 text-red-400">
-              <AlertCircle className="h-6 w-6" />
-              <CardTitle className="text-xl">Error</CardTitle>
-            </div>
-            <CardDescription className="text-white/70">
-              {error}
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button 
-              onClick={() => navigate('/student-dashboard')}
-              className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-400 hover:to-red-500"
-            >
-              Return to Dashboard
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
-
+  // Success state
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 p-6">
-        <Card className="w-full max-w-md bg-white/10 backdrop-blur-sm border-white/20">
-          <CardHeader>
-            <div className="flex items-center gap-2 text-green-400">
-              <CheckCircle className="h-6 w-6" />
-              <CardTitle className="text-xl">Attendance Marked</CardTitle>
-            </div>
-            <CardDescription className="text-white/70">
-              Your attendance has been successfully recorded.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2 text-white/80">
-              <p><span className="font-medium">Class:</span> {sessionData?.className}</p>
-              <p><span className="font-medium">Date:</span> {new Date(sessionData?.date).toLocaleDateString()}</p>
-              <p><span className="font-medium">Time:</span> {new Date(sessionData?.date).toLocaleTimeString()}</p>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <p className="text-white/60 text-sm">Redirecting to dashboard...</p>
-          </CardFooter>
-        </Card>
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', damping: 12 }}
+          style={{
+            width: 80, height: 80, borderRadius: '50%',
+            background: 'rgba(16, 185, 129, 0.15)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            margin: '0 auto 24px', fontSize: '2.5rem',
+          }}
+        >
+          ✅
+        </motion.div>
+        <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#F9FAFB', marginBottom: '8px' }}>
+          Attendance Marked!
+        </h2>
+        <p style={{ color: '#9CA3AF', fontSize: '0.9rem' }}>
+          Redirecting to dashboard...
+        </p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⚠️</div>
+        <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#EF4444', marginBottom: '8px' }}>
+          Error
+        </h2>
+        <p style={{ color: '#9CA3AF', fontSize: '0.9rem', marginBottom: '24px' }}>{error}</p>
+        <button onClick={() => navigate('/student-dashboard')} className="btn-primary">
+          Return to Dashboard
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 p-6">
-      <Card className="w-full max-w-md bg-white/10 backdrop-blur-sm border-white/20">
-        <CardHeader>
-          <CardTitle className="text-xl text-white">Mark Attendance</CardTitle>
-          <CardDescription className="text-white/70">
-            Confirm your attendance for this session
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4 text-white/80">
+    <div>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: '8px' }}>
+          <span className="gradient-text">📷 Mark Attendance</span>
+        </h1>
+        <p style={{ color: '#6B7280', marginBottom: '32px' }}>
+          {sessionId ? 'Confirm your attendance for this session' : 'Scan a QR code or enter session details'}
+        </p>
+      </motion.div>
+
+      {sessionData ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="glass-card"
+          style={{ padding: '32px', maxWidth: '500px' }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
             <div>
-              <p className="font-medium">Class:</p>
-              <p>{sessionData?.className || 'Loading...'}</p>
+              <p style={{ fontSize: '0.75rem', color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Class</p>
+              <p style={{ fontSize: '1rem', fontWeight: 600, color: '#F9FAFB' }}>{sessionData.className || 'N/A'}</p>
             </div>
             <div>
-              <p className="font-medium">Faculty:</p>
-              <p>{sessionData?.facultyName || 'Loading...'}</p>
+              <p style={{ fontSize: '0.75rem', color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Faculty</p>
+              <p style={{ fontSize: '1rem', fontWeight: 600, color: '#F9FAFB' }}>{sessionData.facultyName || 'N/A'}</p>
             </div>
             <div>
-              <p className="font-medium">Date:</p>
-              <p>{sessionData?.date ? new Date(sessionData.date).toLocaleDateString() : 'Loading...'}</p>
-            </div>
-            <div>
-              <p className="font-medium">Time:</p>
-              <p>{sessionData?.date ? new Date(sessionData.date).toLocaleTimeString() : 'Loading...'}</p>
+              <p style={{ fontSize: '0.75rem', color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date & Time</p>
+              <p style={{ fontSize: '1rem', fontWeight: 600, color: '#F9FAFB' }}>
+                {sessionData.date ? new Date(sessionData.date).toLocaleString() : 'N/A'}
+              </p>
             </div>
           </div>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-3">
-          <Button 
+          <motion.button
             onClick={markAttendance}
-            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-400 hover:to-blue-400"
             disabled={loading}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="btn-primary"
+            style={{ width: '100%', padding: '14px', fontSize: '1rem' }}
           >
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
-              </>
-            ) : (
-              'Mark Attendance'
-            )}
-          </Button>
-          <Button 
-            variant="outline" 
-            className="w-full border-white/20 text-white hover:bg-white/10"
-            onClick={() => navigate('/student-dashboard')}
-          >
-            Cancel
-          </Button>
-        </CardFooter>
-      </Card>
+            {loading ? 'Processing...' : '✓ Confirm Attendance'}
+          </motion.button>
+        </motion.div>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="glass-card"
+          style={{ padding: '48px', textAlign: 'center', maxWidth: '500px' }}
+        >
+          <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📷</div>
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: '#F9FAFB', marginBottom: '8px' }}>
+            {loading ? 'Loading session...' : 'Ready to Scan'}
+          </h3>
+          <p style={{ color: '#6B7280', fontSize: '0.85rem' }}>
+            {loading ? 'Fetching session data...' : 'Scan a QR code from your faculty to mark attendance'}
+          </p>
+        </motion.div>
+      )}
     </div>
   );
-};
-
-export default MarkAttendance;
-import { CheckCircle } from 'lucide-react'; 
+}
