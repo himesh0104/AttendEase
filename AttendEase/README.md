@@ -10,7 +10,7 @@ A modern attendance management system with web, backend, and mobile apps.
   - Admin Dashboard
 
 - **QR Code Based Attendance**
-  - Real-time atte]ndance tracking
+  - Real-time attendance tracking
   - Session management
   - Attendance history
 
