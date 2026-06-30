@@ -35,98 +35,30 @@ export default function Footer() {
   };
 
   return (
-    <footer style={{
-      position: 'relative',
-      zIndex: 10,
-      borderTop: '1px solid rgba(255, 255, 255, 0.04)',
-    }}>
-      <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '64px clamp(16px, 4vw, 48px) 32px',
-      }}>
+    <footer className="relative z-10 bg-ae-bg-base border-t border-ae-border-subtle pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main footer grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1.5fr repeat(4, 1fr)',
-          gap: '40px',
-          marginBottom: '48px',
-        }}
-        className="footer-grid"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 lg:gap-8 mb-16">
           {/* Brand column */}
-          <div>
-            <Link to="/" style={{
-              textDecoration: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              marginBottom: '16px',
-            }}>
-              <div style={{
-                width: 34,
-                height: 34,
-                borderRadius: 10,
-                background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '15px',
-                fontWeight: 800,
-                color: 'white',
-              }}>
+          <div className="lg:col-span-2">
+            <Link to="/" className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-lg bg-ae-accent flex items-center justify-center text-white font-bold text-lg">
                 A
               </div>
-              <span style={{
-                fontSize: '1.1rem',
-                fontWeight: 700,
-                background: 'linear-gradient(135deg, #6366F1, #A78BFA)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}>
+              <span className="text-xl font-semibold text-ae-text-primary">
                 AttendEase
               </span>
             </Link>
-            <p style={{
-              fontSize: '0.85rem',
-              color: '#64748B',
-              lineHeight: 1.7,
-              maxWidth: '280px',
-              marginBottom: '20px',
-            }}>
+            <p className="text-sm text-ae-text-secondary leading-relaxed max-w-xs mb-6">
               AI-powered attendance intelligence platform for modern educational institutions.
             </p>
             {/* Social icons placeholder */}
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div className="flex gap-3">
               {['𝕏', 'in', '◆'].map((icon, i) => (
                 <a
                   key={i}
                   href="#"
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#64748B',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)';
-                    e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.3)';
-                    e.currentTarget.style.color = '#818CF8';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-                    e.currentTarget.style.color = '#64748B';
-                  }}
+                  className="w-9 h-9 rounded-md bg-ae-bg-surface border border-ae-border-subtle flex items-center justify-center text-ae-text-secondary text-sm font-semibold hover:bg-ae-bg-hover hover:text-ae-text-primary transition-colors"
                 >
                   {icon}
                 </a>
@@ -136,31 +68,17 @@ export default function Footer() {
 
           {/* Link columns */}
           {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 style={{
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: '#94A3B8',
-                marginBottom: '16px',
-              }}>
+            <div key={title} className="col-span-1">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-ae-text-primary mb-4">
                 {title}
               </h4>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              <ul className="space-y-3">
                 {links.map((link, i) => (
-                  <li key={i} style={{ marginBottom: '10px' }}>
+                  <li key={i}>
                     <a
                       href={link.href}
                       onClick={(e) => handleAnchor(e, link.href)}
-                      style={{
-                        color: '#64748B',
-                        fontSize: '0.85rem',
-                        textDecoration: 'none',
-                        transition: 'color 0.2s',
-                      }}
-                      onMouseEnter={(e) => e.target.style.color = '#F8FAFC'}
-                      onMouseLeave={(e) => e.target.style.color = '#64748B'}
+                      className="text-sm text-ae-text-secondary hover:text-ae-text-primary transition-colors"
                     >
                       {link.label}
                     </a>
@@ -172,43 +90,15 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: '24px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.04)',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}>
-          <p style={{
-            fontSize: '0.8rem',
-            color: '#475569',
-          }}>
+        <div className="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-ae-border-subtle gap-4 text-xs text-ae-text-tertiary">
+          <p>
             © {new Date().getFullYear()} AttendEase. All rights reserved.
           </p>
-          <p style={{
-            fontSize: '0.8rem',
-            color: '#475569',
-          }}>
-            Built with ❤️ for smarter education
+          <p>
+            Built with smarter education in mind.
           </p>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .footer-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 32px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .footer-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </footer>
   );
 }

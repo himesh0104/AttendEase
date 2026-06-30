@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
@@ -30,98 +29,32 @@ export default function LandingNav() {
   };
 
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        padding: '0 clamp(16px, 4vw, 48px)',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        background: scrolled
-          ? 'rgba(6, 8, 15, 0.85)'
-          : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
-        borderBottom: scrolled
-          ? '1px solid rgba(255, 255, 255, 0.06)'
-          : '1px solid transparent',
-      }}
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-ae-bg-surface/80 backdrop-blur-md border-b border-ae-border-subtle'
+          : 'bg-transparent border-b border-transparent'
+      }`}
     >
-      <div style={{
-        maxWidth: '1280px',
-        margin: '0 auto',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '72px',
-      }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <motion.div
-            whileHover={{ rotate: 8, scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 11,
-              background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '17px',
-              fontWeight: 800,
-              color: 'white',
-              boxShadow: '0 0 20px rgba(99, 102, 241, 0.3)',
-            }}
-          >
+        <Link to="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-ae-accent flex items-center justify-center text-white font-bold text-lg">
             A
-          </motion.div>
-          <span style={{
-            fontSize: '1.25rem',
-            fontWeight: 700,
-            background: 'linear-gradient(135deg, #6366F1, #A78BFA)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}>
+          </div>
+          <span className="text-xl font-semibold text-ae-text-primary">
             AttendEase
           </span>
         </Link>
 
         {/* Desktop Nav Links */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}
-        className="landing-nav-links"
-        >
+        <div className="hidden md:flex items-center gap-6">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={(e) => scrollToSection(e, link.href)}
-              style={{
-                padding: '8px 16px',
-                color: '#94A3B8',
-                fontSize: '0.875rem',
-                fontWeight: 500,
-                textDecoration: 'none',
-                borderRadius: '8px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.color = '#F8FAFC';
-                e.target.style.background = 'rgba(255, 255, 255, 0.05)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = '#94A3B8';
-                e.target.style.background = 'transparent';
-              }}
+              className="text-sm font-medium text-ae-text-secondary hover:text-ae-text-primary transition-colors"
             >
               {link.label}
             </a>
@@ -129,67 +62,25 @@ export default function LandingNav() {
         </div>
 
         {/* Desktop CTA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}
-             className="landing-nav-cta"
-        >
+        <div className="hidden md:flex items-center gap-4">
           <Link
             to="/login"
-            style={{
-              padding: '8px 20px',
-              color: '#94A3B8',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              textDecoration: 'none',
-              borderRadius: '8px',
-              transition: 'color 0.2s',
-            }}
-            onMouseEnter={(e) => e.target.style.color = '#F8FAFC'}
-            onMouseLeave={(e) => e.target.style.color = '#94A3B8'}
+            className="text-sm font-medium text-ae-text-secondary hover:text-ae-text-primary transition-colors"
           >
             Sign In
           </Link>
           <Link
             to="/create-account"
-            style={{
-              padding: '10px 24px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-              color: 'white',
-              textDecoration: 'none',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3)',
-              transition: 'transform 0.2s, box-shadow 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.transform = 'translateY(-1px)';
-              e.target.style.boxShadow = '0 8px 30px rgba(99, 102, 241, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 4px 20px rgba(99, 102, 241, 0.3)';
-            }}
+            className="px-4 py-2 text-sm font-medium bg-ae-accent text-white rounded-md hover:opacity-90 transition-opacity"
           >
-            Get Started Free
+            Get Started
           </Link>
         </div>
 
         {/* Mobile Menu Toggle */}
         <button
-          className="landing-nav-mobile-toggle"
+          className="md:hidden flex items-center justify-center w-10 h-10 rounded-md text-ae-text-secondary hover:bg-ae-bg-hover"
           onClick={() => setMobileOpen(!mobileOpen)}
-          style={{
-            display: 'none',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 40,
-            height: 40,
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            borderRadius: 10,
-            color: '#F8FAFC',
-            cursor: 'pointer',
-          }}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -197,87 +88,34 @@ export default function LandingNav() {
 
       {/* Mobile nav dropdown */}
       {mobileOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="landing-nav-mobile-menu"
-          style={{
-            padding: '16px',
-            borderTop: '1px solid rgba(255,255,255,0.06)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-          }}
-        >
+        <div className="md:hidden bg-ae-bg-elevated border-b border-ae-border-subtle p-4 flex flex-col gap-2 shadow-lg">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={(e) => scrollToSection(e, link.href)}
-              style={{
-                padding: '12px 16px',
-                color: '#94A3B8',
-                fontSize: '0.95rem',
-                fontWeight: 500,
-                textDecoration: 'none',
-                borderRadius: '8px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.color = '#F8FAFC';
-                e.target.style.background = 'rgba(255,255,255,0.05)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.color = '#94A3B8';
-                e.target.style.background = 'transparent';
-              }}
+              className="px-4 py-3 text-sm font-medium text-ae-text-secondary hover:text-ae-text-primary hover:bg-ae-bg-hover rounded-md transition-colors"
             >
               {link.label}
             </a>
           ))}
-          <div style={{ height: 1, background: 'rgba(255,255,255,0.06)', margin: '8px 0' }} />
+          <div className="h-px bg-ae-border-subtle my-2" />
           <Link
             to="/login"
             onClick={() => setMobileOpen(false)}
-            style={{
-              padding: '12px 16px',
-              color: '#94A3B8',
-              fontSize: '0.95rem',
-              fontWeight: 500,
-              textDecoration: 'none',
-              borderRadius: '8px',
-            }}
+            className="px-4 py-3 text-sm font-medium text-ae-text-secondary hover:text-ae-text-primary hover:bg-ae-bg-hover rounded-md transition-colors"
           >
             Sign In
           </Link>
           <Link
             to="/create-account"
             onClick={() => setMobileOpen(false)}
-            style={{
-              padding: '12px 16px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-              color: 'white',
-              textDecoration: 'none',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              textAlign: 'center',
-            }}
+            className="px-4 py-3 text-sm font-medium bg-ae-accent text-white rounded-md text-center hover:opacity-90 transition-opacity"
           >
-            Get Started Free
+            Get Started
           </Link>
-        </motion.div>
+        </div>
       )}
-
-      {/* Mobile responsive styles */}
-      <style>{`
-        @media (max-width: 768px) {
-          .landing-nav-links { display: none !important; }
-          .landing-nav-cta { display: none !important; }
-          .landing-nav-mobile-toggle { display: flex !important; }
-        }
-      `}</style>
-    </motion.nav>
+    </nav>
   );
 }
