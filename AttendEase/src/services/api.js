@@ -1,2 +1,2 @@
-export * from './api';
-export { default as default } from './api/client';
+export * from './api/index.js';
+export { default as default } from './api/client.js';
