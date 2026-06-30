@@ -181,11 +181,22 @@ app.use((err, req, res, _next) => {
     res.header('Access-Control-Allow-Credentials', 'true');
   }
 
-  const status = err.status || err.statusCode || 500;
-  res.status(status).json({
+  if (err.name === 'ApiError') {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      error: {
+        message: err.message,
+        code: err.code
+      }
+    });
+  }
+
+  return res.status(500).json({
     success: false,
-    message: err.message || 'Internal server error',
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
+    error: {
+      message: 'Internal Server Error',
+      code: 'INTERNAL_ERROR'
+    }
   });
 });
 

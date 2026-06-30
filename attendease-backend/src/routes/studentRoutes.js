@@ -3,6 +3,7 @@ const router = express.Router();
 const prisma = require('../lib/prisma');
 const authMiddleware = require('../middleware/authMiddleware');
 const studentController = require('../controllers/studentController');
+const { validate, schemas } = require('../middleware/validator');
 
 // Apply auth middleware to all routes
 router.use(authMiddleware);
@@ -72,7 +73,7 @@ router.get('/all-courses', async (req, res) => {
 // Attendance
 router.get('/attendance', studentController.getAttendance);
 router.get('/scan-history', studentController.getScanHistory);
-router.post('/scan-qr', studentController.scanQR);
+router.post('/scan-qr', validate(schemas.markAttendance), studentController.scanQR);
 router.get('/scan-history/export', studentController.exportScanHistory);
 
 // Debug endpoint to check QR session details
@@ -139,7 +140,7 @@ router.delete('/announcements/:id/bookmark', studentController.unbookmarkAnnounc
 
 // Leave Requests
 router.get('/leave-requests', studentController.getLeaveRequests);
-router.post('/leave-requests', studentController.createLeaveRequest);
+router.post('/leave-requests', validate(schemas.submitLeaveRequest), studentController.createLeaveRequest);
 
 // Get today's scheduled classes
 router.get('/today-classes', async (req, res) => {

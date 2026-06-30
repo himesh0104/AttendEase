@@ -24,7 +24,7 @@ function validate(schema, source = 'body') {
           message: issue.message,
         }));
 
-        return res.status(400).json({
+        return res.status(422).json({
           success: false,
           message: 'Validation failed',
           errors,
@@ -92,6 +92,25 @@ const markAttendanceSchema = z.object({
   studentId: z.string().uuid('Invalid student ID').optional(),
 });
 
+const submitLeaveRequestSchema = z.object({
+  reason: z.string().min(5, 'Reason must be at least 5 characters'),
+  courseId: z.string().uuid('Invalid course ID'),
+  startDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: 'Invalid start date' }),
+  endDate: z.string().refine((date) => !isNaN(Date.parse(date)), { message: 'Invalid end date' }),
+});
+
+const createCourseSchema = z.object({
+  name: z.string().min(1, 'Course name is required'),
+  code: z.string().min(1, 'Course code is required'),
+  semester: z.number().int().min(1),
+});
+
+const createAnnouncementSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  message: z.string().min(1, 'Message is required'),
+  classId: z.string().uuid('Invalid class ID').or(z.string().min(1)),
+});
+
 // ─── Export middleware and schemas ─────────────────────────
 
 module.exports = {
@@ -105,5 +124,8 @@ module.exports = {
     report: reportSchema,
     classesNeeded: classesNeededSchema,
     markAttendance: markAttendanceSchema,
+    submitLeaveRequest: submitLeaveRequestSchema,
+    createCourse: createCourseSchema,
+    createAnnouncement: createAnnouncementSchema,
   },
 };

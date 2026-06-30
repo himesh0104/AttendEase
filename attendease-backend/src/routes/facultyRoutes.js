@@ -3,6 +3,7 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const facultyController = require('../controllers/facultyController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { validate, schemas } = require('../middleware/validator');
 
 // Protect all faculty routes
 router.use(authMiddleware);
@@ -16,7 +17,7 @@ router.put('/change-password', facultyController.changePassword);
 router.get('/classes', facultyController.getClasses);
 router.get('/classes/attendance', facultyController.getClassAttendance);
 router.get('/classes/:id', facultyController.getClassById);
-router.post('/classes', facultyController.createClass);
+router.post('/classes', validate(schemas.createCourse), facultyController.createClass);
 router.put('/classes/:id', facultyController.updateClass);
 router.delete('/classes/:id', facultyController.deleteClass);
 
@@ -27,7 +28,7 @@ router.get('/attendance/export', facultyController.exportAttendance);
 
 // Announcement routes
 router.get('/announcements', facultyController.getAnnouncements);
-router.post('/announcements', facultyController.createAnnouncement);
+router.post('/announcements', validate(schemas.createAnnouncement), facultyController.createAnnouncement);
 router.delete('/announcements/:id', facultyController.deleteAnnouncement);
 
 // Analytics and defaulters routes
