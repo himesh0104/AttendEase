@@ -44,42 +44,34 @@ const authMiddleware = async (req, res, next) => {
             courses: {
               include: {
                 faculty: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true
-                  }
+                  select: { id: true, name: true, email: true }
                 }
               }
             }
           }
         });
-        // Attach extended profile if found; otherwise attach minimal fallback
-        req.user.student = student || { id: decoded.id };
+        if (!student) throw new Error('User not found in database');
+        req.user.student = student;
       } else if (decoded.role === 'FACULTY') {
         const faculty = await prisma.faculty.findUnique({
           where: { id: decoded.id },
-          include: {
-            courses: true
-          }
+          include: { courses: true }
         });
-        req.user.faculty = faculty || { id: decoded.id };
+        if (!faculty) throw new Error('User not found in database');
+        req.user.faculty = faculty;
       } else if (decoded.role === 'ADMIN') {
         const admin = await prisma.admin.findUnique({
           where: { id: decoded.id }
         });
-        req.user.admin = admin || { id: decoded.id };
+        if (!admin) throw new Error('User not found in database');
+        req.user.admin = admin;
       }
     } catch (dbError) {
-      console.error('Database error in auth middleware:', dbError);
-      // As a fallback, attach minimal role object so downstream routes can use req.user.<role>.id
-      if (decoded.role === 'STUDENT' && !req.user.student) {
-        req.user.student = { id: decoded.id };
-      } else if (decoded.role === 'FACULTY' && !req.user.faculty) {
-        req.user.faculty = { id: decoded.id };
-      } else if (decoded.role === 'ADMIN' && !req.user.admin) {
-        req.user.admin = { id: decoded.id };
-      }
+      console.error('Database/Lookup error in auth middleware:', dbError);
+      return res.status(401).json({
+        success: false,
+        message: 'User not found, please re-authenticate'
+      });
     }
 
     next();

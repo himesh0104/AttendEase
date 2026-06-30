@@ -9,25 +9,6 @@ const authController = {
       console.log('Signup request received:', req.body);
       const { name, email, password, role, rollNumber, semester, batch, employeeId, facultyId } = req.body;
 
-      // Validate required fields
-      if (!name || !email || !password || !role) {
-        console.log('Missing required fields:', { name, email, role });
-        return res.status(400).json({
-          success: false,
-          message: 'Missing required fields'
-        });
-      }
-
-      // Validate email format
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
-        console.log('Invalid email format:', email);
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid email format'
-        });
-      }
-
       // Check if user with this email already exists
       console.log('Checking for existing user with email:', email);
       const existingUser = await db.findUserByEmail(email);
@@ -81,6 +62,17 @@ const authController = {
           { expiresIn: '24h' }
         );
 
+        // Dual JWT Strategy: Cookie for Web, JSON body for Mobile
+        const isWebClient = req.headers['x-client-type'] === 'web';
+        if (isWebClient) {
+          res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 24 hours
+          });
+        }
+
         res.status(201).json({
           success: true,
           message: 'User created successfully',
@@ -100,7 +92,7 @@ const authController = {
               employeeId: newUser.employeeId
             })
           },
-          token
+          ...(isWebClient ? {} : { token })
         });
       } catch (dbError) {
         console.error('Database error during user creation:', dbError);
@@ -170,6 +162,17 @@ const authController = {
         { expiresIn: '24h' }
       );
 
+      // Dual JWT Strategy: Cookie for Web, JSON body for Mobile
+      const isWebClient = req.headers['x-client-type'] === 'web';
+      if (isWebClient) {
+        res.cookie('token', token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'strict',
+          maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        });
+      }
+
       res.json({
         success: true,
         message: 'Login successful',
@@ -189,7 +192,7 @@ const authController = {
             employeeId: user.employeeId
           })
         },
-        token
+        ...(isWebClient ? {} : { token })
       });
     } catch (error) {
       console.error('Login error:', error);
