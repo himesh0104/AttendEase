@@ -11,9 +11,9 @@ const MainLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex flex-col">
+    <div className="min-h-screen bg-ae-bg-base text-ae-text-primary flex flex-col">
       {/* Header */}
-      <header className="bg-white/10 backdrop-blur-sm border-b border-white/10">
+      <header className="bg-ae-bg-surface border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
@@ -39,13 +39,13 @@ const MainLayout = () => {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center py-8">
-        <div className="w-full max-w-4xl glass-card p-8 rounded-2xl shadow-xl border border-white/10">
+        <div className="w-full max-w-4xl bg-ae-bg-surface p-8 rounded-2xl border">
           <Outlet />
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="bg-white/10 backdrop-blur-sm border-t border-white/10 mt-auto">
+      <footer className="bg-ae-bg-surface border-t mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-center text-white/60">
             © {new Date().getFullYear()} AttendEase. All rights reserved.

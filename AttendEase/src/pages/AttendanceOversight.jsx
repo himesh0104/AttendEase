@@ -233,7 +233,7 @@ const AttendanceOversight = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+          <div className="animate-spin rounded-full h-12 w-12 bobg-ae-bg-surface border border-ae-border"></div>
           <p className="text-white">Loading...</p>
         </div>
       </div>
@@ -252,7 +252,7 @@ const AttendanceOversight = () => {
             <BarChart3 className="w-4 h-4 mr-2" />
             Generate Report
           </Button>
-          <Button onClick={exportAttendanceData} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={exportAttendanceData} className="bg-ae-bg-base text-ae-text-primary">
             <Download className="w-4 h-4 mr-2" />
             Export Data
           </Button>

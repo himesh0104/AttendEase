@@ -24,7 +24,7 @@ const ProgressRing = ({ percent = 0, size = 80, stroke = 10, color = '#a78bfa', 
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <svg width={size} height={size} className="drop-shadow-glow">
+    <svg width={size} height={size} className="shadow-elevation-1">
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={bg} strokeWidth={stroke} />
       <circle
         cx={size/2} cy={size/2} r={r} fill="none"
@@ -194,14 +194,14 @@ const AttendanceTab = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="records" onValueChange={handleTabChange}>
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 mb-8 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="records" aria-label="Attendance Records Tab">Attendance Records</TabsTrigger>
           <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
           <TabsTrigger value="defaulters" aria-label="Defaulters Tab">Defaulters</TabsTrigger>
         </TabsList>
         {/* Records Tab */}
         <TabsContent value="records">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <Calendar className="h-6 w-6 text-purple-400" />
@@ -211,7 +211,7 @@ const AttendanceTab = () => {
             <CardContent className="p-6">
               <div className="space-y-8">
                 {/* Filters */}
-                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                <div className="sticky top-0 z-10 rounded-xl p-6 border border-white/10 shadow-elevation-1 mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                     <Filter className="h-5 w-5 text-purple-400" />
                     Filter Records
@@ -223,7 +223,7 @@ const AttendanceTab = () => {
                       <input
                         id="date-filter"
                         type="date"
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                         value={dateFilter}
                         onChange={(e) => setDateFilter(e.target.value)}
                         aria-label="Filter by Date"
@@ -235,7 +235,7 @@ const AttendanceTab = () => {
                       <Select value={classFilter} onValueChange={setClassFilter} aria-label="Filter by Class">
                         <SelectTrigger
                           id="class-filter"
-                          className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                          className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                         >
                           <SelectValue placeholder="All Classes" />
                         </SelectTrigger>
@@ -253,7 +253,7 @@ const AttendanceTab = () => {
                       <input
                         id="student-filter"
                         type="text"
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                         value={studentFilter}
                         onChange={(e) => setStudentFilter(e.target.value)}
                         placeholder="Enter student name or roll"
@@ -264,7 +264,7 @@ const AttendanceTab = () => {
                     <div className="flex items-end gap-2 col-span-2">
                       <Button
                         onClick={handleFilterChange}
-                        className="w-28 h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none"
+                        className="w-28 h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover"
                         aria-label="Apply Filters"
                       >
                         <Search className="h-4 w-4 mr-2" /> Apply
@@ -283,20 +283,20 @@ const AttendanceTab = () => {
                 
                 {/* Export Buttons */}
                 <div className="flex gap-4 items-center">
-                  <Button onClick={() => handleExport('csv')} disabled={exportLoading} className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-4 py-2 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none" aria-label="Export as CSV">
+                  <Button onClick={() => handleExport('csv')} disabled={exportLoading} className="text-white font-semibold px-4 py-2 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover" aria-label="Export as CSV">
                     {exportLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileSpreadsheet className="h-4 w-4 mr-2" />}
                     Export CSV
                   </Button>
-                  <Button onClick={() => handleExport('json')} disabled={exportLoading} className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-4 py-2 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none" aria-label="Export as JSON">
+                  <Button onClick={() => handleExport('json')} disabled={exportLoading} className="text-white font-semibold px-4 py-2 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover" aria-label="Export as JSON">
                     {exportLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Download className="h-4 w-4 mr-2" />}
                     Export JSON
                   </Button>
                 </div>
                 
                 {/* Attendance Table */}
-                <div className="overflow-x-auto rounded-xl shadow-lg mt-8">
-                  <Table className="min-w-full bg-gradient-to-br from-purple-900/60 to-blue-900/60 text-white rounded-xl">
-                    <TableHeader className="sticky top-0 z-20 bg-gradient-to-r from-purple-900/80 to-blue-900/80">
+                <div className="overflow-x-auto rounded-xl shadow-elevation-1 mt-8">
+                  <Table className="min-w-full text-white rounded-xl bg-ae-bg-surface border-ae-border-subtle">
+                    <TableHeader className="sticky top-0 z-20 bg-ae-bg-surface border-ae-border-subtle">
                       <TableRow>
                         <TableHead className="px-4 py-3 text-left font-semibold text-purple-200">Date</TableHead>
                         <TableHead className="px-4 py-3 text-left font-semibold text-purple-200">Class</TableHead>
@@ -312,7 +312,7 @@ const AttendanceTab = () => {
                         </TableRow>
                       ) : (
                         attendanceRecords.map((record) => (
-                          <TableRow key={record.id} className="hover:bg-purple-800/30 focus-visible:ring-2 focus-visible:ring-purple-400 rounded-lg transition-all">
+                          <TableRow key={record.id} className="focus-visible:ring-2 focus-visible:ring-purple-400 rounded-lg transition-all">
                             <TableCell className="px-4 py-3">{record.date}</TableCell>
                             <TableCell className="px-4 py-3">{record.className}</TableCell>
                             <TableCell className="px-4 py-3">{record.studentName}</TableCell>
@@ -320,7 +320,7 @@ const AttendanceTab = () => {
                               <span className={`px-3 py-1 rounded-full font-semibold ${record.status === 'Present' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>{record.status}</span>
                             </TableCell>
                             <TableCell className="px-4 py-3">
-                              <Button size="sm" className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none" aria-label={`View details for ${record.studentName}`}>View</Button>
+                              <Button size="sm" className="text-white rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover" aria-label={`View details for ${record.studentName}`}>View</Button>
                             </TableCell>
                           </TableRow>
                         ))
@@ -335,22 +335,22 @@ const AttendanceTab = () => {
                     {/* Analytics Tab */}
                     <TabsContent value="analytics">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl p-6 flex flex-col items-center">
+                <Card className="border-white/10 shadow-elevation-1 rounded-2xl p-6 flex flex-col items-center bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-3xl font-bold text-white">{analyticsData?.totalClasses ?? '--'}</div>
                   <div className="text-purple-200 mt-2">Total Classes</div>
                 </Card>
-                <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl p-6 flex flex-col items-center">
+                <Card className="border-white/10 shadow-elevation-1 rounded-2xl p-6 flex flex-col items-center bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-3xl font-bold text-white">{analyticsData?.averageAttendance ?? '--'}%</div>
                   <div className="text-purple-200 mt-2">Average Attendance</div>
                 </Card>
-                <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl p-6 flex flex-col items-center">
+                <Card className="border-white/10 shadow-elevation-1 rounded-2xl p-6 flex flex-col items-center bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-3xl font-bold text-white">{analyticsData?.defaulterCount ?? '--'}</div>
                   <div className="text-purple-200 mt-2">Defaulters</div>
                 </Card>
               </div>
 
               {/* Monthly Attendance Trend Chart */}
-              <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl p-6 mb-8">
+              <Card className="border-white/10 shadow-elevation-1 rounded-2xl p-6 mb-8 bg-ae-bg-surface border-ae-border-subtle">
                 <CardHeader>
                   <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
                     <TrendingUp className="h-5 w-5 text-blue-400" />
@@ -411,7 +411,7 @@ const AttendanceTab = () => {
               </Card>
 
               {/* Class-wise Performance */}
-              <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl p-6">
+              <Card className="border-white/10 shadow-elevation-1 rounded-2xl p-6 bg-ae-bg-surface border-ae-border-subtle">
                 <CardHeader>
                   <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
                     <BarChart3 className="h-5 w-5 text-indigo-400" />
@@ -473,7 +473,7 @@ const AttendanceTab = () => {
 
             {/* Defaulters Tab */}
             <TabsContent value="defaulters">
-              <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 border-white/10 shadow-xl rounded-2xl">
+              <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
                 <CardHeader className="border-b border-white/10">
                   <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                     <AlertTriangle className="h-6 w-6 text-red-400" />
@@ -488,7 +488,7 @@ const AttendanceTab = () => {
                     <Button 
                       onClick={handleNotifyAll}
                       disabled={notifyLoading || defaulters.length === 0}
-                      className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+                      className="bg-ae-accent hover:bg-ae-accent-hover text-white"
                     >
                       {notifyLoading ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -540,7 +540,7 @@ const AttendanceTab = () => {
                                 size="sm"
                                 onClick={() => handleNotifyDefaulter(defaulter.studentId, defaulter.classId)}
                                 disabled={notifyLoading}
-                                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600"
+                                className="bg-ae-accent hover:bg-ae-accent-hover text-white"
                               >
                                 {notifyLoading ? (
                                   <Loader2 className="h-4 w-4 animate-spin mr-2" />

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const Skeleton = ({ className = '' }) => (
-  <div className={`animate-pulse bg-white/10 rounded-md ${className}`} />
+  <div className={`animate-pulse bg-ae-bg-hover rounded-md ${className}`} />
 );
 
 export const SkeletonText = ({ lines = 3 }) => (
@@ -13,7 +13,7 @@ export const SkeletonText = ({ lines = 3 }) => (
 );
 
 export const SkeletonCard = () => (
-  <div className="p-6 bg-gradient-to-br from-purple-700/20 to-blue-700/20 backdrop-blur-sm border border-white/10 rounded-xl">
+  <div className="p-6 bg-ae-bg-surface border border-ae-border-subtle rounded-2xl">
     <div className="flex items-center gap-3 mb-3">
       <Skeleton className="h-6 w-6 rounded" />
       <Skeleton className="h-4 w-40" />

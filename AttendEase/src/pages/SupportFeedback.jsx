@@ -184,7 +184,7 @@ const SupportFeedback = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-ae-bg-base text-ae-text-primary">
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
           <p className="text-white">Loading...</p>
@@ -194,7 +194,7 @@ const SupportFeedback = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-ae-bg-base text-ae-text-primary">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-white mb-2">Support & Feedback</h1>
@@ -239,7 +239,7 @@ const SupportFeedback = () => {
         </TabsList>
 
         <TabsContent value="tickets" className="space-y-4">
-          <Card className="card">
+          <Card className="bg-ae-bg-surface border border-ae-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <LifeBuoy className="w-5 h-5" />
@@ -309,7 +309,7 @@ const SupportFeedback = () => {
         </TabsContent>
 
         <TabsContent value="feedback" className="space-y-4">
-          <Card className="card">
+          <Card className="bg-ae-bg-surface border border-ae-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5" />
@@ -385,7 +385,7 @@ const SupportFeedback = () => {
       </Tabs>
 
       {/* Contact Information */}
-      <Card className="card">
+      <Card className="bg-ae-bg-surface border border-ae-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Phone className="w-5 h-5" />
@@ -415,7 +415,7 @@ const SupportFeedback = () => {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <div className="p-3 rounded-lg bg-purple-100">
+              <div className="p-3 rounded-lg bg-ae-bg-base text-ae-text-primary">
                 <LifeBuoy className="w-6 h-6 text-purple-600" />
               </div>
               <div>

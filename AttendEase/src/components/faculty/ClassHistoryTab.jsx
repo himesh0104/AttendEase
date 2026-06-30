@@ -238,7 +238,7 @@ const ClassHistoryTab = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="overview">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 mb-8 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="overview" aria-label="Overview Tab">Overview</TabsTrigger>
           <TabsTrigger value="details" aria-label="Details Tab">Detailed History</TabsTrigger>
           <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
@@ -246,7 +246,7 @@ const ClassHistoryTab = () => {
 
         {/* Overview Tab */}
         <TabsContent value="overview">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <BarChart3 className="h-6 w-6 text-purple-400" />
@@ -263,7 +263,7 @@ const ClassHistoryTab = () => {
                 )}
 
                 {/* Filters */}
-                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                <div className="sticky top-0 z-10 rounded-xl p-6 border border-white/10 shadow-elevation-1 mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                     <Filter className="h-5 w-5 text-purple-400" />
                     Filter Records
@@ -273,10 +273,10 @@ const ClassHistoryTab = () => {
                     <div>
                       <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="view-type">View Type</label>
                       <Select value={viewType} onValueChange={setViewType}>
-                        <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20">
+                        <SelectTrigger className="h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-purple-900 border-purple-700">
+                        <SelectContent className="">
                           <SelectItem value="week" className="text-white">Weekly</SelectItem>
                           <SelectItem value="month" className="text-white">Monthly</SelectItem>
                         </SelectContent>
@@ -291,7 +291,7 @@ const ClassHistoryTab = () => {
                         type={viewType === 'week' ? 'week' : 'month'}
                         value={selectedPeriod}
                         onChange={(e) => setSelectedPeriod(e.target.value)}
-                        className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                         placeholder={`Select ${viewType}`}
                       />
                     </div>
@@ -300,10 +300,10 @@ const ClassHistoryTab = () => {
                     <div>
                       <label className="text-purple-200 text-sm font-medium mb-2 block" htmlFor="filter-type">Filter Type</label>
                       <Select value={filterType} onValueChange={setFilterType}>
-                        <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20">
+                        <SelectTrigger className="h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-purple-900 border-purple-700">
+                        <SelectContent className="">
                           <SelectItem value="all" className="text-white">All Activities</SelectItem>
                           <SelectItem value="classes" className="text-white">Classes Created</SelectItem>
                           <SelectItem value="qr" className="text-white">QR Sessions</SelectItem>
@@ -316,7 +316,7 @@ const ClassHistoryTab = () => {
                       <Button
                         onClick={() => exportHistory('csv')}
                         disabled={loading}
-                        className="w-28 h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none"
+                        className="w-28 h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover"
                         aria-label="Export as CSV"
                       >
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
@@ -325,7 +325,7 @@ const ClassHistoryTab = () => {
                       <Button
                         onClick={() => exportHistory('json')}
                         disabled={loading}
-                        className="w-28 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none"
+                        className="w-28 h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover"
                         aria-label="Export as JSON"
                       >
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -339,7 +339,7 @@ const ClassHistoryTab = () => {
                 {loading ? (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} className="p-6 bg-white/5 border border-white/10 rounded-xl">
+                      <div key={i} className="p-6 border border-white/10 rounded-xl">
                         <div className="text-center space-y-2">
                         <Skeleton className="h-8 w-8 mx-auto rounded-full" />
                         <Skeleton className="h-8 w-16 mx-auto" />
@@ -354,21 +354,21 @@ const ClassHistoryTab = () => {
                       const stats = getStats();
                       return (
                         <>
-                          <Card className="p-6 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                          <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                             <div className="text-center">
                               <BookOpen className="h-8 w-8 text-green-400 mx-auto mb-2" />
                               <div className="text-3xl font-bold text-green-400">{stats.totalClasses}</div>
                               <div className="text-green-200 text-sm">Classes Created</div>
                             </div>
                           </Card>
-                          <Card className="p-6 bg-gradient-to-br from-purple-600/20 to-violet-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                          <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                             <div className="text-center">
                               <QrCode className="h-8 w-8 text-purple-400 mx-auto mb-2" />
                               <div className="text-3xl font-bold text-purple-400">{stats.totalQRSessions}</div>
                               <div className="text-purple-200 text-sm">QR Sessions</div>
                             </div>
                           </Card>
-                          <Card className="p-6 bg-gradient-to-br from-orange-600/20 to-amber-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                          <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                             <div className="text-center">
                               <TrendingUp className="h-8 w-8 text-orange-400 mx-auto mb-2" />
                               <div className="text-3xl font-bold text-orange-400">{stats.totalActivities}</div>
@@ -386,7 +386,7 @@ const ClassHistoryTab = () => {
         </TabsContent>
 
         <TabsContent value="details">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <Calendar className="h-6 w-6 text-purple-400" />
@@ -462,7 +462,7 @@ const ClassHistoryTab = () => {
                   </Table>
                 </div>
               ) : (
-                <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                <Card className="p-8 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-center">
                     <AlertTriangle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-white mb-2">No Activity History Found</h3>
@@ -475,7 +475,7 @@ const ClassHistoryTab = () => {
         </TabsContent>
 
         <TabsContent value="analytics">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <BarChart3 className="h-6 w-6 text-purple-400" />
@@ -485,11 +485,11 @@ const ClassHistoryTab = () => {
             <CardContent className="p-6">
             {loading ? (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div className="p-6 bg-white/5 border border-white/10 rounded-xl space-y-4">
+    <div className="p-6 border border-white/10 rounded-xl space-y-4">
       <Skeleton className="h-5 w-64" />
       <Skeleton className="h-64 w-full rounded-md" />
     </div>
-    <div className="p-6 bg-white/5 border border-white/10 rounded-xl space-y-4">
+    <div className="p-6 border border-white/10 rounded-xl space-y-4">
       <Skeleton className="h-5 w-64" />
       <Skeleton className="h-64 w-full rounded-md" />
     </div>
@@ -501,7 +501,7 @@ const ClassHistoryTab = () => {
                       <TrendingUp className="h-5 w-5 text-purple-400" />
                       {viewType === 'week' ? 'Weekly' : 'Monthly'} Activity Trend
                     </h3>
-                    <Card className="p-6 bg-gradient-to-br from-purple-900/40 to-blue-900/40 backdrop-blur-sm border-white/10 shadow-lg">
+                    <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                       <div className="h-80">
                         <Line 
                           data={viewType === 'week' ? getWeeklyData() : getMonthlyData()}
@@ -543,7 +543,7 @@ const ClassHistoryTab = () => {
                   </div>
                 </div>
               ) : (
-                <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                <Card className="p-8 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-center">
                     <BarChart3 className="h-12 w-12 text-purple-400 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-white mb-2">No Analytics Data Available</h3>

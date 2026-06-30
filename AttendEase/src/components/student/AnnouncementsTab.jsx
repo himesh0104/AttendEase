@@ -144,7 +144,7 @@ const AnnouncementsTab = () => {
         {/* Stats skeletons */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[1,2,3,4].map(i => (
-            <Card key={i} className="bg-gradient-to-br from-white/5 to-purple-200/5 border border-white/10 shadow-xl">
+            <Card key={i} className="border border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
               <CardContent className="p-6">
                 <Skeleton className="h-8 w-12 mb-2" />
                 <Skeleton className="h-4 w-32" />
@@ -165,7 +165,7 @@ const AnnouncementsTab = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div>
           <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl shadow-lg">
+            <div className="p-3 rounded-xl shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
               <Bell className="h-7 w-7 text-white" />
             </div>
             Announcements
@@ -177,7 +177,7 @@ const AnnouncementsTab = () => {
         <div className="flex gap-3">
           <button 
             onClick={handleRefresh}
-            className="bg-white/10 hover:bg-white/20 border-white/20 hover:border-white/30 text-white"
+            className="hover:bg-white/20 border-white/20 hover:border-white/30 text-white"
             title="Refresh announcements"
           >
             <RefreshCw className="h-5 w-5 mr-2" />
@@ -188,25 +188,25 @@ const AnnouncementsTab = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="bg-gradient-to-br from-purple-900/70 to-purple-800/70 border border-purple-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
+        <Card className="border shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:scale-[1.02] bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-6 text-center">
             <div className="text-3xl font-bold text-white mb-2">{stats.total}</div>
             <div className="text-purple-300 text-sm font-medium">Total Announcements</div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-red-900/70 to-red-800/70 border border-red-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
+        <Card className="border border-red-500/30 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:scale-[1.02] bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-6 text-center">
             <div className="text-3xl font-bold text-white mb-2">{stats.high}</div>
             <div className="text-red-300 text-sm font-medium">High Priority</div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-blue-900/70 to-blue-800/70 border border-blue-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
+        <Card className="border shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:scale-[1.02] bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-6 text-center">
             <div className="text-3xl font-bold text-white mb-2">{stats.bookmarked}</div>
             <div className="text-blue-300 text-sm font-medium">Bookmarked</div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-green-900/70 to-green-800/70 border border-green-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
+        <Card className="border shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:scale-[1.02] bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-6 text-center">
             <div className="text-3xl font-bold text-white mb-2">{stats.thisWeek}</div>
             <div className="text-green-300 text-sm font-medium">This Week</div>
@@ -223,19 +223,19 @@ const AnnouncementsTab = () => {
             placeholder="Search announcements by title, content, or faculty..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 bg-white/10 border-2 border-white/20 rounded-xl text-white placeholder-purple-300/70 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400/50 backdrop-blur-sm hover:border-white/30 transition-all duration-200"
+            className="w-full pl-12 pr-4 py-4 border-2 border-white/20 rounded-xl text-white placeholder-purple-300/70 focus:outline-none focus:ring-2 focus:ring-purple-400 hover:border-white/30 transition-all duration-200"
           />
         </div>
         <div className="flex gap-3">
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="px-6 py-4 bg-white/10 border-2 border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400/50 backdrop-blur-sm hover:border-white/30 transition-all duration-200 min-w-[160px]"
+            className="px-6 py-4 border-2 border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-400 hover:border-white/30 transition-all duration-200 min-w-[160px]"
           >
-            <option value="all" className="bg-purple-900">All Priorities</option>
-            <option value="high" className="bg-purple-900">High Priority</option>
-            <option value="medium" className="bg-purple-900">Medium Priority</option>
-            <option value="low" className="bg-purple-900">Low Priority</option>
+            <option value="all" className="">All Priorities</option>
+            <option value="high" className="">High Priority</option>
+            <option value="medium" className="">Medium Priority</option>
+            <option value="low" className="">Low Priority</option>
           </select>
         </div>
       </div>
@@ -253,9 +253,9 @@ const AnnouncementsTab = () => {
 
         <TabsContent value="all">
           {filteredAnnouncements.length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <Bell className="h-10 w-10 text-purple-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">No Announcements Found</h3>
@@ -268,7 +268,7 @@ const AnnouncementsTab = () => {
                 {(search || filter !== 'all') && (
                   <button 
                     onClick={() => { setSearch(''); setFilter('all'); }}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 rounded-lg"
+                    className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     Clear Filters
                   </button>
@@ -280,13 +280,13 @@ const AnnouncementsTab = () => {
               {filteredAnnouncements.map((announcement) => (
                 <Card 
                   key={announcement.id} 
-                  className="bg-gradient-to-br from-white/5 to-purple-200/5 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:bg-white/10 backdrop-blur-md"
+                  className="border border-white/10 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:bg-white/10 bg-ae-bg-surface border-ae-border-subtle"
                 >
                   <CardContent className="p-6">
                     <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                       <div className="flex-1 space-y-3">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-lg">
+                          <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
                             {getPriorityIcon(announcement.priority)}
                           </div>
                           <div className="flex-1">
@@ -343,9 +343,9 @@ const AnnouncementsTab = () => {
 
         <TabsContent value="bookmarked">
           {announcements?.filter(a => a?.bookmarked).length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <BookmarkCheck className="h-10 w-10 text-yellow-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">
@@ -363,13 +363,13 @@ const AnnouncementsTab = () => {
                 .map((announcement) => (
                   <Card
                     key={announcement.id}
-                    className="bg-gradient-to-br from-yellow-500/5 to-orange-500/5 border border-yellow-500/20 shadow-xl hover:shadow-2xl transition-all duration-300 hover:bg-yellow-500/10 backdrop-blur-md"
+                    className="border shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 bg-ae-bg-surface border-ae-border-subtle"
                   >
                     <CardContent className="p-6">
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                         <div className="flex-1 space-y-3">
                           <div className="flex items-start gap-3">
-                            <div className="p-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-lg">
+                            <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
                               <Star className="h-4 w-4 text-yellow-400" />
                             </div>
                             <div className="flex-1">
@@ -384,7 +384,7 @@ const AnnouncementsTab = () => {
                                 >
                                   {announcement.priority}
                                 </Badge>
-                                <Badge className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-300 border-yellow-500/30 font-medium">
+                                <Badge className="text-yellow-300 font-medium bg-ae-bg-surface border-ae-border-subtle">
                                   Bookmarked
                                 </Badge>
                               </div>
@@ -412,7 +412,7 @@ const AnnouncementsTab = () => {
 
                         <div className="flex gap-2 lg:flex-col">
                           <button
-                            className="text-yellow-400 hover:text-yellow-300 hover:bg-yellow-500/20 transition-colors p-2 rounded-lg"
+                            className="text-yellow-400 hover:text-yellow-300 transition-colors p-2 rounded-lg"
                             onClick={() => handleBookmark(announcement)}
                             disabled={bookmarking[announcement.id]}
                             title="Remove bookmark"

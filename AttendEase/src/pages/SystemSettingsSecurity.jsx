@@ -284,7 +284,7 @@ const SystemSettingsSecurity = () => {
             <Users className="w-4 h-4 mr-2" />
             Create Role
           </Button>
-          <Button onClick={handleBackupDatabase} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={handleBackupDatabase} className="bg-ae-bg-base text-ae-text-primary">
             <Download className="w-4 h-4 mr-2" />
             Backup Database
           </Button>

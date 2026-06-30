@@ -401,13 +401,13 @@ const QRScanner = () => {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <Card className="bg-gradient-to-br from-slate-900/95 via-purple-900/95 to-slate-900/95 backdrop-blur-lg border border-white/10 shadow-2xl overflow-hidden">
+      <Card className="border border-white/10 shadow-elevation-1 overflow-hidden bg-ae-bg-surface border-ae-border-subtle">
         {/* Enhanced Header */}
-        <CardHeader className="bg-gradient-to-r from-purple-600 to-blue-600 text-white relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-blue-600/20 animate-pulse"></div>
+        <CardHeader className="text-white relative overflow-hidden bg-ae-bg-surface border-ae-border-subtle">
+          <div className="absolute inset-0 animate-pulse bg-ae-bg-surface border-ae-border-subtle"></div>
           <div className="relative z-10">
             <CardTitle className="text-2xl font-bold flex items-center gap-3">
-              <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+              <div className="p-2 rounded-xl">
                 <QrCode className="h-6 w-6" />
               </div>
               <div>
@@ -431,7 +431,7 @@ const QRScanner = () => {
         <CardContent className="p-6 space-y-6">
           {/* HTTP Warning */}
           {httpWarning && (
-            <div className="bg-yellow-500/10 border border-yellow-400/30 rounded-xl p-4 mb-4">
+            <div className="border rounded-xl p-4 mb-4">
               <div className="flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 text-yellow-400 mt-0.5" />
                 <div>
@@ -454,7 +454,7 @@ const QRScanner = () => {
             {isScanning && (
               <div className="ml-auto">
                 <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  <div className="w-2 h-2 rounded-full animate-pulse"></div>
                   <span className="text-xs text-green-400 font-medium">30 FPS</span>
                 </div>
               </div>
@@ -464,7 +464,7 @@ const QRScanner = () => {
 
           {/* Scanner Container */}
           <div className="relative">
-            <div className="relative w-full bg-black/50 rounded-2xl overflow-hidden border-2 border-white/10 shadow-inner" style={{ height: '400px' }}>
+            <div className="relative w-full bg-black/50 rounded-2xl overflow-hidden border-2 border-white/10" style={{ height: '400px' }}>
               <div 
                 id="qr-reader" 
                 ref={scannerRef} 
@@ -478,23 +478,23 @@ const QRScanner = () => {
               {isScanning && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   {/* Scanning overlay with better proportions */}
-                  <div className="w-72 h-72 border-4 border-purple-500/60 rounded-3xl animate-pulse"></div>
+                  <div className="w-72 h-72 border-4 rounded-3xl animate-pulse"></div>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-56 h-56 border-2 border-purple-300/80 rounded-2xl"></div>
+                    <div className="w-56 h-56 border-2 rounded-2xl"></div>
                   </div>
                   {/* Corner indicators */}
-                  <div className="absolute top-8 left-8 w-8 h-8 border-l-4 border-t-4 border-purple-400 rounded-tl-xl"></div>
-                  <div className="absolute top-8 right-8 w-8 h-8 border-r-4 border-t-4 border-purple-400 rounded-tr-xl"></div>
-                  <div className="absolute bottom-8 left-8 w-8 h-8 border-l-4 border-b-4 border-purple-400 rounded-bl-xl"></div>
-                  <div className="absolute bottom-8 right-8 w-8 h-8 border-r-4 border-b-4 border-purple-400 rounded-br-xl"></div>
+                  <div className="absolute top-8 left-8 w-8 h-8 border-l-4 border-t-4 rounded-tl-xl"></div>
+                  <div className="absolute top-8 right-8 w-8 h-8 border-r-4 border-t-4 rounded-tr-xl"></div>
+                  <div className="absolute bottom-8 left-8 w-8 h-8 border-l-4 border-b-4 rounded-bl-xl"></div>
+                  <div className="absolute bottom-8 right-8 w-8 h-8 border-r-4 border-b-4 rounded-br-xl"></div>
                   {/* Scanning line */}
-                  <div className="absolute top-1/2 left-1/4 right-1/4 h-1 bg-gradient-to-r from-transparent via-purple-400 to-transparent animate-pulse"></div>
-                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-purple-400 rounded-full animate-ping"></div>
+                  <div className="absolute top-1/2 left-1/4 right-1/4 h-1 animate-pulse bg-ae-bg-surface border-ae-border-subtle"></div>
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full animate-ping"></div>
                 </div>
               )}
 
               {isProcessing && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/70">
                   <div className="text-center">
                     <Loader2 className="h-12 w-12 animate-spin text-purple-400 mx-auto mb-3" />
                     <p className="text-white font-semibold">Processing...</p>
@@ -504,7 +504,7 @@ const QRScanner = () => {
               )}
 
               {status === 'success' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-green-900/90 backdrop-blur-sm">
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="text-center animate-fade-in">
                     <CheckCircle className="h-24 w-24 text-green-400 mb-4 animate-bounce" />
                     <p className="text-green-100 font-bold text-2xl mb-2">Attendance Marked!</p>
@@ -542,7 +542,7 @@ const QRScanner = () => {
                 <button
                   onClick={startScanning}
                   disabled={isProcessing || isStartingRef.current}
-                  className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-purple-500/25 transition-all duration-200 text-lg disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="w-full disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold py-4 px-6 rounded-xl shadow-elevation-1 transition-all duration-200 text-lg disabled:opacity-50 disabled:cursor-not-allowed group bg-ae-accent hover:bg-ae-accent-hover"
                 >
                   <Scan className="h-6 w-6 mr-3 group-hover:animate-pulse" />
                   Scan QR
@@ -555,7 +555,7 @@ const QRScanner = () => {
               <button
                 onClick={stopScanning}
                 disabled={isProcessing}
-                className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-semibold py-4 px-6 rounded-xl shadow-lg transition-all duration-200 text-lg disabled:opacity-50"
+                className="w-full text-white font-semibold py-4 px-6 rounded-xl shadow-elevation-1 transition-all duration-200 text-lg disabled:opacity-50 bg-ae-accent hover:bg-ae-accent-hover"
               >
                 <X className="h-6 w-6 mr-3" />
                 Stop Scanning
@@ -583,7 +583,7 @@ const QRScanner = () => {
                     startScanning();
                   }, 1000);
                 }}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-xl transition-colors"
+                className="w-full text-white font-medium py-3 px-6 rounded-xl transition-colors"
               >
                 <RefreshCw className="h-5 w-5 mr-2" />
                 Retry Camera
@@ -593,7 +593,7 @@ const QRScanner = () => {
 
           {/* Success Details */}
           {lastScanResult && status === 'success' && (
-            <div className="bg-green-500/10 border border-green-400/30 rounded-xl p-4">
+            <div className="border rounded-xl p-4">
               <h3 className="text-green-200 font-semibold mb-3 flex items-center gap-2">
                 <CheckCircle className="h-5 w-5" />
                 Attendance Marked Successfully
@@ -609,7 +609,7 @@ const QRScanner = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/70">Session ID:</span>
-                  <span className="text-green-200 font-mono text-xs bg-green-500/10 px-2 py-1 rounded">
+                  <span className="text-green-200 font-mono text-xs px-2 py-1 rounded">
                     {lastScanResult.sessionId}
                   </span>
                 </div>
@@ -621,7 +621,7 @@ const QRScanner = () => {
                 </div>
                 {/* Debug info - only show in development */}
                 {process.env.NODE_ENV === 'development' && (
-                  <div className="mt-3 pt-3 border-t border-green-400/20">
+                  <div className="mt-3 pt-3 border-t">
                     <div className="flex justify-between">
                       <span className="text-white/50 text-xs">Raw QR Data:</span>
                       <span className="text-white/50 font-mono text-xs bg-black/20 px-2 py-1 rounded break-all">
@@ -678,7 +678,7 @@ const QRScanner = () => {
 
           {/* Help Text for Camera Issues */}
           {error && error.includes('Camera') && (
-            <div className="bg-yellow-500/10 border border-yellow-400/30 rounded-xl p-4">
+            <div className="border rounded-xl p-4">
               <div className="flex items-start gap-3">
                 <AlertCircle className="h-5 w-5 text-yellow-400 mt-0.5" />
                 <div>

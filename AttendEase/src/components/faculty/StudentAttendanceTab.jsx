@@ -209,7 +209,7 @@ const StudentAttendanceTab = () => {
       )}
 
       {/* Filters */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+      <Card className="border-white/10">
         <CardHeader>
           <CardTitle className="text-white flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -222,10 +222,10 @@ const StudentAttendanceTab = () => {
             <div className="flex flex-col flex-1 min-w-[220px]">
               <label className="text-purple-200 text-sm mb-2 block">Select Class</label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full">
+                <SelectTrigger className="h-12 border-white/20 text-white rounded-lg px-4 w-full">
                   <SelectValue placeholder="Choose a class" />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900 border-purple-700">
+                <SelectContent className="">
                   <SelectItem value="all" className="text-white">All Classes</SelectItem>
                   {classes.map((cls) => (
                     <SelectItem key={cls.id} value={cls.id} className="text-white">
@@ -243,7 +243,7 @@ const StudentAttendanceTab = () => {
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full"
+                className="h-12 border-white/20 text-white rounded-lg px-4 w-full"
                 placeholder="Filter by date"
               />
             </div>
@@ -257,7 +257,7 @@ const StudentAttendanceTab = () => {
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 pl-10 w-full"
+                  className="h-12 border-white/20 text-white rounded-lg px-4 pl-10 w-full"
                   placeholder="Search students..."
                 />
               </div>
@@ -269,7 +269,7 @@ const StudentAttendanceTab = () => {
                 <Button
                   onClick={() => exportStudentAttendance('csv')}
                   disabled={loading}
-                  className="h-12 w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold rounded-lg shadow-md"
+                  className="h-12 w-full text-white font-semibold rounded-lg shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
                   Export CSV
@@ -277,7 +277,7 @@ const StudentAttendanceTab = () => {
                 <Button
                   onClick={() => exportStudentAttendance('json')}
                   disabled={loading}
-                  className="h-12 w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold rounded-lg shadow-md"
+                  className="h-12 w-full text-white font-semibold rounded-lg shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                   Export JSON
@@ -291,10 +291,10 @@ const StudentAttendanceTab = () => {
             <div className="flex flex-col flex-1 min-w-[220px] mt-4">
               <label className="text-purple-200 text-sm mb-2 block">Select Student</label>
               <Select value={selectedStudent} onValueChange={setSelectedStudent}>
-                <SelectTrigger className="h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 w-full">
+                <SelectTrigger className="h-12 border-white/20 text-white rounded-lg px-4 w-full">
                   <SelectValue placeholder="Choose a student" />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900 border-purple-700">
+                <SelectContent className="">
                   <SelectItem value="all" className="text-white">All Students</SelectItem>
                   {filteredStudents.map((student) => (
                     <SelectItem key={student.id} value={student.id} className="text-white">
@@ -311,7 +311,7 @@ const StudentAttendanceTab = () => {
       {selectedStudent && selectedStudent !== 'all' && selectedStudentData && (
         <>
           {/* Student Info */}
-          <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+          <Card className="border-white/10">
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <User className="h-5 w-5" />
@@ -338,7 +338,7 @@ const StudentAttendanceTab = () => {
 
           {/* Attendance Overview */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10">
+            <TabsList className="p-2 rounded-xl border border-white/10">
               <TabsTrigger value="overview" className="tab-trigger">
                 <TrendingUp className="h-4 w-4 mr-2" />
                 Overview
@@ -354,12 +354,12 @@ const StudentAttendanceTab = () => {
             </TabsList>
 
             <TabsContent value="overview">
-              <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+              <Card className="border-white/10">
                 <CardContent className="p-6">
                 {loading ? (
   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
     {Array.from({ length: 4 }).map((_, i) => (
-      <div key={i} className="text-center p-4 rounded-xl bg-white/5 border border-white/10">
+      <div key={i} className="text-center p-4 rounded-xl border border-white/10">
         <Skeleton className="h-8 w-8 mx-auto rounded-full mb-2" />
         <Skeleton className="h-6 w-16 mx-auto" />
         <Skeleton className="h-4 w-24 mx-auto mt-1" />
@@ -372,7 +372,7 @@ const StudentAttendanceTab = () => {
                         const stats = getAttendanceStats();
                         return (
                           <>
-                            <div className="text-center p-4 rounded-xl bg-green-500/20 border border-green-500/30">
+                            <div className="text-center p-4 rounded-xl border">
                               <CheckCircle className="h-8 w-8 text-green-400 mx-auto mb-2" />
                               <div className="text-2xl font-bold text-white">{stats.present}</div>
                               <div className="text-green-200 text-sm">Present</div>
@@ -382,12 +382,12 @@ const StudentAttendanceTab = () => {
                               <div className="text-2xl font-bold text-white">{stats.absent}</div>
                               <div className="text-red-200 text-sm">Absent</div>
                             </div>
-                            <div className="text-center p-4 rounded-xl bg-blue-500/20 border border-blue-500/30">
+                            <div className="text-center p-4 rounded-xl border">
                               <Clock className="h-8 w-8 text-blue-400 mx-auto mb-2" />
                               <div className="text-2xl font-bold text-white">{stats.total}</div>
                               <div className="text-blue-200 text-sm">Total Classes</div>
                             </div>
-                            <div className="text-center p-4 rounded-xl bg-purple-500/20 border border-purple-500/30">
+                            <div className="text-center p-4 rounded-xl border">
                               <TrendingUp className="h-8 w-8 text-purple-400 mx-auto mb-2" />
                               <div className="text-2xl font-bold text-white">{stats.percentage}%</div>
                               <div className="text-purple-200 text-sm">Attendance Rate</div>
@@ -402,7 +402,7 @@ const StudentAttendanceTab = () => {
             </TabsContent>
 
             <TabsContent value="details">
-              <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+              <Card className="border-white/10">
                 <CardContent className="p-6">
                 {loading ? (
   <div className="space-y-3">
@@ -475,7 +475,7 @@ const StudentAttendanceTab = () => {
             </TabsContent>
 
             <TabsContent value="analytics">
-              <Card className="bg-white/5 backdrop-blur-lg border-white/10">
+              <Card className="border-white/10">
                 <CardContent className="p-6">
                 {loading ? (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

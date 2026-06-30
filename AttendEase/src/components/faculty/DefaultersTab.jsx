@@ -82,7 +82,7 @@ export default function DefaultersTab() {
       )}
 
       {success && (
-        <div className="bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg">
+        <div className="border text-green-200 px-4 py-3 rounded-lg">
           {success}
         </div>
       )}
@@ -97,7 +97,7 @@ export default function DefaultersTab() {
         {defaulters?.length > 0 && (
           <button 
             onClick={handleNotifyAll}
-            className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white px-6 py-3 rounded-lg flex items-center gap-2 font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-200"
+            className="text-white px-6 py-3 rounded-lg flex items-center gap-2 font-semibold shadow-elevation-1 transition-all duration-200 bg-ae-accent hover:bg-ae-accent-hover"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
@@ -108,7 +108,7 @@ export default function DefaultersTab() {
       </div>
 
       {/* Summary Card */}
-      <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 backdrop-blur-lg border border-purple-500/20 rounded-xl p-6 shadow-xl">
+      <div className="border rounded-xl p-6 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
         <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
             <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -116,7 +116,7 @@ export default function DefaultersTab() {
           Attendance Summary
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="text-center p-4 bg-white/10 rounded-lg border border-white/10">
+          <div className="text-center p-4 rounded-lg border border-white/10">
             <div className="text-3xl font-bold text-white mb-2">{defaulters?.length || 0}</div>
             <div className="text-purple-200 text-sm font-medium">Total Defaulters</div>
           </div>
@@ -126,7 +126,7 @@ export default function DefaultersTab() {
             </div>
             <div className="text-red-200 text-sm font-medium">Critical ({"<"} 50%)</div>
           </div>
-          <div className="text-center p-4 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
+          <div className="text-center p-4 rounded-lg border">
             <div className="text-3xl font-bold text-yellow-400 mb-2">
               {warningDefaulters}
             </div>
@@ -136,9 +136,9 @@ export default function DefaultersTab() {
       </div>
 
       {(!defaulters || defaulters.length === 0) ? (
-        <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-xl p-12 text-center shadow-xl">
+        <div className="border border-white/10 rounded-xl p-12 text-center shadow-elevation-1">
           <div className="flex flex-col items-center gap-6">
-            <div className="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center border border-green-500/30">
+            <div className="w-20 h-20 rounded-full flex items-center justify-center border">
               <CheckCircle className="w-10 h-10 text-green-400" />
             </div>
             <div>
@@ -153,12 +153,12 @@ export default function DefaultersTab() {
           {defaulters.map((defaulter) => (
             <div 
               key={`${defaulter.studentId}-${defaulter.courseId}`}
-              className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-200"
+              className="border border-white/10 rounded-xl p-6 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-200"
             >
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-ae-bg-surface border-ae-border-subtle">
                       <span className="text-white font-bold text-lg">
                         {defaulter.studentName.charAt(0).toUpperCase()}
                       </span>
@@ -211,7 +211,7 @@ export default function DefaultersTab() {
                 <div className="flex flex-col gap-3">
                   <button
                     onClick={() => handleNotifyDefaulter(defaulter.studentId, defaulter.courseId)}
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all duration-200 shadow-lg hover:shadow-blue-500/25 font-semibold"
+                    className="text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-all duration-200 shadow-elevation-1 font-semibold bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                       <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />

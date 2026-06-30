@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
+import { cn } from "@/lib/utils";
 
 /**
  * AI Chat Panel — Sliding sidebar chat with memory
@@ -100,12 +101,7 @@ export default function AIChatPanel({ isOpen, onClose }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            style={{
-              position: 'fixed', inset: 0,
-              background: 'rgba(0, 0, 0, 0.4)',
-              backdropFilter: 'blur(4px)',
-              zIndex: 998,
-            }}
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[998]"
           />
 
           {/* Panel */}
@@ -114,76 +110,42 @@ export default function AIChatPanel({ isOpen, onClose }) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            style={{
-              position: 'fixed',
-              right: 0, top: 0, bottom: 0,
-              width: '420px',
-              maxWidth: '90vw',
-              background: 'rgba(11, 15, 25, 0.95)',
-              backdropFilter: 'blur(20px)',
-              borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
-              zIndex: 999,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
+            className="fixed right-0 top-0 bottom-0 w-[420px] max-w-[90vw] bg-ae-bg-surface/95 backdrop-blur-xl border-l border-ae-border-subtle shadow-glass-md z-[999] flex flex-col"
           >
             {/* Header */}
-            <div style={{
-              padding: '16px 20px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{
-                  width: 34, height: 34, borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #6366F1, #4F46E5)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '1rem',
-                }}>
+            <div className="px-5 py-4 border-b border-ae-border-subtle flex justify-between items-center">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-ae-accent flex items-center justify-center text-base">
                   🤖
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: '#F9FAFB', margin: 0 }}>
+                  <h3 className="text-sm font-bold text-white m-0">
                     AI Copilot
                   </h3>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10B981' }} />
-                    <span style={{ fontSize: '0.65rem', color: '#6B7280' }}>Online</span>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                    <span className="text-[10px] text-gray-400">Online</span>
                     {memoryCount > 0 && (
-                      <span style={{ fontSize: '0.6rem', color: '#818CF8', opacity: 0.7 }}>
+                      <span className="text-[9px] text-ae-accent opacity-70">
                         • 🧠 {memoryCount} msgs
                       </span>
                     )}
                   </div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div className="flex gap-2">
                 {memoryCount > 0 && (
                   <button
                     onClick={clearMemory}
                     title="Clear history"
-                    style={{
-                      width: 30, height: 30, borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: 'none', color: '#6B7280',
-                      cursor: 'pointer', fontSize: '0.7rem',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}
+                    className="w-7 h-7 rounded-lg bg-ae-bg-elevated border-none text-gray-400 cursor-pointer text-xs flex items-center justify-center hover:bg-ae-bg-hover hover:text-white transition-colors"
                   >
                     🗑
                   </button>
                 )}
                 <button
                   onClick={onClose}
-                  style={{
-                    width: 30, height: 30, borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: 'none', color: '#6B7280',
-                    cursor: 'pointer', fontSize: '1rem',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}
+                  className="w-7 h-7 rounded-lg bg-ae-bg-elevated border-none text-gray-400 cursor-pointer text-sm flex items-center justify-center hover:bg-ae-bg-hover hover:text-white transition-colors"
                 >
                   ✕
                 </button>
@@ -191,17 +153,14 @@ export default function AIChatPanel({ isOpen, onClose }) {
             </div>
 
             {/* Messages */}
-            <div style={{
-              flex: 1, overflow: 'auto', padding: '16px',
-              display: 'flex', flexDirection: 'column', gap: '12px',
-            }}>
+            <div className="flex-1 overflow-auto p-4 flex flex-col gap-3">
               {messages.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '30px 0' }}>
-                  <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>🤖</div>
-                  <p style={{ color: '#9CA3AF', fontSize: '0.85rem', marginBottom: '20px', lineHeight: 1.6 }}>
+                <div className="text-center py-8">
+                  <div className="text-4xl mb-3">🤖</div>
+                  <p className="text-gray-400 text-sm mb-5 leading-relaxed">
                     Hi! I'm your AttendEase AI. Ask me anything about your attendance.
                   </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div className="flex flex-col gap-1.5">
                     {quickActions.map((action, i) => (
                       <motion.button
                         key={i}
@@ -209,18 +168,7 @@ export default function AIChatPanel({ isOpen, onClose }) {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.05 }}
                         onClick={() => setInput(action.msg)}
-                        style={{
-                          padding: '10px 14px',
-                          borderRadius: '10px',
-                          background: 'rgba(99, 102, 241, 0.08)',
-                          border: '1px solid rgba(99, 102, 241, 0.12)',
-                          color: '#818CF8',
-                          fontSize: '0.78rem',
-                          fontWeight: 500,
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                          transition: 'all 0.15s',
-                        }}
+                        className="px-3.5 py-2.5 rounded-xl bg-ae-bg-elevated border border-ae-border-subtle text-ae-accent text-xs font-medium cursor-pointer text-left hover:bg-ae-bg-hover transition-colors"
                       >
                         {action.label}
                       </motion.button>
@@ -234,24 +182,17 @@ export default function AIChatPanel({ isOpen, onClose }) {
                   key={i}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={{
-                    display: 'flex',
-                    justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                  }}
+                  className={cn(
+                    "flex",
+                    msg.role === 'user' ? "justify-end" : "justify-start"
+                  )}
                 >
-                  <div style={{
-                    maxWidth: '85%',
-                    padding: '10px 14px',
-                    borderRadius: msg.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                    background: msg.role === 'user'
-                      ? 'linear-gradient(135deg, #6366F1, #4F46E5)'
-                      : 'rgba(255, 255, 255, 0.06)',
-                    color: '#F9FAFB',
-                    fontSize: '0.82rem',
-                    lineHeight: 1.6,
-                    whiteSpace: 'pre-line',
-                    wordBreak: 'break-word',
-                  }}>
+                  <div className={cn(
+                    "max-w-[85%] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line break-words",
+                    msg.role === 'user' 
+                      ? "rounded-[14px_14px_4px_14px] bg-ae-accent text-white" 
+                      : "rounded-[14px_14px_14px_4px] bg-ae-bg-elevated text-white border border-ae-border-subtle"
+                  )}>
                     {msg.content}
                   </div>
                 </motion.div>
@@ -261,20 +202,15 @@ export default function AIChatPanel({ isOpen, onClose }) {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  style={{ display: 'flex' }}
+                  className="flex"
                 >
-                  <div style={{
-                    padding: '10px 14px',
-                    borderRadius: '14px 14px 14px 4px',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    display: 'flex', gap: '4px',
-                  }}>
+                  <div className="px-3.5 py-2.5 rounded-[14px_14px_14px_4px] bg-ae-bg-elevated border border-ae-border-subtle flex gap-1">
                     {[0, 1, 2].map(i => (
                       <motion.div
                         key={i}
                         animate={{ y: [0, -5, 0] }}
                         transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.12 }}
-                        style={{ width: 5, height: 5, borderRadius: '50%', background: '#6B7280' }}
+                        className="w-1.5 h-1.5 rounded-full bg-gray-500"
                       />
                     ))}
                   </div>
@@ -286,25 +222,12 @@ export default function AIChatPanel({ isOpen, onClose }) {
 
             {/* Quick actions (when messages exist) */}
             {messages.length > 0 && (
-              <div style={{
-                padding: '6px 16px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.04)',
-                display: 'flex', gap: '4px', overflowX: 'auto',
-              }}>
+              <div className="px-4 py-1.5 border-t border-ae-border-subtle flex gap-1 overflow-x-auto">
                 {quickActions.slice(0, 3).map((action, i) => (
                   <button
                     key={i}
                     onClick={() => setInput(action.msg)}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '6px',
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
-                      color: '#6B7280',
-                      fontSize: '0.62rem',
-                      whiteSpace: 'nowrap',
-                      cursor: 'pointer',
-                    }}
+                    className="px-2 py-1 rounded-md bg-ae-bg-elevated border border-ae-border-subtle text-gray-400 text-[10px] whitespace-nowrap cursor-pointer hover:bg-ae-bg-hover transition-colors"
                   >
                     {action.label}
                   </button>
@@ -313,49 +236,21 @@ export default function AIChatPanel({ isOpen, onClose }) {
             )}
 
             {/* Input */}
-            <div style={{
-              padding: '12px 16px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-              display: 'flex', gap: '8px',
-            }}>
+            <div className="p-4 border-t border-ae-border-subtle flex gap-2">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                 placeholder="Ask about your attendance..."
-                style={{
-                  flex: 1,
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '10px',
-                  padding: '10px 14px',
-                  color: '#F9FAFB',
-                  fontSize: '0.82rem',
-                  outline: 'none',
-                  transition: 'border-color 0.2s',
-                }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.4)'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)'; }}
+                className="flex-1 bg-ae-bg-base border border-ae-border-subtle rounded-xl px-3.5 py-2.5 text-white text-sm outline-none focus:border-ae-accent transition-colors placeholder:text-gray-500"
               />
               <button
                 onClick={sendMessage}
                 disabled={loading || !input.trim()}
-                style={{
-                  width: 40, height: 40,
-                  borderRadius: '10px',
-                  background: input.trim()
-                    ? 'linear-gradient(135deg, #6366F1, #4F46E5)'
-                    : 'rgba(99, 102, 241, 0.15)',
-                  border: 'none',
-                  color: '#fff',
-                  cursor: input.trim() ? 'pointer' : 'default',
-                  fontSize: '1rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  transition: 'all 0.2s',
-                }}
+                className={cn(
+                  "w-10 h-10 rounded-xl border-none flex items-center justify-center shrink-0 transition-colors text-white text-base",
+                  input.trim() ? "bg-ae-accent hover:bg-ae-accent-hover cursor-pointer" : "bg-ae-bg-elevated cursor-not-allowed opacity-50"
+                )}
               >
                 ↑
               </button>

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { toast } from 'react-hot-toast';
-import { Loader2, Mail, Lock, Sparkles } from 'lucide-react';
+import { Loader2, Mail, Lock } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -33,12 +33,10 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
     if (!email || !password) {
       toast.error('Please fill in all fields');
       return;
     }
-
     try {
       setLoading(true);
       await login(email, password);
@@ -51,231 +49,94 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-      <Sparkles className="h-10 w-10 text-white drop-shadow-lg animate-bounce mb-4" aria-label="AttendEase Logo" />
-      <div className="w-full max-w-md space-y-8">
-        {/* Logo and Title */}
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-indigo-400 mb-2">AttendEase</h1>
-          <p className="text-gray-300">Streamline your attendance management</p>
+    <div className="flex min-h-screen bg-ae-bg-base text-ae-text-primary">
+      {/* Left split - Branding / Hero */}
+      <div className="hidden lg:flex lg:w-1/2 bg-ae-bg-surface flex-col justify-between p-12 border-r border-ae-border">
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 bg-black rounded-lg" />
+          <span className="text-xl font-semibold tracking-tight text-ae-text-primary">AttendEase</span>
         </div>
+        <div className="max-w-md">
+          <h1 className="text-4xl font-semibold tracking-tight mb-4">
+            Streamline your attendance.
+          </h1>
+          <p className="text-gray-500 text-lg">
+            Manage your classes, track attendance, and stay updated with your academic journey in one secure platform.
+          </p>
+        </div>
+        <div className="text-sm text-gray-500">
+          © {new Date().getFullYear()} AttendEase. All rights reserved.
+        </div>
+      </div>
 
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center text-white">
-              Welcome Back
-            </CardTitle>
-            <CardDescription className="text-center text-gray-400">
-              Sign in to your account to continue
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs 
-              defaultValue={selectedRole} 
-              onValueChange={setSelectedRole}
-              className="w-full"
-            >
-              <TabsList className="grid w-full grid-cols-3 mb-8 bg-[--popover] rounded-xl p-1">
-                <TabsTrigger 
-                  value="student" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-accent data-[state=active]:text-white text-gray-300 rounded-lg transition-all duration-200 tab-hover"
+      {/* Right split - Form */}
+      <div className="flex-1 flex flex-col items-center justify-center p-8">
+        <div className="w-full max-w-sm space-y-8">
+          <div className="lg:hidden flex items-center justify-center gap-2 mb-8">
+            <div className="h-8 w-8 bg-black rounded-lg" />
+            <span className="text-xl font-semibold tracking-tight">AttendEase</span>
+          </div>
+
+          <div className="space-y-2 text-center lg:text-left">
+            <h2 className="text-2xl font-semibold tracking-tight">Sign in to your account</h2>
+            <p className="text-sm text-gray-500">Enter your credentials below to continue</p>
+          </div>
+
+          <Tabs 
+            defaultValue={selectedRole} 
+            onValueChange={setSelectedRole}
+            className="w-full"
+          >
+            <TabsList className="grid w-full grid-cols-3 mb-6 bg-ae-bg-surface rounded-lg p-1 border border-ae-border">
+              <TabsTrigger value="student" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm">Student</TabsTrigger>
+              <TabsTrigger value="faculty" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm">Faculty</TabsTrigger>
+              <TabsTrigger value="admin" className="rounded-md data-[state=active]:bg-white data-[state=active]:text-black data-[state=active]:shadow-sm">Admin</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value={selectedRole} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-10 bg-ae-bg-base border-ae-border"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                    <a href="#" className="text-sm text-gray-500 hover:text-black">Forgot password?</a>
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-10 bg-ae-bg-base border-ae-border"
+                    required
+                  />
+                </div>
+                <Button 
+                  type="submit" 
+                  className="w-full h-10 bg-black text-white hover:bg-gray-800"
+                  disabled={loading}
                 >
-                  Student
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="faculty" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-accent data-[state=active]:text-white text-gray-300 rounded-lg transition-all duration-200 tab-hover"
-                >
-                  Faculty
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="admin" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-accent data-[state=active]:text-white text-gray-300 rounded-lg transition-all duration-200 tab-hover"
-                >
-                  Admin
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="student">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-300">
-                      Email Address
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-medium text-gray-300">
-                      Password
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="password"
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <Button type="submit"
-                    className="w-full bg-[--primary] hover:bg-[--primary]/90 text-white h-11 button-hover click-animation"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      'Sign in'
-                    )}
-                  </Button>
-                  <Link
-                    to="/create-account" 
-                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-2 rounded-md hover:from-purple-700 hover:to-indigo-800 transition-all duration-200 mt-2 flex items-center justify-center button-hover click-animation"
-                  >
-                    <span>Create New Account</span>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Sign In'}
+                </Button>
+                <div className="text-center text-sm mt-4">
+                  <span className="text-gray-500">Don't have an account? </span>
+                  <Link to="/create-account" className="font-medium hover:underline">
+                    Create one
                   </Link>
-                </form>
-              </TabsContent>
-
-              <TabsContent value="faculty">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-300">
-                      Email Address
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-medium text-gray-300">
-                      Password
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="password"
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <Button type="submit"
-                    className="w-full bg-[--primary] hover:bg-[--primary]/90 text-white h-11 button-hover click-animation"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      'Sign in'
-                    )}
-                  </Button>
-                  <Link
-                    to="/create-account" 
-                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-2 rounded-md hover:from-purple-700 hover:to-indigo-800 transition-all duration-200 mt-2 flex items-center justify-center button-hover click-animation"
-                  >
-                    <span>Create New Account</span>
-                  </Link>
-                </form>
-              </TabsContent>
-
-              <TabsContent value="admin">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-300">
-                      Email Address
-                    </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-medium text-gray-300">
-                      Password
-                    </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-500" />
-                      <Input
-                        id="password"
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="pl-10 bg-[--input] text-white border-[--border] focus:ring-[--ring] focus:border-[--ring] input-focus"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <Button type="submit"
-                    className="w-full bg-[--primary] hover:bg-[--primary]/90 text-white h-11 button-hover click-animation"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      'Sign in'
-                    )}
-                  </Button>
-                  <Link
-                    to="/create-account" 
-                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-2 rounded-md hover:from-purple-700 hover:to-indigo-800 transition-all duration-200 mt-2 flex items-center justify-center button-hover click-animation"
-                  >
-                    <span>Create New Account</span>
-                  </Link>
-                </form>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-
-        {/* Footer */}
-        <div className="text-center text-gray-500 text-sm">
-          © 2023 AttendEase. All rights reserved.
+                </div>
+              </form>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>

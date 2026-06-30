@@ -14,11 +14,11 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-12 w-full items-center justify-between rounded-lg border bg-white/10 px-3 py-2",
-      "border-white/20 text-white placeholder:text-white/50",
-      "focus:border-purple-400 focus:ring-purple-400 focus:outline-none focus:ring-1",
-      "disabled:cursor-not-allowed disabled:opacity-50",
-      "transition-all duration-200",
+      "flex h-11 w-full items-center justify-between rounded-xl border bg-ae-bg-surface px-3 py-2",
+      "border-ae-border-subtle text-white placeholder:text-gray-400",
+      "focus:border-ae-accent focus:ring-ae-accent focus:outline-none focus:ring-1",
+      "disabled:cursor-not-allowed disabled:opacity-50 hover:bg-ae-bg-hover",
+      "transition-colors",
       className
     )}
     {...props}
@@ -57,8 +57,8 @@ const SelectContent = React.forwardRef(({ className, children, position = "poppe
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 min-w-[8rem] overflow-hidden rounded-lg border bg-slate-900/95 text-white",
-        "border-white/20 shadow-md backdrop-blur-sm",
+        "relative z-50 min-w-[8rem] overflow-hidden rounded-xl border border-ae-border-subtle bg-ae-bg-elevated text-white",
+        "shadow-sm",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className
@@ -95,7 +95,7 @@ const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => 
     ref={ref}
     className={cn(
       "relative flex w-full cursor-default select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm outline-none",
-      "focus:bg-white/10 focus:text-white",
+      "focus:bg-ae-bg-hover focus:text-white",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
@@ -103,7 +103,7 @@ const SelectItem = React.forwardRef(({ className, children, ...props }, ref) => 
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <div className="h-2 w-2 rounded-full bg-purple-400" />
+        <div className="h-2 w-2 rounded-full bg-ae-accent" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

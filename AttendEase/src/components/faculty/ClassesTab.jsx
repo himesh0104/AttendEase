@@ -36,7 +36,7 @@ const ClassesTab = () => {
           </div>
         </div>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="p-4 rounded-xl bg-white/5 border border-white/10">
+          <div key={i} className="p-4 rounded-xl border border-white/10">
             <div className="flex items-center gap-3 mb-2">
               <Skeleton className="h-5 w-40" />
               <Skeleton className="h-4 w-20" />
@@ -60,7 +60,7 @@ const ClassesTab = () => {
         {/* Placeholder for classes rendering */}
         {classes?.length > 0 ? (
           classes.map((cls) => (
-            <div key={cls.id} className="p-4 rounded-xl bg-white/5 border border-white/10 mb-4">
+            <div key={cls.id} className="p-4 rounded-xl border border-white/10 mb-4">
               {/* Render class details */}
               <div>{cls.name}</div>
             </div>

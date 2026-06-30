@@ -5,7 +5,7 @@ export function Table({ children, ...props }) {
 }
 
 export function TableHeader({ children, ...props }) {
-  return <thead className="[&_tr]:border-b" {...props}>{children}</thead>;
+  return <thead className="[&_tr]:border-b border-ae-border-subtle" {...props}>{children}</thead>;
 }
 
 export function TableBody({ children, ...props }) {
@@ -13,13 +13,13 @@ export function TableBody({ children, ...props }) {
 }
 
 export function TableRow({ children, ...props }) {
-  return <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted" {...props}>{children}</tr>;
+  return <tr className="border-b border-ae-border-subtle transition-colors hover:bg-ae-bg-hover data-[state=selected]:bg-ae-bg-elevated" {...props}>{children}</tr>;
 }
 
 export function TableHead({ children, ...props }) {
-  return <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0" {...props}>{children}</th>;
+  return <th className="h-12 px-4 text-left align-middle font-medium text-gray-400 [&:has([role=checkbox])]:pr-0" {...props}>{children}</th>;
 }
 
 export function TableCell({ children, ...props }) {
-  return <td className="p-4 align-middle [&:has([role=checkbox])]:pr-0" {...props}>{children}</td>;
+  return <td className="p-4 align-middle text-gray-300 [&:has([role=checkbox])]:pr-0" {...props}>{children}</td>;
 }

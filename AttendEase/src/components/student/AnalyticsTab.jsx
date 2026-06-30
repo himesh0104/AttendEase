@@ -12,7 +12,7 @@ const ProgressRing = ({ percent = 0, size = 80, stroke = 10, color = '#a78bfa', 
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <svg width={size} height={size} className="drop-shadow-glow">
+    <svg width={size} height={size} className="shadow-elevation-1">
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={bg} strokeWidth={stroke} />
       <circle
         cx={size/2} cy={size/2} r={r} fill="none"
@@ -83,7 +83,7 @@ const AttendanceTab = () => {
   return (
     <div className="space-y-10">
       <Tabs value={activeView} onValueChange={setActiveView} className="w-full">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg">
+        <TabsList className="p-2 rounded-xl border border-white/10 mb-8 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="overview" className="tab-trigger">
             <TrendingUp className="h-4 w-4 mr-2" /> Overview
           </TabsTrigger>
@@ -95,11 +95,11 @@ const AttendanceTab = () => {
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-8">
           {/* Overall Attendance Card */}
-          <Card className="bg-gradient-to-br from-purple-900/80 to-blue-900/80 border border-white/10 rounded-3xl shadow-2xl p-8 flex flex-col md:flex-row items-center gap-8">
+          <Card className="border border-white/10 rounded-3xl shadow-elevation-1 p-8 flex flex-col md:flex-row items-center gap-8 bg-ae-bg-surface border-ae-border-subtle">
             <div className="flex flex-col items-center gap-2">
               <ProgressRing percent={overallPercentage} size={110} stroke={13} />
               {presentStreak > 1 && (
-                <div className="flex items-center gap-2 mt-2 bg-green-500/10 border border-green-400/30 px-3 py-1 rounded-full text-green-300 font-semibold text-sm animate-pulse">
+                <div className="flex items-center gap-2 mt-2 border px-3 py-1 rounded-full text-green-300 font-semibold text-sm animate-pulse">
                   <Star className="h-4 w-4" /> {presentStreak} day present streak
                 </div>
               )}
@@ -132,7 +132,7 @@ const AttendanceTab = () => {
                 ? 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
                 : 'bg-red-500/20 text-red-300 border-red-400/30';
               return (
-                <Card key={course.id} className="bg-gradient-to-br from-purple-900/60 to-blue-900/60 border border-white/10 rounded-2xl shadow-xl p-6 flex flex-col gap-4 hover:scale-[1.02] transition-transform">
+                <Card key={course.id} className="border border-white/10 rounded-2xl shadow-elevation-1 p-6 flex flex-col gap-4 hover:scale-[1.02] transition-transform bg-ae-bg-surface border-ae-border-subtle">
                   <div className="flex items-center gap-3 mb-2">
                     <QrCode className="h-6 w-6 text-purple-400" />
                     <span className="text-lg font-bold text-white">
@@ -168,13 +168,13 @@ const AttendanceTab = () => {
             <div className="flex gap-2">
               <Button
                 onClick={() => handleExport('csv')}
-                className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold px-6 py-2"
+                className="text-white font-semibold px-6 py-2 bg-ae-bg-surface border-ae-border-subtle"
               >
                 <Download className="h-5 w-5 mr-2" /> Export CSV
               </Button>
               <Button
                 onClick={() => handleExport('json')}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-6 py-2"
+                className="text-white font-semibold px-6 py-2 bg-ae-bg-surface border-ae-border-subtle"
               >
                 <Download className="h-5 w-5 mr-2" /> Export JSON
               </Button>
@@ -185,10 +185,10 @@ const AttendanceTab = () => {
           <div className="space-y-4">
             {scanHistory && scanHistory.length > 0 ? (
               scanHistory.map((scan, index) => (
-                <Card key={index} className="bg-gradient-to-br from-purple-900/70 to-blue-900/70 border border-white/10 rounded-2xl shadow-lg p-4 hover:scale-[1.01] transition-transform">
+                <Card key={index} className="border border-white/10 rounded-2xl shadow-elevation-1 p-4 hover:scale-[1.01] transition-transform bg-ae-bg-surface border-ae-border-subtle">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <div className="p-2 rounded-lg bg-purple-500/20">
+                      <div className="p-2 rounded-lg">
                         <QrCode className="h-5 w-5 text-purple-400" />
                       </div>
                       <div>

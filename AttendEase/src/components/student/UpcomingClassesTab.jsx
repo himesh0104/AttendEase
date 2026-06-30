@@ -10,7 +10,7 @@ const UpcomingClassesTab = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-400"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2"></div>
       </div>
     );
   }
@@ -18,7 +18,7 @@ const UpcomingClassesTab = () => {
   if (!upcomingClasses || upcomingClasses.length === 0) {
     return (
       <div className="space-y-6">
-        <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+        <Card className="border-white/10 shadow-elevation-1">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
               <Calendar className="h-6 w-6 text-purple-400" />
@@ -41,7 +41,7 @@ const UpcomingClassesTab = () => {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <Calendar className="h-6 w-6 text-purple-400" />
@@ -69,7 +69,7 @@ const UpcomingClassesTab = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-ae-bg-surface border-ae-border-subtle">
                           <BookOpen className="text-white h-6 w-6" />
                         </div>
                         <div>
@@ -104,7 +104,7 @@ const UpcomingClassesTab = () => {
                     
                     <div className="ml-4">
                       {isToday && (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-300 border border-green-500/30">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium text-green-300 border">
                           Today
                         </span>
                       )}

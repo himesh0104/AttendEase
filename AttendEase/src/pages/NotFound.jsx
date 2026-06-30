@@ -23,9 +23,9 @@ const NotFound = () => {
   const goHome = useCallback(() => navigate('/', { replace: true }), [navigate]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-ae-bg-base text-ae-text-primary">
       <Sparkles className="h-10 w-10 text-white drop-shadow-lg animate-bounce mb-4" aria-label="AttendEase Logo" />
-      <div className="text-center space-y-8 p-8 bg-white/10 backdrop-blur-sm rounded-xl max-w-lg">
+      <div className="text-center space-y-8 p-8 bg-ae-bg-surface border border-ae-border rounded-xl max-w-lg">
         <div className="flex justify-center">
           <AlertCircle className="h-24 w-24 text-purple-400" />
         </div>

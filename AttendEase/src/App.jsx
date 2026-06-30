@@ -14,13 +14,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   if (loading) {
     return (
-      <div style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#0B0F19',
-      }}>
+      <div className="min-h-screen flex items-center justify-center bg-ae-bg-base">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
@@ -74,13 +68,7 @@ const PageTransition = ({ children }) => (
 
 // Loading skeleton
 const LoadingSkeleton = () => (
-  <div style={{
-    height: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: '#0B0F19',
-  }}>
+  <div className="h-screen flex items-center justify-center bg-ae-bg-base">
     <motion.div
       animate={{ rotate: 360 }}
       transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
@@ -102,7 +90,7 @@ const DashboardLayout = ({ children, userRole }) => {
   const location = useLocation();
 
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#0B0F19' }}>
+    <div className="flex h-screen overflow-hidden bg-ae-bg-base">
       <Sidebar
         userRole={userRole || user?.role || 'STUDENT'}
         collapsed={sidebarCollapsed}
@@ -127,7 +115,7 @@ const DashboardLayout = ({ children, userRole }) => {
 
 const App = () => {
   return (
-    <div style={{ minHeight: '100vh', background: '#0B0F19' }}>
+    <div className="min-h-screen bg-ae-bg-base">
       <Suspense fallback={<LoadingSkeleton />}>
         <Routes>
           {/* Public routes */}
@@ -226,12 +214,13 @@ const App = () => {
         position="top-right"
         toastOptions={{
           style: {
-            background: '#1e2538',
-            color: '#F9FAFB',
+            background: '#1A1F2E',
+            color: '#F8FAFC',
             border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '10px',
+            borderRadius: '12px',
             fontFamily: "'Inter', sans-serif",
-            fontSize: '0.85rem',
+            fontSize: '0.875rem',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
           },
         }}
       />

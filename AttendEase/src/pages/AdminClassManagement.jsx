@@ -327,7 +327,7 @@ const AdminClassManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6">
+    <div className="min-h-screen bg-ae-bg-base text-ae-text-primary p-6">
       <div className="max-w-7xl mx-auto space-y-8">
         <Card className="glass-card">
           <CardHeader>

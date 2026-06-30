@@ -262,9 +262,9 @@ const UserManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6">
+    <div className="min-h-screen bg-ae-bg-base text-ae-text-primary p-6">
       <div className="max-w-7xl mx-auto space-y-8">
-        <Card className="glass-card bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 border border-purple-800/40 shadow-xl">
+        <Card className="glass-card bg-ae-bg-base text-ae-text-primary border border-purple-800/40 shadow-xl">
           <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <CardTitle className="text-2xl font-bold text-white">User Management</CardTitle>
             <div className="flex gap-2">

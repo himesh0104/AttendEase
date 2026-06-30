@@ -41,7 +41,7 @@ const ProgressRing = ({ percent = 0, size = 80, stroke = 10, color = '#a78bfa', 
   
   return (
     <div className="relative">
-      <svg width={size} height={size} className="drop-shadow-glow">
+      <svg width={size} height={size} className="shadow-elevation-1">
         <defs>
           <linearGradient id={`gradient-${size}`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={statusColor} stopOpacity="0.8" />
@@ -79,7 +79,7 @@ const ProgressRing = ({ percent = 0, size = 80, stroke = 10, color = '#a78bfa', 
         <text 
           x="50%" y="54%" 
           textAnchor="middle" 
-          className="font-bold text-xl fill-white drop-shadow-lg" 
+          className="font-bold text-xl fill-white" 
           dominantBaseline="middle"
         >
           {Math.round(animatedPercent)}%
@@ -102,7 +102,7 @@ const AttendanceTrend = ({ data = [] }) => {
   const minValue = Math.min(...data.map(d => d.percentage));
   
   return (
-    <div className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 border border-white/10 rounded-2xl p-4">
+    <div className="border border-white/10 rounded-2xl p-4 bg-ae-bg-surface border-ae-border-subtle">
       <div className="flex items-center gap-2 mb-4">
         <BarChart3 className="h-5 w-5 text-purple-300" />
         <span className="font-semibold text-white">Attendance Trend</span>
@@ -111,7 +111,7 @@ const AttendanceTrend = ({ data = [] }) => {
         {data.slice(-7).map((item, index) => (
           <div key={index} className="flex flex-col items-center gap-1">
             <div 
-              className="w-4 rounded-t-sm bg-gradient-to-t from-purple-500 to-blue-500 transition-all duration-300 hover:scale-110"
+              className="w-4 rounded-t-sm transition-all duration-300 hover:scale-110 bg-ae-bg-surface border-ae-border-subtle"
               style={{ 
                 height: `${((item.percentage - minValue) / (maxValue - minValue)) * 60}px`,
                 minHeight: '4px'
@@ -143,7 +143,7 @@ const AchievementBadge = ({ type, value, icon: Icon }) => {
   const config = getBadgeConfig(type);
   
   return (
-    <div className={`bg-gradient-to-r ${config.color} p-3 rounded-xl text-white font-semibold text-sm flex items-center gap-2 shadow-lg hover:scale-105 transition-transform`}>
+    <div className={`bg-gradient-to-r ${config.color} p-3 rounded-xl text-white font-semibold text-sm flex items-center gap-2 shadow-elevation-1 hover:scale-105 transition-transform`}>
       <Icon className="h-4 w-4" />
       {config.text}
     </div>
@@ -185,15 +185,15 @@ const CourseCard = ({ course, stats, onViewDetails }) => {
   
   return (
     <Card 
-      className={`bg-gradient-to-br ${status.color} border ${status.border} rounded-2xl shadow-xl p-6 flex flex-col gap-4 transition-all duration-300 ${
-        isHovered ? 'scale-[1.02] shadow-2xl' : ''
+      className={`bg-gradient-to-br ${status.color} border ${status.border} rounded-2xl shadow-elevation-1 p-6 flex flex-col gap-4 transition-all duration-300 ${
+        isHovered ? 'scale-[1.02] shadow-elevation-1' : ''
       }`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-white/10">
+          <div className="p-2 rounded-lg">
             <QrCode className="h-5 w-5 text-purple-400" />
           </div>
           <div>
@@ -235,7 +235,7 @@ const CourseCard = ({ course, stats, onViewDetails }) => {
       {isHovered && (
         <button 
           onClick={() => onViewDetails(course)}
-          className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold mt-2"
+          className="text-white font-semibold mt-2 bg-ae-bg-surface border-ae-border-subtle"
         >
           View Details
         </button>
@@ -271,10 +271,10 @@ const AttendanceTab = () => {
     return (
       <div className="space-y-6">
         <div className="animate-pulse">
-          <div className="h-32 bg-gradient-to-br from-purple-900/40 to-blue-900/40 rounded-3xl mb-6"></div>
+          <div className="h-32 rounded-3xl mb-6 bg-ae-bg-surface border-ae-border-subtle"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-48 bg-gradient-to-br from-purple-900/40 to-blue-900/40 rounded-2xl"></div>
+              <div key={i} className="h-48 rounded-2xl bg-ae-bg-surface border-ae-border-subtle"></div>
             ))}
           </div>
         </div>
@@ -284,7 +284,7 @@ const AttendanceTab = () => {
 
   if (error) {
     return (
-      <div className="p-6 text-red-400 bg-gradient-to-br from-red-900/20 to-pink-900/20 border border-red-500/30 rounded-2xl">
+      <div className="p-6 text-red-400 border border-red-500/30 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
         <div className="flex items-center gap-3 mb-2">
           <AlertCircle className="h-6 w-6" />
           <span className="font-semibold">Error loading attendance data</span>
@@ -341,7 +341,7 @@ const AttendanceTab = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div>
           <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl shadow-lg">
+            <div className="p-3 rounded-xl shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
               <BarChart3 className="h-7 w-7 text-white" />
             </div>
             Attendance
@@ -360,12 +360,12 @@ const AttendanceTab = () => {
       
       {/* Animated Background */}
       <div className="fixed inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/20 to-indigo-900/20"></div>
+        <div className="absolute inset-0 bg-ae-bg-surface border-ae-border-subtle"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.1),transparent_50%)]"></div>
       </div>
 
       <Tabs defaultValue={activeView} onValueChange={setActiveView} className="w-full">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 mb-8 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="overview" className="tab-trigger">
             <TrendingUp className="h-4 w-4 mr-2" /> Overview
           </TabsTrigger>
@@ -377,7 +377,7 @@ const AttendanceTab = () => {
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-8">
           {/* Overall Attendance Card */}
-          <Card className="bg-gradient-to-br from-purple-900/80 to-blue-900/80 border border-white/10 rounded-3xl shadow-2xl p-8 backdrop-blur-sm">
+          <Card className="border border-white/10 rounded-3xl shadow-elevation-1 p-8 bg-ae-bg-surface border-ae-border-subtle">
             <div className="flex flex-col lg:flex-row items-center gap-8">
               <div className="flex flex-col items-center gap-4">
                 <ProgressRing percent={overallPercentage} size={120} stroke={15} animate={true} />
@@ -396,7 +396,7 @@ const AttendanceTab = () => {
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-400/30 rounded-xl p-4">
+                  <div className="border rounded-xl p-4 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center gap-2 mb-2">
                       <TrendingUp className="h-5 w-5 text-green-400" />
                       <span className="font-semibold text-green-300">Present</span>
@@ -404,7 +404,7 @@ const AttendanceTab = () => {
                     <span className="text-2xl font-bold text-white">{stats.overall?.attended ?? 0}</span>
                   </div>
                   
-                  <div className="bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-400/30 rounded-xl p-4">
+                  <div className="border border-red-400/30 rounded-xl p-4 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center gap-2 mb-2">
                       <TrendingDown className="h-5 w-5 text-red-400" />
                       <span className="font-semibold text-red-300">Absent</span>
@@ -412,7 +412,7 @@ const AttendanceTab = () => {
                     <span className="text-2xl font-bold text-white">{stats.overall?.absent ?? 0}</span>
                   </div>
                   
-                  <div className="bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-xl p-4">
+                  <div className="border rounded-xl p-4 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center gap-2 mb-2">
                       <Info className="h-5 w-5 text-purple-400" />
                       <span className="font-semibold text-purple-300">Total</span>
@@ -472,14 +472,14 @@ const AttendanceTab = () => {
             <div className="flex gap-2 mt-2 md:mt-0">
               <Button
                 onClick={() => handleExport('csv')}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-6 py-2 shadow-md hover:shadow-lg transition-all"
+                className="text-white font-semibold px-6 py-2 shadow-elevation-1 hover:shadow-elevation-1 transition-all bg-ae-bg-surface border-ae-border-subtle"
                 aria-label="Export scan history as CSV"
               >
                 <Download className="h-5 w-5 mr-2" /> Export CSV
               </Button>
               <Button
                 onClick={() => handleExport('json')}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-6 py-2"
+                className="text-white font-semibold px-6 py-2 bg-ae-bg-surface border-ae-border-subtle"
               >
                 <Download className="h-5 w-5 mr-2" /> Export JSON
               </Button>
@@ -496,15 +496,15 @@ const AttendanceTab = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 aria-label="Search scan history by course name or code"
-                className="w-full pl-12 pr-4 py-3 bg-gradient-to-r from-white/10 to-purple-200/10 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-md transition-all backdrop-blur-md hover:bg-white/20 focus:border-purple-400"
+                className="w-full pl-12 pr-4 py-3 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-elevation-1 transition-all hover:bg-white/20 bg-ae-bg-surface border-ae-border-subtle"
               />
             </div>
             <div className="min-w-[160px]">
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-full h-[48px] text-base font-medium bg-gradient-to-r from-white/10 to-purple-200/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-md transition-all backdrop-blur-md hover:bg-white/20 focus:border-purple-400">
+                <SelectTrigger className="w-full h-[48px] text-base font-medium border border-white/20 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-elevation-1 transition-all hover:bg-white/20 bg-ae-bg-surface border-ae-border-subtle">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900/95 border-white/20 text-white rounded-lg shadow-md backdrop-blur-sm">
+                <SelectContent className="bg-slate-900/95 border-white/20 text-white rounded-lg shadow-elevation-1">
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="PRESENT">Present</SelectItem>
                   <SelectItem value="LATE">Late</SelectItem>
@@ -518,10 +518,10 @@ const AttendanceTab = () => {
           <div className="space-y-4">
             {filteredScanHistory.length > 0 ? (
               filteredScanHistory.map((scan, index) => (
-                <Card key={index} className="bg-gradient-to-br from-purple-900/70 to-blue-900/70 border border-white/10 rounded-2xl shadow-lg p-6 hover:scale-[1.01] transition-all duration-300 backdrop-blur-sm">
+                <Card key={index} className="border border-white/10 rounded-2xl shadow-elevation-1 p-6 hover:scale-[1.01] transition-all duration-300 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-blue-500/20">
+                      <div className="p-3 rounded-xl bg-ae-bg-surface border-ae-border-subtle">
                         <QrCode className="h-6 w-6 text-purple-400" />
                       </div>
                       <div className="space-y-1">

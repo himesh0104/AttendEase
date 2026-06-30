@@ -147,7 +147,7 @@ const StudentDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-ae-bg-base text-ae-text-primary p-6 flex items-center justify-center">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-400" />
           <p className="text-lg text-slate-300">Loading dashboard...</p>
@@ -158,7 +158,7 @@ const StudentDashboard = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6">
+      <div className="min-h-screen bg-ae-bg-base text-ae-text-primary p-6">
         <div className="max-w-7xl mx-auto">
           <Card className="bg-red-900/50 border border-red-800 rounded-lg p-6 text-center">
             <h2 className="text-xl font-semibold mb-2 text-slate-100">Error Loading Dashboard</h2>
@@ -187,9 +187,9 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 overflow-y-auto overflow-x-hidden">
+    <div className="min-h-screen w-full bg-ae-bg-base text-ae-text-primary overflow-y-auto overflow-x-hidden">
       {/* Header Card */}
-      <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-4">
+      <Card className="bg-ae-bg-surface border border-ae-border shadow-lg mb-4">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center p-4 gap-4">
           <div className="flex flex-col gap-2">
             <h1 className="text-xl lg:text-2xl font-bold text-slate-100">
@@ -223,9 +223,9 @@ const StudentDashboard = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-4">
         {/* QR Scanner Section - Takes up 2 columns on xl screens */}
         <div className="xl:col-span-2">
-          <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg overflow-hidden">
+          <Card className="bg-ae-bg-surface border border-ae-border shadow-lg overflow-hidden">
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-blue-900/20 animate-gradient-x" />
+              <div className="hidden" />
               <CardHeader className="relative">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -316,7 +316,7 @@ const StudentDashboard = () => {
 
         {/* Quick Stats Sidebar */}
         <div className="xl:col-span-1">
-          <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
+          <Card className="bg-ae-bg-surface border border-ae-border shadow-lg">
             <CardHeader>
               <CardTitle className="text-lg font-bold text-slate-100">Today's Overview</CardTitle>
             </CardHeader>
@@ -341,7 +341,7 @@ const StudentDashboard = () => {
       </div>
 
       {/* Main Dashboard Content - Tabs directly below QR scanner */}
-      <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg">
+      <Card className="bg-ae-bg-surface border border-ae-border shadow-lg">
         <CardHeader>
           <CardTitle className="text-xl font-bold text-slate-100">Dashboard</CardTitle>
         </CardHeader>

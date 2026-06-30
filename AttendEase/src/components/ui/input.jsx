@@ -10,7 +10,7 @@ const Input = React.forwardRef(({ className, type, error, label, icon, ...props 
   return (
     <div className="relative w-full">
       {label && (
-        <label className="block text-sm font-medium text-purple-200 mb-2">
+        <label className="block text-sm font-medium text-gray-200 mb-2">
           {label}
         </label>
       )}
@@ -23,13 +23,13 @@ const Input = React.forwardRef(({ className, type, error, label, icon, ...props 
         <input
           type={inputType}
           className={cn(
-            "flex h-12 w-full rounded-xl border-2 border-white/20 bg-white/10 backdrop-blur-sm px-4 py-3 text-sm text-white placeholder:text-white/50 transition-all duration-200",
-            "focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:bg-white/15",
-            "hover:border-white/30 hover:bg-white/15",
+            "flex h-11 w-full rounded-xl border border-ae-border-subtle bg-ae-bg-surface px-4 py-2 text-sm text-white placeholder:text-gray-400 transition-colors",
+            "focus:border-ae-accent focus:ring-1 focus:ring-ae-accent focus:bg-ae-bg-hover focus:outline-none",
+            "hover:border-gray-500 hover:bg-ae-bg-hover",
             "disabled:cursor-not-allowed disabled:opacity-50",
             icon && "pl-11",
             isPassword && "pr-11",
-            error && "border-red-400 focus:border-red-400 focus:ring-red-400/20",
+            error && "border-red-400 focus:border-red-400 focus:ring-red-400",
             className
           )}
           ref={ref}
@@ -39,7 +39,7 @@ const Input = React.forwardRef(({ className, type, error, label, icon, ...props 
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 hover:text-white transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-purple-900 rounded-md p-1"
+            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-ae-accent focus:ring-offset-2 focus:ring-offset-ae-bg-base rounded-md p-1"
             tabIndex={-1}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

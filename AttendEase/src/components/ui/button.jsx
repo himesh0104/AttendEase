@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
 const buttonVariants = {
-  default: "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl",
-  destructive: "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl",
-  outline: "border-2 border-white/20 bg-white/5 hover:bg-white/10 text-white backdrop-blur-sm",
-  secondary: "bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white shadow-lg",
-  ghost: "hover:bg-white/10 text-white/80 hover:text-white",
-  link: "text-purple-300 hover:text-purple-100 underline-offset-4 hover:underline",
-  success: "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl",
-  warning: "bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white shadow-lg hover:shadow-xl",
+  default: "bg-ae-accent hover:bg-ae-accent-hover text-white shadow-sm",
+  destructive: "bg-red-600 hover:bg-red-700 text-white shadow-sm",
+  outline: "border border-ae-border-subtle bg-transparent hover:bg-ae-bg-hover text-white",
+  secondary: "bg-ae-bg-elevated hover:bg-ae-bg-hover text-white shadow-sm",
+  ghost: "hover:bg-ae-bg-hover text-white/80 hover:text-white",
+  link: "text-ae-accent hover:text-ae-accent underline-offset-4 hover:underline",
+  success: "bg-green-600 hover:bg-green-700 text-white shadow-sm",
+  warning: "bg-yellow-600 hover:bg-yellow-700 text-white shadow-sm",
 };
 
 const buttonSizes = {
@@ -33,7 +33,7 @@ export const Button = React.forwardRef(({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 disabled:pointer-events-none disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98]",
+        "inline-flex items-center justify-center rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ae-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ae-bg-base disabled:pointer-events-none disabled:opacity-50",
         buttonVariants[variant],
         buttonSizes[size],
         className

@@ -262,7 +262,7 @@ const AnnouncementsNotifications = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+          <div className="animate-spin rounded-full h-12 w-12 bobg-ae-bg-surface border border-ae-border"></div>
           <p className="text-white">Loading...</p>
         </div>
       </div>
@@ -281,7 +281,7 @@ const AnnouncementsNotifications = () => {
             <Send className="w-4 h-4 mr-2" />
             Send Announcement
           </Button>
-          <Button onClick={() => openTemplateModal()} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={() => openTemplateModal()} className="bg-ae-bg-base text-ae-text-primary">
             <Settings className="w-4 h-4 mr-2" />
             Create Template
           </Button>

@@ -6,8 +6,8 @@ import {
   ViewStyle,
   TextStyle,
   ActivityIndicator,
+  View,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Colors from '../../constants/Colors';
 
 interface ButtonProps {
@@ -35,7 +35,7 @@ const Button: React.FC<ButtonProps> = ({
 }) => {
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
-      borderRadius: 8,
+      borderRadius: 10,
       alignItems: 'center',
       justifyContent: 'center',
       flexDirection: 'row',
@@ -105,10 +105,10 @@ const Button: React.FC<ButtonProps> = ({
 
     const variantStyles: { [key: string]: TextStyle } = {
       primary: {
-        color: Colors.text.primary,
+        color: Colors.primary.contrast,
       },
       secondary: {
-        color: Colors.text.primary,
+        color: Colors.secondary.contrast,
       },
       outline: {
         color: Colors.text.primary,
@@ -141,31 +141,12 @@ const Button: React.FC<ButtonProps> = ({
     }
 
     return (
-      <>
-        {icon && <>{icon}</>}
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {icon && <View style={{ marginRight: 8 }}>{icon}</View>}
         <Text style={getTextStyle()}>{title}</Text>
-      </>
+      </View>
     );
   };
-
-  if (variant === 'primary') {
-    return (
-      <TouchableOpacity
-        style={getButtonStyle()}
-        onPress={onPress}
-        disabled={disabled || loading}
-        activeOpacity={0.8}
-      >
-        <LinearGradient
-          colors={Colors.gradient.primary}
-          style={StyleSheet.absoluteFill}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-        />
-        {renderContent()}
-      </TouchableOpacity>
-    );
-  }
 
   return (
     <TouchableOpacity

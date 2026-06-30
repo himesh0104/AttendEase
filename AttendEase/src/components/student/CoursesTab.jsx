@@ -207,7 +207,7 @@ const CoursesTab = () => {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+        <div className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
           <div className="border-b border-white/10 p-6">
             <div className="flex items-center gap-3">
               <Skeleton className="h-6 w-6" />
@@ -229,7 +229,7 @@ const CoursesTab = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="enrolled" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 bg-white/10 backdrop-blur-sm border-white/20 rounded-xl p-1">
+        <TabsList className="grid w-full grid-cols-2 border-white/20 rounded-xl p-1">
           <TabsTrigger 
             value="enrolled" 
             className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-blue-500 data-[state=active]:text-white rounded-lg"
@@ -248,7 +248,7 @@ const CoursesTab = () => {
 
         {/* Enrolled Courses Tab */}
         <TabsContent value="enrolled">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <BookOpen className="h-6 w-6 text-purple-400" />
@@ -258,7 +258,7 @@ const CoursesTab = () => {
             <CardContent className="p-6">
               <div className="space-y-8">
                 {/* Filters */}
-                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                <div className="sticky top-0 z-10 rounded-xl p-6 border border-white/10 shadow-elevation-1 mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                     <Filter className="h-5 w-5 text-purple-400" />
                     Filter Courses
@@ -279,7 +279,7 @@ const CoursesTab = () => {
                             placeholder="Search courses..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full h-12 pl-10 pr-3 bg-white/10 border border-white/20 text-white rounded-lg focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
+                            className="w-full h-12 pl-10 pr-3 border border-white/20 text-white rounded-lg focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -292,7 +292,7 @@ const CoursesTab = () => {
                           id="semester-filter"
                           value={semesterFilter}
                           onChange={(e) => setSemesterFilter(e.target.value)}
-                          className="w-full h-12 bg-white/10 border border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
+                          className="w-full h-12 border border-white/20 text-white rounded-lg px-4 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
                         >
                           <option value="all">All Semesters</option>
                           {Array.from(new Set(courses?.map(c => c.semester) || [])).sort((a, b) => a - b).map(sem => (
@@ -309,7 +309,7 @@ const CoursesTab = () => {
                           id="status-filter"
                           value={statusFilter}
                           onChange={(e) => setStatusFilter(e.target.value)}
-                          className="w-full h-12 bg-white/10 border border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
+                          className="w-full h-12 border border-white/20 text-white rounded-lg px-4 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
                         >
                           <option value="all">All Status</option>
                           <option value="active">Active</option>
@@ -322,7 +322,7 @@ const CoursesTab = () => {
                         <Button 
                           onClick={() => handleExport('csv', 'enrolled')} 
                           disabled={exporting || filteredCourses.length === 0} 
-                          className="h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors" 
+                          className="h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors bg-ae-accent hover:bg-ae-accent-hover" 
                           aria-label="Export CSV"
                         >
                           {exporting ? (
@@ -335,7 +335,7 @@ const CoursesTab = () => {
                         <Button 
                           onClick={() => handleExport('json', 'enrolled')} 
                           disabled={exporting || filteredCourses.length === 0} 
-                          className="h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors" 
+                          className="h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors bg-ae-accent hover:bg-ae-accent-hover" 
                           aria-label="Export JSON"
                         >
                           {exporting ? (
@@ -354,7 +354,7 @@ const CoursesTab = () => {
                 <div className="space-y-4">
                   {filteredCourses.length > 0 ? (
                     filteredCourses.map((course) => (
-                      <Card key={course.id} className="p-6 bg-gradient-to-br from-purple-700/30 to-blue-700/30 backdrop-blur-sm border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl">
+                      <Card key={course.id} className="p-6 border-white/10 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 rounded-xl bg-ae-bg-surface border-ae-border-subtle">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
@@ -388,7 +388,7 @@ const CoursesTab = () => {
                       </Card>
                     ))
                   ) : (
-                    <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <Card className="p-8 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                       <div className="text-center">
                         <BookOpen className="h-12 w-12 text-purple-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-white mb-2">No Courses Found</h3>
@@ -408,7 +408,7 @@ const CoursesTab = () => {
 
         {/* Available Courses Tab */}
         <TabsContent value="available" className="mt-0">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <GraduationCap className="h-6 w-6 text-purple-400" />
@@ -424,7 +424,7 @@ const CoursesTab = () => {
                 ) : (
                   <>
                     {/* Filters for Available Courses */}
-                    <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                    <div className="sticky top-0 z-10 rounded-xl p-6 border border-white/10 shadow-elevation-1 mb-6 bg-ae-bg-surface border-ae-border-subtle">
                       <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                         <Filter className="h-5 w-5 text-purple-400" />
                         Filter Available Courses
@@ -445,7 +445,7 @@ const CoursesTab = () => {
                                 placeholder="Search available courses..."
                                 value={availableSearchQuery}
                                 onChange={(e) => setAvailableSearchQuery(e.target.value)}
-                                className="w-full h-12 pl-10 pr-3 bg-white/10 border border-white/20 text-white rounded-lg focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
+                                className="w-full h-12 pl-10 pr-3 border border-white/20 text-white rounded-lg focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
                               />
                             </div>
                           </div>
@@ -458,7 +458,7 @@ const CoursesTab = () => {
                               id="available-semester-filter"
                               value={availableSemesterFilter}
                               onChange={(e) => setAvailableSemesterFilter(e.target.value)}
-                              className="w-full h-12 bg-white/10 border border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
+                              className="w-full h-12 border border-white/20 text-white rounded-lg px-4 focus:ring-2 focus:ring-purple-400/20 focus:outline-none"
                             >
                               <option value="all">All Semesters</option>
                               {Array.from(new Set(availableCourses?.map(c => c.semester) || [])).sort((a, b) => a - b).map(sem => (
@@ -471,7 +471,7 @@ const CoursesTab = () => {
                             <Button 
                               onClick={() => handleExport('csv', 'available')} 
                               disabled={exporting || filteredAvailableCourses.length === 0} 
-                              className="h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors" 
+                              className="h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors bg-ae-accent hover:bg-ae-accent-hover" 
                               aria-label="Export CSV"
                             >
                               {exporting ? (
@@ -484,7 +484,7 @@ const CoursesTab = () => {
                             <Button 
                               onClick={() => handleExport('json', 'available')} 
                               disabled={exporting || filteredAvailableCourses.length === 0} 
-                              className="h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors" 
+                              className="h-12 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center justify-center gap-2 transition-colors bg-ae-accent hover:bg-ae-accent-hover" 
                               aria-label="Export JSON"
                             >
                               {exporting ? (
@@ -503,12 +503,12 @@ const CoursesTab = () => {
                     <div className="space-y-4">
                       {filteredAvailableCourses.length > 0 ? (
                         filteredAvailableCourses.map((course) => (
-                          <Card key={course.id} className="p-6 bg-gradient-to-br from-purple-700/30 to-blue-700/30 backdrop-blur-sm border-white/10 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl">
+                          <Card key={course.id} className="p-6 border-white/10 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 rounded-xl bg-ae-bg-surface border-ae-border-subtle">
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
                                   <h3 className="text-xl font-semibold text-white">{course.name}</h3>
-                                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium text-purple-400 bg-purple-500/20 border border-purple-500/30">
+                                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium text-purple-400 border">
                                     <Info className="h-4 w-4" />
                                     <span className="ml-1">Available</span>
                                   </span>
@@ -528,7 +528,7 @@ const CoursesTab = () => {
                                 <button
                                   onClick={() => handleEnrollmentRequest(course.id)}
                                   disabled={enrollingCourses.has(course.id)}
-                                  className="px-4 py-2 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center gap-2 transition-colors"
+                                  className="px-4 py-2 disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none flex items-center gap-2 transition-colors bg-ae-accent hover:bg-ae-accent-hover"
                                 >
                                   {enrollingCourses.has(course.id) ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -547,7 +547,7 @@ const CoursesTab = () => {
                           </Card>
                         ))
                       ) : (
-                        <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                        <Card className="p-8 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                           <div className="text-center">
                             <GraduationCap className="h-12 w-12 text-purple-400 mx-auto mb-4" />
                             <h3 className="text-lg font-semibold text-white mb-2">No Available Courses</h3>

@@ -164,7 +164,7 @@ const ScanHistoryTab = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="records">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 mb-8 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 mb-8 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="records" aria-label="Attendance Records Tab">Attendance Records</TabsTrigger>
           <TabsTrigger value="analytics" aria-label="Analytics Tab">Analytics</TabsTrigger>
           <TabsTrigger value="export" aria-label="Export Tab">Export</TabsTrigger>
@@ -172,7 +172,7 @@ const ScanHistoryTab = () => {
         
         {/* Records Tab */}
         <TabsContent value="records">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <History className="h-6 w-6 text-purple-400" />
@@ -183,7 +183,7 @@ const ScanHistoryTab = () => {
               <div className="space-y-8">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <Card className="p-4 bg-gradient-to-br from-purple-600/20 to-blue-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <Card className="p-4 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-purple-200">Total Records</p>
@@ -192,7 +192,7 @@ const ScanHistoryTab = () => {
                       <Calendar className="h-8 w-8 text-purple-400" />
                     </div>
                   </Card>
-                  <Card className="p-4 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <Card className="p-4 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-green-200">Present</p>
@@ -201,7 +201,7 @@ const ScanHistoryTab = () => {
                       <CheckCircle className="h-8 w-8 text-green-400" />
                     </div>
                   </Card>
-                  <Card className="p-4 bg-gradient-to-br from-red-600/20 to-rose-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <Card className="p-4 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-red-200">Absent</p>
@@ -210,7 +210,7 @@ const ScanHistoryTab = () => {
                       <XCircle className="h-8 w-8 text-red-400" />
                     </div>
                   </Card>
-                  <Card className="p-4 bg-gradient-to-br from-yellow-600/20 to-amber-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                  <Card className="p-4 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm text-yellow-200">Late</p>
@@ -222,7 +222,7 @@ const ScanHistoryTab = () => {
                 </div>
 
                 {/* Filters */}
-                <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-900/80 to-blue-900/80 rounded-xl p-6 border border-white/10 shadow-md mb-6">
+                <div className="sticky top-0 z-10 rounded-xl p-6 border border-white/10 shadow-elevation-1 mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                     <Filter className="h-5 w-5 text-purple-400" />
                     Filter Records
@@ -235,7 +235,7 @@ const ScanHistoryTab = () => {
                         id="status-filter"
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                       >
                         <option value="all">All Status</option>
                         <option value="present">Present</option>
@@ -250,7 +250,7 @@ const ScanHistoryTab = () => {
                         id="course-filter"
                         value={selectedCourse}
                         onChange={(e) => setSelectedCourse(e.target.value)}
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                       >
                         <option value="all">All Courses</option>
                         {courses?.map(course => (
@@ -271,7 +271,7 @@ const ScanHistoryTab = () => {
                           placeholder="Search by course..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          className="w-full h-12 pl-10 pr-3 bg-white/10 border-white/20 text-white rounded-lg focus:border-purple-400 focus:ring-purple-400/20"
+                          className="w-full h-12 pl-10 pr-3 border-white/20 text-white rounded-lg focus:ring-purple-400/20"
                         />
                       </div>
                     </div>
@@ -283,7 +283,7 @@ const ScanHistoryTab = () => {
                         type="date"
                         value={dateRange.start}
                         onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                       />
                     </div>
                     <div>
@@ -293,7 +293,7 @@ const ScanHistoryTab = () => {
                         type="date"
                         value={dateRange.end}
                         onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
-                        className="w-full h-12 bg-white/10 border-white/20 text-white rounded-lg px-4 focus:border-purple-400 focus:ring-purple-400/20"
+                        className="w-full h-12 border-white/20 text-white rounded-lg px-4 focus:ring-purple-400/20"
                       />
                     </div>
                   </div>
@@ -301,7 +301,7 @@ const ScanHistoryTab = () => {
 
                 {/* Export Buttons */}
                 <div className="flex gap-4 items-center">
-                  <Button onClick={() => handleExport('csv')} disabled={exporting} className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-4 py-2 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none" aria-label="Export as CSV">
+                  <Button onClick={() => handleExport('csv')} disabled={exporting} className="text-white font-semibold px-4 py-2 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover" aria-label="Export as CSV">
                     {exporting ? (
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
@@ -309,7 +309,7 @@ const ScanHistoryTab = () => {
                     )}
                     {exporting ? 'Exporting...' : 'Export as CSV'}
                   </Button>
-                  <Button onClick={() => handleExport('pdf')} disabled={exporting} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold px-4 py-2 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none" aria-label="Export as PDF">
+                  <Button onClick={() => handleExport('pdf')} disabled={exporting} className="text-white font-semibold px-4 py-2 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover" aria-label="Export as PDF">
                     {exporting ? (
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     ) : (
@@ -412,7 +412,7 @@ const ScanHistoryTab = () => {
                       )}
                     </>
                   ) : (
-                    <Card className="p-8 bg-gradient-to-br from-purple-800/20 to-blue-800/20 backdrop-blur-sm border-white/10 shadow-lg">
+                    <Card className="p-8 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                       <div className="text-center">
                         <History className="h-12 w-12 text-purple-400 mx-auto mb-4" />
                         <h3 className="text-lg font-semibold text-white mb-2">
@@ -434,7 +434,7 @@ const ScanHistoryTab = () => {
 
         {/* Analytics Tab */}
         <TabsContent value="analytics">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <BarChart3 className="h-6 w-6 text-purple-400" />
@@ -443,7 +443,7 @@ const ScanHistoryTab = () => {
             </CardHeader>
             <CardContent className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <Card className="p-6 bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-center">
                     <TrendingUp className="h-8 w-8 text-green-400 mx-auto mb-2" />
                     <p className="text-sm text-green-200">Attendance Rate</p>
@@ -452,14 +452,14 @@ const ScanHistoryTab = () => {
                     </p>
                   </div>
                 </Card>
-                <Card className="p-6 bg-gradient-to-br from-blue-600/20 to-cyan-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-center">
                     <Calendar className="h-8 w-8 text-blue-400 mx-auto mb-2" />
                     <p className="text-sm text-blue-200">Total Classes</p>
                     <p className="text-3xl font-bold text-blue-400">{summary.total}</p>
                   </div>
                 </Card>
-                <Card className="p-6 bg-gradient-to-br from-purple-600/20 to-violet-600/20 backdrop-blur-sm border-white/10 shadow-lg">
+                <Card className="p-6 border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
                   <div className="text-center">
                     <CheckCircle className="h-8 w-8 text-purple-400 mx-auto mb-2" />
                     <p className="text-sm text-purple-200">Present Days</p>
@@ -473,7 +473,7 @@ const ScanHistoryTab = () => {
 
         {/* Export Tab */}
         <TabsContent value="export">
-          <Card className="bg-gradient-to-br from-purple-800/60 to-blue-800/60 backdrop-blur-lg border-white/10 shadow-xl rounded-2xl">
+          <Card className="border-white/10 shadow-elevation-1 rounded-2xl bg-ae-bg-surface border-ae-border-subtle">
             <CardHeader className="border-b border-white/10">
               <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
                 <Download className="h-6 w-6 text-purple-400" />
@@ -487,7 +487,7 @@ const ScanHistoryTab = () => {
                   <Button 
                     onClick={() => handleExport('csv')} 
                     disabled={exporting} 
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold p-6 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none h-auto"
+                    className="text-white font-semibold p-6 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none h-auto bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     <div className="text-center">
                       <FileSpreadsheet className="h-8 w-8 mx-auto mb-2" />
@@ -498,7 +498,7 @@ const ScanHistoryTab = () => {
                   <Button 
                     onClick={() => handleExport('pdf')} 
                     disabled={exporting} 
-                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold p-6 shadow-lg rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none h-auto"
+                    className="text-white font-semibold p-6 shadow-elevation-1 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none h-auto bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     <div className="text-center">
                       <FileText className="h-8 w-8 mx-auto mb-2" />

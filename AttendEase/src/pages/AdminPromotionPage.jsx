@@ -86,7 +86,7 @@ const AdminPromotionPage = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-fulbg-ae-bg-surface border border-ae-border0 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading admin management...</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ const AdminPromotionPage = () => {
           {message.text && (
             <div className={`p-4 rounded-lg mb-4 ${
               message.type === 'success' 
-                ? 'bg-green-50 text-green-800 border border-green-200' 
+                ? 'bg-ae-bg-base text-ae-text-primarygreen-200' 
                 : 'bg-red-50 text-red-800 border border-red-200'
             }`}>
               <div className="flex items-center gap-2">

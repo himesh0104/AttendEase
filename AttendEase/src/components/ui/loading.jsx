@@ -9,19 +9,19 @@ export const LoadingSpinner = ({ size = 'default', className = '' }) => {
 
   return (
     <div className={`flex items-center justify-center ${className}`}>
-      <div className={`animate-spin rounded-full border-b-2 border-current ${sizeClasses[size]}`}></div>
+      <div className={`animate-spin rounded-full border-b-2 border-ae-accent ${sizeClasses[size]}`}></div>
     </div>
   );
 };
 
 export const LoadingPage = () => (
-  <div className="min-h-screen flex items-center justify-center">
+  <div className="min-h-screen flex items-center justify-center bg-ae-bg-base">
     <LoadingSpinner size="large" />
   </div>
 );
 
 export const LoadingOverlay = () => (
   <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
-    <LoadingSpinner size="large" className="text-white" />
+    <LoadingSpinner size="large" className="text-ae-accent" />
   </div>
-); 
+);

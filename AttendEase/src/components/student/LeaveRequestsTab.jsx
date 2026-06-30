@@ -237,7 +237,7 @@ const LeaveRequestsTab = () => {
         {/* Stats skeletons */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-white/5 border-white/10 rounded-xl">
+            <div key={i} className="border-white/10 rounded-xl">
               <div className="p-4">
                 <Skeleton className="h-8 w-12 mb-2" />
                 <Skeleton className="h-4 w-24" />
@@ -247,7 +247,7 @@ const LeaveRequestsTab = () => {
         </div>
   
         {/* Table/list skeleton */}
-        <div className="bg-white/5 border-white/10 rounded-xl overflow-hidden">
+        <div className="border-white/10 rounded-xl overflow-hidden">
           <div className="border-b border-white/10 p-4">
             <Skeleton className="h-5 w-64" />
           </div>
@@ -267,7 +267,7 @@ const LeaveRequestsTab = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
           <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg">
+            <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
               <Calendar className="h-6 w-6 text-white" />
             </div>
             Leave Requests
@@ -280,14 +280,14 @@ const LeaveRequestsTab = () => {
           <button 
             onClick={handleRefresh}
             disabled={leaveRequestsLoading}
-            className="border-purple-500/30 text-purple-300 hover:bg-purple-500/20 hover:text-white transition-all duration-200 flex items-center gap-2 px-4 py-2 rounded-lg border"
+            className="text-purple-300 hover:text-white transition-all duration-200 flex items-center gap-2 px-4 py-2 rounded-lg border"
           >
             <RefreshCw className={`h-4 w-4 ${leaveRequestsLoading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <button
               onClick={() => setShowCreateDialog(true)}
-            className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 flex items-center gap-2 rounded-lg"
+            className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 flex items-center gap-2 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
             >
             <Calendar className="h-5 w-5" />
               New Leave Request
@@ -297,7 +297,7 @@ const LeaveRequestsTab = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <Card className="bg-gradient-to-r from-purple-500/10 to-purple-600/10 border-purple-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -309,7 +309,7 @@ const LeaveRequestsTab = () => {
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border-amber-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -321,7 +321,7 @@ const LeaveRequestsTab = () => {
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-green-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -333,7 +333,7 @@ const LeaveRequestsTab = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20">
+        <Card className="border-red-500/20 bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -345,7 +345,7 @@ const LeaveRequestsTab = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-blue-500/10 to-blue-600/10 border-blue-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -367,7 +367,7 @@ const LeaveRequestsTab = () => {
             placeholder="Search leave requests..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-gradient-to-r from-white/10 to-purple-200/10 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-md transition-all backdrop-blur-md hover:bg-white/20 focus:border-purple-400"
+            className="w-full pl-12 pr-4 py-3 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-elevation-1 transition-all hover:bg-white/20 bg-ae-bg-surface border-ae-border-subtle"
           />
         </div>
         <div className="flex gap-2 min-w-[300px]">
@@ -400,7 +400,7 @@ const LeaveRequestsTab = () => {
 
       {/* View Tabs */}
       <Tabs value={activeView} onValueChange={setActiveView} className="w-full">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="all" className="tab-trigger">
             <MessageSquare className="h-4 w-4 mr-2" /> All Requests
           </TabsTrigger>
@@ -411,9 +411,9 @@ const LeaveRequestsTab = () => {
 
         <TabsContent value="all" className="space-y-6">
           {filteredRequests.length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <Calendar className="h-10 w-10 text-purple-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">No Leave Requests Found</h3>
@@ -426,14 +426,14 @@ const LeaveRequestsTab = () => {
                 {(search || filter !== 'all') ? (
                   <button 
                     onClick={() => { setSearch(''); setFilter('all'); }}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 rounded-lg"
+                    className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     Clear Filters
                   </button>
                 ) : (
                   <button
                     onClick={() => setShowCreateDialog(true)}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 rounded-lg"
+                    className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     <Calendar className="mr-2 h-5 w-5" />
                     Create First Request
@@ -442,15 +442,15 @@ const LeaveRequestsTab = () => {
               </CardContent>
             </Card>
             ) : (
-              <div className="bg-white/5 rounded-xl border border-white/10 overflow-hidden shadow-lg">
-                <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 px-6 py-4 border-b border-white/10">
+              <div className="rounded-xl border border-white/10 overflow-hidden shadow-elevation-1">
+                <div className="px-6 py-4 border-b border-white/10 bg-ae-bg-surface border-ae-border-subtle">
                   <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                     <Calendar className="h-5 w-5 text-purple-400" />
                   Leave Requests ({filteredRequests.length})
                   </h3>
                 </div>
                 <Table>
-                  <TableHeader className="bg-white/10">
+                  <TableHeader className="">
                     <TableRow>
                     <TableHead className="text-purple-100 font-semibold">Course</TableHead>
                       <TableHead className="text-purple-100 font-semibold">Start Date</TableHead>
@@ -514,7 +514,7 @@ const LeaveRequestsTab = () => {
                             )}
                           </button>
                           <button
-                            className="text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors p-2 rounded-lg"
+                            className="text-purple-300 hover:text-white transition-colors p-2 rounded-lg"
                               title="Edit"
             >
                               <Edit className="h-4 w-4" />
@@ -538,9 +538,9 @@ const LeaveRequestsTab = () => {
 
         <TabsContent value="bookmarked" className="space-y-6">
           {filteredRequests.length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <BookmarkCheck className="h-10 w-10 text-yellow-400" />
       </div>
                 <h3 className="text-xl font-semibold text-white mb-3">No Bookmarked Requests</h3>
@@ -550,15 +550,15 @@ const LeaveRequestsTab = () => {
         </CardContent>
       </Card>
           ) : (
-            <div className="bg-gradient-to-br from-yellow-500/5 to-orange-500/5 rounded-xl border border-yellow-500/20 overflow-hidden shadow-lg">
-              <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 px-6 py-4 border-b border-yellow-500/20">
+            <div className="rounded-xl border overflow-hidden shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
+              <div className="px-6 py-4 border-b bg-ae-bg-surface border-ae-border-subtle">
                 <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                   <Star className="h-5 w-5 text-yellow-400" />
                   Bookmarked Requests ({filteredRequests.length})
                 </h3>
               </div>
               <Table>
-                <TableHeader className="bg-white/10">
+                <TableHeader className="">
                   <TableRow>
                     <TableHead className="text-purple-100 font-semibold">Course</TableHead>
                     <TableHead className="text-purple-100 font-semibold">Start Date</TableHead>
@@ -605,7 +605,7 @@ const LeaveRequestsTab = () => {
                             {getStatusIcon(request.status)}
                             {request.status}
                           </Badge>
-                          <Badge className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-300 border-yellow-500/30 font-medium">
+                          <Badge className="text-yellow-300 font-medium bg-ae-bg-surface border-ae-border-subtle">
                             Bookmarked
                           </Badge>
                         </div>
@@ -613,14 +613,14 @@ const LeaveRequestsTab = () => {
                       <TableCell>
                         <div className="flex gap-2">
                           <button 
-                            className="text-yellow-400 hover:text-yellow-300 hover:bg-yellow-500/20 transition-colors p-2 rounded-lg"
+                            className="text-yellow-400 hover:text-yellow-300 transition-colors p-2 rounded-lg"
                             onClick={() => toggleBookmark(request.id)}
                             title="Remove bookmark"
                           >
                             <BookmarkCheck className="h-4 w-4" />
                           </button>
                           <button
-                            className="text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors p-2 rounded-lg"
+                            className="text-purple-300 hover:text-white transition-colors p-2 rounded-lg"
                             title="Edit"
                           >
                             <Edit className="h-4 w-4" />
@@ -645,7 +645,7 @@ const LeaveRequestsTab = () => {
 
       {/* Create Leave Request Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="bg-purple-900/95 backdrop-blur-lg border-white/10 shadow-2xl text-white max-w-lg w-full">
+        <DialogContent className="border-white/10 shadow-elevation-1 text-white max-w-lg w-full">
           <DialogHeader className="border-b border-white/10 pb-4">
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               <CalendarDays className="h-5 w-5 text-purple-400" />
@@ -657,11 +657,11 @@ const LeaveRequestsTab = () => {
           </DialogHeader>
 
           {/* Summary Card */}
-          <div className="mb-4 p-4 rounded-lg bg-gradient-to-r from-purple-800/60 to-blue-800/60 border border-white/10 flex flex-col gap-2">
+          <div className="mb-4 p-4 rounded-lg border border-white/10 flex flex-col gap-2 bg-ae-bg-surface border-ae-border-subtle">
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-purple-300" />
               <span className="font-semibold">{newLeaveRequest.startDate} → {newLeaveRequest.endDate}</span>
-              <Badge className="ml-auto bg-purple-700/60 text-white">{calculateDuration() || 0} Day(s)</Badge>
+              <Badge className="ml-auto text-white">{calculateDuration() || 0} Day(s)</Badge>
             </div>
             <div className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-blue-300" />
@@ -694,7 +694,7 @@ const LeaveRequestsTab = () => {
               <div className="space-y-2">
                 <label className="text-purple-200 flex items-center gap-1"><Calendar className="h-4 w-4" /> Start Date</label>
                 <Input type="date"
-                  className="bg-white/10 border-white/20"
+                  className="border-white/20"
                   value={newLeaveRequest.startDate}
                   onChange={(e) => setNewLeaveRequest({...newLeaveRequest, startDate: e.target.value})}
                   required
@@ -704,7 +704,7 @@ const LeaveRequestsTab = () => {
                 <label className="text-purple-200 flex items-center gap-1"><Calendar className="h-4 w-4" /> End Date</label>
                 <Input 
                   type="date"
-                  className="bg-white/10 border-white/20"
+                  className="border-white/20"
                   value={newLeaveRequest.endDate}
                   onChange={(e) => setNewLeaveRequest({...newLeaveRequest, endDate: e.target.value})}
                   required
@@ -719,7 +719,7 @@ const LeaveRequestsTab = () => {
                 onValueChange={val => setNewLeaveRequest(prev => ({ ...prev, courseId: val }))}
                 required
               >
-                <SelectTrigger id="course" className="w-full bg-white/10 border-white/20 text-white">
+                <SelectTrigger id="course" className="w-full border-white/20 text-white">
                   <SelectValue placeholder="Select course" />
                 </SelectTrigger>
                 <SelectContent>
@@ -745,13 +745,13 @@ const LeaveRequestsTab = () => {
               <div className="space-y-2">
                 <label className="text-purple-200 flex items-center gap-1"><AlertTriangle className="h-4 w-4" /> Leave Type</label>
                 <Select onValueChange={(value) => setNewLeaveRequest({...newLeaveRequest, type: value})} value={newLeaveRequest.type} required>
-                  <SelectTrigger className="bg-white/10 border-white/20">
+                  <SelectTrigger className="border-white/20">
                     <SelectValue placeholder="Select leave type" />
                   </SelectTrigger>
-                  <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                    <SelectItem value="personal" className="text-white hover:bg-purple-800">Personal</SelectItem>
-                    <SelectItem value="medical" className="text-white hover:bg-purple-800">Medical</SelectItem>
-                    <SelectItem value="other" className="text-white hover:bg-purple-800">Other</SelectItem>
+                  <SelectContent className="">
+                    <SelectItem value="personal" className="text-white">Personal</SelectItem>
+                    <SelectItem value="medical" className="text-white">Medical</SelectItem>
+                    <SelectItem value="other" className="text-white">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -759,7 +759,7 @@ const LeaveRequestsTab = () => {
                 <label className="text-purple-200 flex items-center gap-1"><AlertCircle className="h-4 w-4" /> Reason</label>
                 <textarea
                   placeholder="Please provide a brief reason for your leave..."
-                  className="bg-white/10 border-white/20 h-24"
+                  className="border-white/20 h-24"
                   value={newLeaveRequest.reason}
                   maxLength={200}
                   onChange={(e) => setNewLeaveRequest({...newLeaveRequest, reason: e.target.value})}
@@ -769,7 +769,7 @@ const LeaveRequestsTab = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg p-3">
+            <div className="flex items-center justify-between border border-white/10 rounded-lg p-3">
               <div className='flex items-center gap-2'>
                 <Clock className="h-5 w-5 text-purple-400"/>
                 <span className='font-semibold'>Duration</span>
@@ -783,7 +783,7 @@ const LeaveRequestsTab = () => {
               <button onClick={() => setShowCreateDialog(false)} className="text-purple-100 hover:bg-white/10 hover:text-white px-6 py-2 rounded-lg transition-colors">Cancel</button>
               <button 
                 type="submit"
-                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-purple-500/25 px-6 py-2 rounded-lg flex items-center gap-2"
+                className="text-white font-semibold shadow-elevation-1 px-6 py-2 rounded-lg flex items-center gap-2 bg-ae-accent hover:bg-ae-accent-hover"
               >
                 <Send className="h-4 w-4" />
                 Submit Request

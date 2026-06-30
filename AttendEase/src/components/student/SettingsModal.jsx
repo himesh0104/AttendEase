@@ -84,7 +84,7 @@ const SettingsModal = ({ children }) => {
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-slate-900/95 backdrop-blur-lg border border-white/10">
+      <DialogContent className="max-w-2xl bg-slate-900/95 border border-white/10">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <Settings className="h-6 w-6 text-purple-400" />
@@ -93,7 +93,7 @@ const SettingsModal = ({ children }) => {
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-white/10 p-2 rounded-xl border border-white/10 mb-6">
+          <TabsList className="p-2 rounded-xl border border-white/10 mb-6">
             <TabsTrigger value="profile" className="tab-trigger">
               <User className="h-4 w-4 mr-2" />
               Profile
@@ -105,7 +105,7 @@ const SettingsModal = ({ children }) => {
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
-            <Card className="bg-white/5 border-white/10">
+            <Card className="border-white/10">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold text-white">Profile Information</CardTitle>
               </CardHeader>
@@ -116,7 +116,7 @@ const SettingsModal = ({ children }) => {
                     id="name"
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                    className="border-white/20 text-white placeholder:text-purple-300"
                     placeholder="Enter your full name"
                   />
                 </div>
@@ -128,7 +128,7 @@ const SettingsModal = ({ children }) => {
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                    className="border-white/20 text-white placeholder:text-purple-300"
                     placeholder="Enter your email address"
                   />
                 </div>
@@ -139,7 +139,7 @@ const SettingsModal = ({ children }) => {
                     id="phone"
                     value={formData.phone}
                     onChange={(e) => handleInputChange('phone', e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                    className="border-white/20 text-white placeholder:text-purple-300"
                     placeholder="Enter your phone number"
                   />
                 </div>
@@ -147,7 +147,7 @@ const SettingsModal = ({ children }) => {
                 <Button
                   onClick={handleProfileUpdate}
                   disabled={isUpdating}
-                  className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
+                  className="w-full text-white bg-ae-accent hover:bg-ae-accent-hover"
                 >
                   {isUpdating ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -161,7 +161,7 @@ const SettingsModal = ({ children }) => {
           </TabsContent>
 
           <TabsContent value="security" className="space-y-6">
-            <Card className="bg-white/5 border-white/10">
+            <Card className="border-white/10">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold text-white">Change Password</CardTitle>
               </CardHeader>
@@ -174,7 +174,7 @@ const SettingsModal = ({ children }) => {
                       type={showPasswords ? "text" : "password"}
                       value={formData.currentPassword}
                       onChange={(e) => handleInputChange('currentPassword', e.target.value)}
-                      className="bg-white/10 border-white/20 text-white placeholder:text-purple-300 pr-10"
+                      className="border-white/20 text-white placeholder:text-purple-300 pr-10"
                       placeholder="Enter current password"
                     />
                     <button type="button"
@@ -199,7 +199,7 @@ const SettingsModal = ({ children }) => {
                     type={showPasswords ? "text" : "password"}
                     value={formData.newPassword}
                     onChange={(e) => handleInputChange('newPassword', e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                    className="border-white/20 text-white placeholder:text-purple-300"
                     placeholder="Enter new password"
                   />
                 </div>
@@ -211,7 +211,7 @@ const SettingsModal = ({ children }) => {
                     type={showPasswords ? "text" : "password"}
                     value={formData.confirmPassword}
                     onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-purple-300"
+                    className="border-white/20 text-white placeholder:text-purple-300"
                     placeholder="Confirm new password"
                   />
                 </div>
@@ -219,7 +219,7 @@ const SettingsModal = ({ children }) => {
                 <Button
                   onClick={handlePasswordChange}
                   disabled={isUpdating}
-                  className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
+                  className="w-full text-white bg-ae-accent hover:bg-ae-accent-hover"
                 >
                   {isUpdating ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />

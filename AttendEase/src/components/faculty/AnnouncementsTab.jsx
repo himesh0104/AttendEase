@@ -221,7 +221,7 @@ const AnnouncementsTab = () => {
         {/* Stats skeletons */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white/5 border-white/10 rounded-xl">
+            <div key={i} className="border-white/10 rounded-xl">
               <div className="p-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -238,7 +238,7 @@ const AnnouncementsTab = () => {
         {/* List skeletons */}
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white/5 border-white/10 rounded-xl p-6">
+            <div key={i} className="border-white/10 rounded-xl p-6">
               <div className="flex items-start gap-3">
                 <Skeleton className="h-8 w-8 rounded-lg" />
                 <div className="flex-1 space-y-2">
@@ -269,7 +269,7 @@ const AnnouncementsTab = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-2">
         <div>
           <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg">
+            <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
               <Bell className="h-6 w-6 text-white" />
             </div>
             Announcements
@@ -282,7 +282,7 @@ const AnnouncementsTab = () => {
           <button 
             onClick={handleRefreshAnnouncements}
             disabled={announcementsLoading || exporting}
-            className="h-12 min-w-[140px] bg-gradient-to-r from-purple-500 to-purple-700 text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-md hover:bg-purple-600 transition-all focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none"
+            className="h-12 min-w-[140px] text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-elevation-1 transition-all focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover"
             aria-label="Refresh Announcements"
           >
             {announcementsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -290,7 +290,7 @@ const AnnouncementsTab = () => {
           </button>
           <button 
             onClick={() => setShowCreateDialog(true)}
-            className="h-12 min-w-[180px] bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-md hover:bg-blue-600 transition-all focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none"
+            className="h-12 min-w-[180px] text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-elevation-1 transition-all focus-visible:ring-2 focus-visible:ring-purple-400 focus:outline-none bg-ae-accent hover:bg-ae-accent-hover"
             aria-label="Create New Announcement"
           >
             <Plus className="h-5 w-5" />
@@ -299,7 +299,7 @@ const AnnouncementsTab = () => {
           <button
             onClick={() => handleExport('csv')}
             disabled={exporting || announcementsLoading}
-            className="h-12 min-w-[140px] bg-gradient-to-r from-green-500 to-blue-500 text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-md hover:bg-blue-600 transition-all focus-visible:ring-2 focus-visible:ring-green-400 focus:outline-none disabled:opacity-50"
+            className="h-12 min-w-[140px] text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-elevation-1 transition-all focus-visible:ring-2 focus-visible:ring-green-400 focus:outline-none disabled:opacity-50 bg-ae-accent hover:bg-ae-accent-hover"
             aria-label="Export Announcements as CSV"
           >
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -308,7 +308,7 @@ const AnnouncementsTab = () => {
           <button
             onClick={() => handleExport('json')}
             disabled={exporting || announcementsLoading}
-            className="h-12 min-w-[140px] bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-md hover:bg-purple-600 transition-all focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none disabled:opacity-50"
+            className="h-12 min-w-[140px] text-white font-semibold px-6 rounded-lg flex items-center gap-2 shadow-elevation-1 transition-all focus-visible:ring-2 focus-visible:ring-blue-400 focus:outline-none disabled:opacity-50 bg-ae-accent hover:bg-ae-accent-hover"
             aria-label="Export Announcements as JSON"
           >
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -319,7 +319,7 @@ const AnnouncementsTab = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-gradient-to-r from-purple-500/10 to-purple-600/10 border-purple-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -331,7 +331,7 @@ const AnnouncementsTab = () => {
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-r from-red-500/10 to-red-600/10 border-red-500/20">
+        <Card className="border-red-500/20 bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -343,7 +343,7 @@ const AnnouncementsTab = () => {
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-r from-blue-500/10 to-blue-600/10 border-blue-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -355,7 +355,7 @@ const AnnouncementsTab = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-green-500/10 to-green-600/10 border-green-500/20">
+        <Card className="bg-ae-bg-surface border-ae-border-subtle">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -377,7 +377,7 @@ const AnnouncementsTab = () => {
             placeholder="Search announcements..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-gradient-to-r from-white/10 to-purple-200/10 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-md transition-all backdrop-blur-md hover:bg-white/20 focus:border-purple-400"
+            className="w-full pl-12 pr-4 py-3 border border-white/20 rounded-2xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 shadow-elevation-1 transition-all hover:bg-white/20 bg-ae-bg-surface border-ae-border-subtle"
           />
         </div>
         <div className="flex gap-2 min-w-[200px]">
@@ -404,7 +404,7 @@ const AnnouncementsTab = () => {
 
       {/* View Tabs */}
       <Tabs value={activeView} onValueChange={setActiveView} className="w-full">
-        <TabsList className="bg-gradient-to-r from-purple-900/60 to-blue-900/60 p-2 rounded-xl border border-white/10 shadow-lg backdrop-blur-sm">
+        <TabsList className="p-2 rounded-xl border border-white/10 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle">
           <TabsTrigger value="all" className="tab-trigger">
             <MessageSquare className="h-4 w-4 mr-2" /> All Announcements
           </TabsTrigger>
@@ -415,9 +415,9 @@ const AnnouncementsTab = () => {
 
         <TabsContent value="all" className="space-y-6">
           {filteredAnnouncements.length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <Bell className="h-10 w-10 text-purple-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">No Announcements Yet</h3>
@@ -430,14 +430,14 @@ const AnnouncementsTab = () => {
                 {(search || filter !== 'all') ? (
                   <button 
                     onClick={() => { setSearch(''); setFilter('all'); }}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 rounded-lg"
+                    className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     Clear Filters
                   </button>
                 ) : (
                   <button 
                     onClick={() => setShowCreateDialog(true)}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold px-6 py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200 rounded-lg"
+                    className="text-white font-semibold px-6 py-3 shadow-elevation-1 transition-all duration-200 rounded-lg bg-ae-accent hover:bg-ae-accent-hover"
                   >
                     <Plus className="mr-2 h-5 w-5" />
                     Create First Announcement
@@ -450,13 +450,13 @@ const AnnouncementsTab = () => {
               {filteredAnnouncements.map((announcement) => (
                 <Card 
                   key={announcement.id} 
-                  className="bg-gradient-to-br from-white/5 to-purple-200/5 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300 hover:bg-white/10 backdrop-blur-md"
+                  className="border border-white/10 shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 hover:bg-white/10 bg-ae-bg-surface border-ae-border-subtle"
                 >
                   <CardContent className="p-6">
                     <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                       <div className="flex-1 space-y-3">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-lg">
+                          <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
                             {getPriorityIcon(announcement.priority)}
                           </div>
                           <div className="flex-1">
@@ -500,7 +500,7 @@ const AnnouncementsTab = () => {
                           )}
                         </button>
                         <button 
-                          className="text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors p-2 rounded-lg"
+                          className="text-purple-300 hover:text-white transition-colors p-2 rounded-lg"
                           title="Edit Announcement"
                         >
                           <Edit className="h-4 w-4" />
@@ -523,9 +523,9 @@ const AnnouncementsTab = () => {
 
         <TabsContent value="bookmarked" className="space-y-6">
           {filteredAnnouncements.length === 0 ? (
-            <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+            <Card className="border-white/10 shadow-elevation-1">
               <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-ae-bg-surface border-ae-border-subtle">
                   <BookmarkCheck className="h-10 w-10 text-yellow-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-3">No Bookmarked Announcements</h3>
@@ -539,13 +539,13 @@ const AnnouncementsTab = () => {
               {filteredAnnouncements.map((announcement) => (
                 <Card 
                   key={announcement.id} 
-                  className="bg-gradient-to-br from-yellow-500/5 to-orange-500/5 border border-yellow-500/20 shadow-xl hover:shadow-2xl transition-all duration-300 hover:bg-yellow-500/10 backdrop-blur-md"
+                  className="border shadow-elevation-1 hover:shadow-elevation-1 transition-all duration-300 bg-ae-bg-surface border-ae-border-subtle"
                 >
                   <CardContent className="p-6">
                     <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                       <div className="flex-1 space-y-3">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-lg">
+                          <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
                             <Star className="h-4 w-4 text-yellow-400" />
                           </div>
                           <div className="flex-1">
@@ -554,7 +554,7 @@ const AnnouncementsTab = () => {
                               <Badge className={`${getPriorityColor(announcement.priority)} font-medium`}>
                                 {announcement.priority}
                               </Badge>
-                              <Badge className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 text-yellow-300 border-yellow-500/30 font-medium">
+                              <Badge className="text-yellow-300 font-medium bg-ae-bg-surface border-ae-border-subtle">
                                 Bookmarked
                               </Badge>
                             </div>
@@ -578,14 +578,14 @@ const AnnouncementsTab = () => {
                       
                       <div className="flex gap-2 lg:flex-col">
                         <button 
-                          className="text-yellow-400 hover:text-yellow-300 hover:bg-yellow-500/20 transition-colors p-2 rounded-lg"
+                          className="text-yellow-400 hover:text-yellow-300 transition-colors p-2 rounded-lg"
                           onClick={() => toggleBookmark(announcement.id)}
                           title="Remove bookmark"
                         >
                           <BookmarkCheck className="h-4 w-4" />
                         </button>
                         <button 
-                          className="text-purple-300 hover:text-white hover:bg-purple-500/20 transition-colors p-2 rounded-lg"
+                          className="text-purple-300 hover:text-white transition-colors p-2 rounded-lg"
                           title="Edit Announcement"
                         >
                           <Edit className="h-4 w-4" />
@@ -609,10 +609,10 @@ const AnnouncementsTab = () => {
 
       {/* Create Announcement Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent className="bg-purple-900/95 backdrop-blur-lg border-white/10 shadow-2xl max-w-2xl">
+        <DialogContent className="border-white/10 shadow-elevation-1 max-w-2xl">
           <DialogHeader className="border-b border-white/10 pb-4">
             <DialogTitle className="text-2xl font-bold text-white flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg">
+              <div className="p-2 rounded-lg bg-ae-bg-surface border-ae-border-subtle">
                 <Bell className="h-5 w-5 text-white" />
               </div>
               Create New Announcement
@@ -627,7 +627,7 @@ const AnnouncementsTab = () => {
               <div>
                 <label className="text-purple-100 text-sm font-medium mb-2 block">Title *</label>
                 <Input 
-                  className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20 h-12" 
+                  className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20 h-12" 
                   placeholder="Enter announcement title"
                   value={newAnnouncement.title}
                   onChange={(e) => setNewAnnouncement({...newAnnouncement, title: e.target.value})}
@@ -640,13 +640,13 @@ const AnnouncementsTab = () => {
                   value={newAnnouncement.priority} 
                   onValueChange={(value) => setNewAnnouncement({...newAnnouncement, priority: value})}
                 >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400 focus:ring-purple-400/20 h-12">
+                  <SelectTrigger className="border-white/20 text-white focus:ring-purple-400/20 h-12">
                     <SelectValue placeholder="Select Priority" />
                   </SelectTrigger>
-                  <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                    <SelectItem value="low" className="text-blue-300 hover:bg-purple-800">Low</SelectItem>
-                    <SelectItem value="normal" className="text-purple-300 hover:bg-purple-800">Normal</SelectItem>
-                    <SelectItem value="high" className="text-red-300 hover:bg-purple-800">High</SelectItem>
+                  <SelectContent className="">
+                    <SelectItem value="low" className="text-blue-300">Low</SelectItem>
+                    <SelectItem value="normal" className="text-purple-300">Normal</SelectItem>
+                    <SelectItem value="high" className="text-red-300">High</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -658,13 +658,13 @@ const AnnouncementsTab = () => {
                 value={newAnnouncement.classId} 
                 onValueChange={(value) => setNewAnnouncement({...newAnnouncement, classId: value})}
               >
-                <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400 focus:ring-purple-400/20 h-12">
+                <SelectTrigger className="border-white/20 text-white focus:ring-purple-400/20 h-12">
                   <SelectValue placeholder="Select Target Audience" />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                  <SelectItem value="all" className="text-white hover:bg-purple-800">All Students</SelectItem>
+                <SelectContent className="">
+                  <SelectItem value="all" className="text-white">All Students</SelectItem>
                   {classes.map((cls) => (
-                    <SelectItem key={cls.id} value={cls.id.toString()} className="text-white hover:bg-purple-800">
+                    <SelectItem key={cls.id} value={cls.id.toString()} className="text-white">
                       {cls.code} - {cls.name}
                     </SelectItem>
                   ))}
@@ -675,7 +675,7 @@ const AnnouncementsTab = () => {
             <div>
               <label className="text-purple-100 text-sm font-medium mb-2 block">Message *</label>
               <Textarea 
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20 h-32 resize-none" 
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20 h-32 resize-none" 
                 placeholder="Enter your announcement message. Be clear and concise to ensure students understand the information."
                 value={newAnnouncement.message}
                 onChange={(e) => setNewAnnouncement({...newAnnouncement, message: e.target.value})}
@@ -696,7 +696,7 @@ const AnnouncementsTab = () => {
             <button 
               onClick={handleCreateAnnouncement}
               disabled={!newAnnouncement.title.trim() || !newAnnouncement.message.trim()}
-              className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-200 px-6 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-white font-semibold shadow-elevation-1 transition-all duration-200 px-6 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed bg-ae-accent hover:bg-ae-accent-hover"
             >
               <Send className="h-4 w-4" />
               Send Announcement

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../contexts/AuthContext';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 const roles = [
@@ -43,10 +42,10 @@ export default function LoginScreen() {
   };
 
   return (
-    <LinearGradient colors={['#312e81', '#6d28d9', '#db2777']} style={styles.gradient}>
+    <View style={styles.gradient}>
       <View style={styles.container}>
         <View style={styles.logoContainer}>
-          <Ionicons name="school" size={48} color="#fff" style={{ marginBottom: 8 }} />
+          <Ionicons name="school" size={48} color="#0A84FF" style={{ marginBottom: 8 }} />
           <Text style={styles.logo}>AttendEase</Text>
           <Text style={styles.subtitle}>Streamline your attendance management</Text>
         </View>
@@ -63,7 +62,7 @@ export default function LoginScreen() {
                 <Ionicons
                   name={role.value === 'student' ? 'school' : role.value === 'faculty' ? 'person' : 'settings'}
                   size={18}
-                  color={selectedRole === role.value ? '#fff' : '#a1a1aa'}
+                  color={selectedRole === role.value ? '#FFFFFF' : '#8E8E93'}
                   style={{ marginRight: 6 }}
                 />
                 <Text style={[styles.roleText, selectedRole === role.value && styles.roleTextActive]}>{role.label}</Text>
@@ -73,11 +72,11 @@ export default function LoginScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Email Address</Text>
             <View style={styles.inputWrapper}>
-              <Ionicons name="mail" size={18} color="#a1a1aa" style={{ marginRight: 8 }} />
+              <Ionicons name="mail" size={18} color="#8E8E93" style={{ marginRight: 8 }} />
               <TextInput
                 style={styles.input}
                 placeholder="Enter your email"
-                placeholderTextColor="#aaa"
+                placeholderTextColor="#8E8E93"
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -88,17 +87,17 @@ export default function LoginScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Password</Text>
             <View style={styles.inputWrapper}>
-              <Ionicons name="lock-closed" size={18} color="#a1a1aa" style={{ marginRight: 8 }} />
+              <Ionicons name="lock-closed" size={18} color="#8E8E93" style={{ marginRight: 8 }} />
               <TextInput
                 style={styles.input}
                 placeholder="Enter your password"
-                placeholderTextColor="#aaa"
+                placeholderTextColor="#8E8E93"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity onPress={() => setShowPassword((v) => !v)}>
-                <Ionicons name={showPassword ? 'eye-off' : 'eye'} size={18} color="#a1a1aa" />
+                <Ionicons name={showPassword ? 'eye-off' : 'eye'} size={18} color="#8E8E93" />
               </TouchableOpacity>
             </View>
             <TouchableOpacity style={styles.forgotButton}>
@@ -116,13 +115,14 @@ export default function LoginScreen() {
         <Text style={styles.footer}>© 2023 AttendEase. All rights reserved.</Text>
         <Toast />
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   gradient: {
     flex: 1,
+    backgroundColor: '#000000',
   },
   container: {
     flex: 1,
@@ -137,50 +137,44 @@ const styles = StyleSheet.create({
   logo: {
     fontSize: 40,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#FFFFFF',
     marginBottom: 2,
     letterSpacing: 1,
   },
   subtitle: {
-    color: '#d1d5db',
+    color: '#8E8E93',
     marginBottom: 12,
     fontSize: 15,
   },
   card: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: 'rgba(255,255,255,0.13)',
-    borderRadius: 20,
+    backgroundColor: '#111111',
+    borderRadius: 16,
     padding: 28,
     marginBottom: 24,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    backdropFilter: 'blur(12px)',
   },
   title: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   description: {
-    color: '#a1a1aa',
+    color: '#8E8E93',
     marginBottom: 18,
     fontSize: 15,
   },
   rolesRow: {
     flexDirection: 'row',
     marginBottom: 18,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 8,
+    backgroundColor: '#1C1C1E',
+    borderRadius: 10,
     overflow: 'hidden',
     width: '100%',
     justifyContent: 'space-between',
+    padding: 4,
   },
   roleButton: {
     flex: 1,
@@ -189,73 +183,71 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
     backgroundColor: 'transparent',
-    borderRightWidth: 1,
-    borderRightColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 8,
     gap: 4,
   },
   roleButtonActive: {
-    backgroundColor: '#6366f1',
+    backgroundColor: '#3A3A3C',
   },
   roleText: {
-    color: '#a1a1aa',
-    fontWeight: 'bold',
+    color: '#8E8E93',
+    fontWeight: '500',
     fontSize: 15,
   },
   roleTextActive: {
-    color: '#fff',
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   inputGroup: {
     width: '100%',
     marginBottom: 14,
   },
   inputLabel: {
-    color: '#d1d5db',
-    marginBottom: 4,
+    color: '#EBEBF5',
+    marginBottom: 8,
     fontSize: 14,
+    fontWeight: '500',
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 8,
+    backgroundColor: '#1C1C1E',
+    borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: '#2C2C2E',
   },
   input: {
     flex: 1,
     padding: 12,
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 16,
   },
   forgotButton: {
     alignSelf: 'flex-end',
-    marginTop: 4,
+    marginTop: 8,
   },
   forgotText: {
-    color: '#818cf8',
+    color: '#0A84FF',
     fontSize: 13,
-    fontWeight: 'bold',
+    fontWeight: '500',
   },
   button: {
     width: '100%',
-    backgroundColor: 'linear-gradient(90deg, #6366f1, #db2777)',
-    padding: 15,
+    backgroundColor: '#0A84FF',
+    padding: 16,
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 10,
-    shadowColor: '#6366f1',
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontWeight: '600',
     fontSize: 17,
-    letterSpacing: 0.5,
   },
   footer: {
-    color: '#6b7280',
+    color: '#3A3A3C',
     fontSize: 12,
     marginTop: 16,
   },

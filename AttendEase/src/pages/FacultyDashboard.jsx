@@ -170,10 +170,10 @@ const FacultyDashboard = () => {
   const existingCodes = classes ? classes.map(cls => cls.code) : [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-6">
+    <div className="min-h-screen bg-ae-bg-base text-ae-text-primary p-6">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-6">
+        <Card className="bg-ae-bg-surface border border-ae-border shadow-lg mb-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 lg:p-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
@@ -210,9 +210,9 @@ const FacultyDashboard = () => {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* QR Generator Section - Takes up 2 columns on xl screens */}
           <div className="xl:col-span-2">
-            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg overflow-hidden">
+            <Card className="bg-ae-bg-surface border border-ae-border shadow-lg overflow-hidden">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-purple-900/20 to-blue-900/20 animate-gradient-x" />
+                <div className="hidden" />
                 <CardHeader className="relative">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -465,7 +465,7 @@ const FacultyDashboard = () => {
 
           {/* Quick Stats Sidebar */}
           <div className="xl:col-span-1">
-            <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mb-6">
+            <Card className="bg-ae-bg-surface border border-ae-border shadow-lg mb-6">
               <CardHeader>
                 <CardTitle className="text-lg font-bold text-slate-100">Today's Overview</CardTitle>
               </CardHeader>
@@ -491,7 +491,7 @@ const FacultyDashboard = () => {
   
   
         {/* Main Dashboard Content */}
-        <Card className="glass-card bg-white/10 backdrop-blur-sm border-white/10 shadow-lg mt-6">
+        <Card className="bg-ae-bg-surface border border-ae-border shadow-lg mt-6">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-slate-100">Dashboard</CardTitle>
           </CardHeader>

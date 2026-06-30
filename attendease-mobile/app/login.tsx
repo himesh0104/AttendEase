@@ -13,7 +13,6 @@ import {
   Keyboard,
   StatusBar,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../contexts/AuthContext';
@@ -96,6 +95,7 @@ export default function LoginScreen() {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
+      backgroundColor: '#000000',
     },
     keyboardView: {
       flex: 1,
@@ -107,60 +107,62 @@ export default function LoginScreen() {
     },
     header: {
       alignItems: 'center',
-      marginTop: 40,
+      marginTop: 60,
       marginBottom: 40,
     },
     logoContainer: {
       width: 80,
       height: 80,
       borderRadius: 40,
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+      backgroundColor: '#111111',
       justifyContent: 'center',
       alignItems: 'center',
       marginBottom: 20,
+      borderWidth: 1,
+      borderColor: '#2C2C2E',
     },
     logo: {
       fontSize: 32,
       fontWeight: 'bold',
-      color: '#fff',
+      color: '#ffffff',
       marginBottom: 8,
       textAlign: 'center',
     },
     subtitle: {
       fontSize: 16,
-      color: 'rgba(255, 255, 255, 0.8)',
+      color: '#8E8E93',
       textAlign: 'center',
       paddingHorizontal: 20,
     },
     card: {
-      backgroundColor: '#fff',
-      borderRadius: 24,
+      backgroundColor: '#111111',
+      borderRadius: 16,
       padding: 24,
       width: '100%',
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.1,
-      shadowRadius: 30,
+      shadowOpacity: 0.5,
+      shadowRadius: 20,
       elevation: 10,
     },
     title: {
       fontSize: 28,
       fontWeight: 'bold',
-      color: '#1a1a2e',
+      color: '#ffffff',
       marginBottom: 8,
       textAlign: 'center',
     },
     description: {
       fontSize: 15,
-      color: '#8f8f9d',
+      color: '#8E8E93',
       marginBottom: 30,
       textAlign: 'center',
     },
     roleContainer: {
       flexDirection: 'row',
-      backgroundColor: '#f8f9ff',
-      borderRadius: 12,
-      padding: 6,
+      backgroundColor: '#1C1C1E',
+      borderRadius: 10,
+      padding: 4,
       marginBottom: 25,
     },
     roleButton: {
@@ -168,26 +170,21 @@ export default function LoginScreen() {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: 12,
-      borderRadius: 10,
+      paddingVertical: 10,
+      borderRadius: 8,
       backgroundColor: 'transparent',
     },
     roleButtonActive: {
-      backgroundColor: '#fff',
-      shadowColor: '#6C63FF',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.15,
-      shadowRadius: 8,
-      elevation: 5,
+      backgroundColor: '#3A3A3C',
     },
     roleText: {
       fontSize: 14,
       fontWeight: '500',
-      color: '#8f8f9d',
+      color: '#8E8E93',
       marginLeft: 8,
     },
     roleTextActive: {
-      color: '#6C63FF',
+      color: '#ffffff',
       fontWeight: '600',
     },
     inputGroup: {
@@ -201,11 +198,12 @@ export default function LoginScreen() {
     },
     inputLabel: {
       fontSize: 14,
-      color: '#4a4b6d',
-      fontWeight: '600',
+      color: '#EBEBF5',
+      fontWeight: '500',
+      marginBottom: 8,
     },
     forgotPassword: {
-      color: '#6C63FF',
+      color: '#0A84FF',
       fontSize: 13,
       fontWeight: '500',
     },
@@ -213,51 +211,45 @@ export default function LoginScreen() {
       position: 'relative',
     },
     input: {
-      backgroundColor: '#f8f9ff',
-      borderWidth: 1.5,
-      borderColor: '#e6e7f2',
-      borderRadius: 12,
+      backgroundColor: '#1C1C1E',
+      borderWidth: 1,
+      borderColor: '#2C2C2E',
+      borderRadius: 10,
       padding: 16,
-      paddingLeft: 50,
-      fontSize: 15,
-      color: '#1a1a2e',
-      fontWeight: '500',
+      paddingLeft: 46,
+      fontSize: 16,
+      color: '#ffffff',
     },
     inputIcon: {
       position: 'absolute',
-      left: 20,
-      top: 18,
+      left: 16,
+      top: 16,
     },
     eyeIcon: {
       position: 'absolute',
-      right: 20,
-      top: 18,
+      right: 16,
+      top: 16,
     },
     button: {
-      backgroundColor: '#6C63FF',
-      borderRadius: 12,
-      padding: 18,
+      backgroundColor: '#0A84FF',
+      borderRadius: 10,
+      padding: 16,
       alignItems: 'center',
       justifyContent: 'center',
       flexDirection: 'row',
       marginTop: 10,
-      shadowColor: '#6C63FF',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 10,
-      elevation: 8,
     },
     buttonDisabled: {
-      opacity: 0.7,
+      opacity: 0.5,
     },
     buttonText: {
-      color: '#fff',
+      color: '#ffffff',
       fontSize: 16,
       fontWeight: '600',
     },
     buttonIcon: {
       position: 'absolute',
-      right: 25,
+      right: 20,
     },
     divider: {
       flexDirection: 'row',
@@ -267,11 +259,11 @@ export default function LoginScreen() {
     dividerLine: {
       flex: 1,
       height: 1,
-      backgroundColor: '#e6e7f2',
+      backgroundColor: '#2C2C2E',
     },
     dividerText: {
       paddingHorizontal: 15,
-      color: '#8f8f9d',
+      color: '#8E8E93',
       fontSize: 13,
       fontWeight: '500',
     },
@@ -281,15 +273,15 @@ export default function LoginScreen() {
       marginBottom: 15,
     },
     socialButton: {
-      width: 56,
-      height: 56,
-      borderRadius: 16,
-      backgroundColor: '#f8f9ff',
+      width: 50,
+      height: 50,
+      borderRadius: 25,
+      backgroundColor: '#1C1C1E',
       justifyContent: 'center',
       alignItems: 'center',
       marginHorizontal: 10,
       borderWidth: 1,
-      borderColor: '#e6e7f2',
+      borderColor: '#2C2C2E',
     },
     socialIcon: {
       width: 24,
@@ -301,21 +293,18 @@ export default function LoginScreen() {
       marginTop: 25,
     },
     footerText: {
-      color: '#8f8f9d',
+      color: '#8E8E93',
       fontSize: 14,
     },
     footerLink: {
-      color: '#6C63FF',
+      color: '#0A84FF',
       fontWeight: '600',
       fontSize: 14,
     },
   });
 
   return (
-    <LinearGradient
-      colors={['#6C63FF', '#4A3FBD']}
-      style={styles.container}
-    >
+    <View style={styles.container}>
       <StatusBar style="light" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -328,7 +317,7 @@ export default function LoginScreen() {
           {!isKeyboardVisible && (
             <View style={styles.header}>
               <View style={styles.logoContainer}>
-                <Ionicons name="finger-print" size={40} color="#fff" />
+                <Ionicons name="finger-print" size={40} color="#0A84FF" />
               </View>
               <Text style={styles.logo}>AttendEase</Text>
               <Text style={styles.subtitle}>Smart Attendance Management</Text>
@@ -351,8 +340,8 @@ export default function LoginScreen() {
                 >
                   <Ionicons 
                     name={role.icon as any} 
-                    size={20} 
-                    color={selectedRole === role.value ? '#6C63FF' : '#666'} 
+                    size={18} 
+                    color={selectedRole === role.value ? '#ffffff' : '#8E8E93'} 
                   />
                   <Text 
                     style={[
@@ -372,13 +361,13 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="Enter your email"
-                  placeholderTextColor="#999"
+                  placeholderTextColor="#8E8E93"
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
                 />
-                <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={20} color="#8E8E93" style={styles.inputIcon} />
               </View>
             </View>
 
@@ -393,7 +382,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder="Enter your password"
-                  placeholderTextColor="#999"
+                  placeholderTextColor="#8E8E93"
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -405,7 +394,7 @@ export default function LoginScreen() {
                   <Ionicons 
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'} 
                     size={20} 
-                    color="#999" 
+                    color="#8E8E93" 
                   />
                 </TouchableOpacity>
               </View>
@@ -455,6 +444,6 @@ export default function LoginScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       <Toast />
-    </LinearGradient>
+    </View>
   );
 }

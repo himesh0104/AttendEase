@@ -49,7 +49,7 @@ const DefaultersTab = () => {
   return (
     <div className="space-y-6">
       {/* Overall Status Card */}
-      <Card className="p-6 bg-white/5 backdrop-blur-sm border-white/10">
+      <Card className="p-6 border-white/10">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-xl font-semibold text-white">Attendance Status</h3>
@@ -125,7 +125,7 @@ const DefaultersTab = () => {
                     </span>
                   </div>
                   
-                  <div className="bg-white/5 rounded-lg p-4">
+                  <div className="rounded-lg p-4">
                     <h5 className="text-sm font-medium text-white mb-2">
                       Action Required
                     </h5>
@@ -175,9 +175,9 @@ const DefaultersTab = () => {
 
       {/* No Defaulters Message */}
       {defaultingCourses.length === 0 && (
-        <Card className="p-8 bg-white/5 backdrop-blur-sm border-white/10">
+        <Card className="p-8 border-white/10">
           <div className="text-center">
-            <div className="mx-auto w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+            <div className="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4">
               <Bell className="h-6 w-6 text-green-400" />
             </div>
             <h3 className="text-xl font-semibold text-white mb-2">
@@ -192,22 +192,22 @@ const DefaultersTab = () => {
       )}
 
       {/* Attendance Guidelines */}
-      <Card className="p-6 bg-white/5 backdrop-blur-sm border-white/10">
+      <Card className="p-6 border-white/10">
         <h3 className="text-lg font-semibold text-white mb-4">
           Attendance Guidelines
         </h3>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
-            <div className="p-1.5 rounded-full bg-green-500/20">
-              <div className="w-2 h-2 rounded-full bg-green-400" />
+            <div className="p-1.5 rounded-full">
+              <div className="w-2 h-2 rounded-full" />
             </div>
             <p className="text-sm text-purple-200">
               Minimum required attendance: 75%
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="p-1.5 rounded-full bg-yellow-500/20">
-              <div className="w-2 h-2 rounded-full bg-yellow-400" />
+            <div className="p-1.5 rounded-full">
+              <div className="w-2 h-2 rounded-full" />
             </div>
             <p className="text-sm text-purple-200">
               Warning level: Below 75%

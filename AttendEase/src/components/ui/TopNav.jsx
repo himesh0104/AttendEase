@@ -5,84 +5,34 @@ export default function TopNav({ user, onChatToggle }) {
   const greeting = getGreeting();
 
   return (
-    <div style={{
-      height: '64px',
-      padding: '0 32px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-      background: 'rgba(11, 15, 25, 0.8)',
-      backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
-      zIndex: 40,
-    }}>
+    <div className="h-16 px-8 flex items-center justify-between border-b border-ae-border-subtle bg-ae-bg-surface/50 backdrop-blur-xl z-40">
       {/* Left: Greeting */}
       <div>
-        <h2 style={{
-          fontSize: '1rem',
-          fontWeight: 600,
-          color: '#F9FAFB',
-          margin: 0,
-        }}>
-          {greeting}, <span style={{
-            background: 'linear-gradient(135deg, #6366F1, #A78BFA)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}>{user?.name || 'User'}</span>
+        <h2 className="text-base font-semibold text-white m-0">
+          {greeting}, <span>{user?.name || 'User'}</span>
         </h2>
-        <p style={{
-          fontSize: '0.75rem',
-          color: '#6B7280',
-          margin: 0,
-        }}>
+        <p className="text-xs text-gray-400 m-0">
           {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
         </p>
       </div>
 
       {/* Right: Actions */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="flex items-center gap-3">
         {/* AI Assistant Button */}
         <motion.button
           onClick={onChatToggle}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 16px',
-            borderRadius: '10px',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
-            background: 'rgba(99, 102, 241, 0.1)',
-            color: '#A5B4FC',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            fontFamily: "'Inter', sans-serif",
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl border border-ae-border-subtle bg-ae-bg-elevated text-ae-accent text-sm font-semibold hover:bg-ae-bg-hover transition-colors cursor-pointer"
         >
-          <span style={{ fontSize: '1rem' }}>✨</span>
+          <span className="text-base">✨</span>
           AI Assistant
         </motion.button>
 
         {/* User Avatar */}
         <motion.div
           whileHover={{ scale: 1.05 }}
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.875rem',
-            fontWeight: 700,
-            color: 'white',
-            cursor: 'pointer',
-          }}
+          className="w-9 h-9 rounded-full bg-ae-accent flex items-center justify-center text-sm font-bold text-white cursor-pointer"
         >
           {user?.name?.charAt(0)?.toUpperCase() || 'U'}
         </motion.div>

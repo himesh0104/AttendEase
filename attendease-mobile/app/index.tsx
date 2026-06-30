@@ -9,7 +9,6 @@ import {
   StatusBar,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import Colors from '../constants/Colors';
@@ -30,10 +29,6 @@ export default function Index() {
   if (loading) {
     return (
       <View style={styles.container}>
-        <LinearGradient
-          colors={['#312e81', '#6d28d9', '#db2777']}
-          style={StyleSheet.absoluteFill}
-        />
         <View style={styles.loadingContent}>
           <View style={styles.logoContainer}>
             <Ionicons name="sparkles" size={60} color={Colors.text.primary} />
@@ -51,10 +46,6 @@ export default function Index() {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="light-content" />
-        <LinearGradient
-          colors={['#312e81', '#6d28d9', '#db2777']}
-          style={StyleSheet.absoluteFill}
-        />
         
         {/* Header */}
         <View style={styles.header}>
@@ -91,7 +82,7 @@ export default function Index() {
             </Text>
             <View style={styles.cardAction}>
               <Text style={styles.cardActionText}>Get Started</Text>
-              <Ionicons name="chevron-forward" size={20} color="#a855f7" />
+              <Ionicons name="chevron-forward" size={20} color="#0A84FF" />
             </View>
           </TouchableOpacity>
 
@@ -109,7 +100,7 @@ export default function Index() {
             </Text>
             <View style={styles.cardAction}>
               <Text style={styles.cardActionText}>Get Started</Text>
-              <Ionicons name="chevron-forward" size={20} color="#a855f7" />
+              <Ionicons name="chevron-forward" size={20} color="#0A84FF" />
             </View>
           </TouchableOpacity>
 
@@ -127,14 +118,14 @@ export default function Index() {
             </Text>
             <View style={styles.cardAction}>
               <Text style={styles.cardActionText}>Get Started</Text>
-              <Ionicons name="chevron-forward" size={20} color="#a855f7" />
+              <Ionicons name="chevron-forward" size={20} color="#0A84FF" />
             </View>
           </TouchableOpacity>
         </View>
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}> 2024 AttendEase. All rights reserved.</Text>
+          <Text style={styles.footerText}>© 2024 AttendEase. All rights reserved.</Text>
         </View>
       </View>
     );
@@ -147,6 +138,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
+    backgroundColor: '#000000',
   },
   loadingContent: {
     alignItems: 'center',
@@ -193,11 +185,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   heroTitleGradient: {
-    color: '#a855f7',
+    color: '#0A84FF',
   },
   heroSubtitle: {
     fontSize: 16,
-    color: '#e2e8f0',
+    color: '#8E8E93',
     textAlign: 'center',
     lineHeight: 24,
     maxWidth: width * 0.9,
@@ -208,16 +200,15 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   loginCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#111111',
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
-    backdropFilter: 'blur(10px)',
   },
   cardIconContainer: {
     width: 60,
     height: 60,
-    backgroundColor: '#7c3aed',
+    backgroundColor: '#0A84FF',
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
@@ -231,7 +222,7 @@ const styles = StyleSheet.create({
   },
   cardDescription: {
     fontSize: 14,
-    color: '#cbd5e1',
+    color: '#8E8E93',
     lineHeight: 20,
     marginBottom: 16,
   },
@@ -243,7 +234,7 @@ const styles = StyleSheet.create({
   cardActionText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#a855f7',
+    color: '#0A84FF',
   },
   footer: {
     paddingBottom: 40,
@@ -251,6 +242,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#3A3A3C',
   },
 }); 

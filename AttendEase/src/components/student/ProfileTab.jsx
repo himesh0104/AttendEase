@@ -173,7 +173,7 @@ export const SettingsTab = () => {
     <div className="space-y-6">
       {/* Success/Error Messages */}
       {success && (
-        <div className="bg-green-500/20 border border-green-500/50 text-green-200 px-4 py-3 rounded-lg">
+        <div className="border text-green-200 px-4 py-3 rounded-lg">
           {success}
         </div>
       )}
@@ -185,7 +185,7 @@ export const SettingsTab = () => {
       )}
 
       {/* Profile Settings */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader className="border-b border-white/10">
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <User className="h-6 w-6 text-purple-400" />
@@ -200,7 +200,7 @@ export const SettingsTab = () => {
                 id="name" 
                 value={profileData.name}
                 onChange={(e) => handleProfileChange('name', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your full name" 
               />
             </div>
@@ -211,7 +211,7 @@ export const SettingsTab = () => {
                 type="email" 
                 value={profileData.email}
                 onChange={(e) => handleProfileChange('email', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your email" 
               />
             </div>
@@ -221,7 +221,7 @@ export const SettingsTab = () => {
                 id="rollNumber" 
                 value={profileData.rollNumber}
                 onChange={(e) => handleProfileChange('rollNumber', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your roll number" 
               />
             </div>
@@ -231,7 +231,7 @@ export const SettingsTab = () => {
                 id="enrollmentNumber" 
                 value={profileData.enrollmentNumber}
                 onChange={(e) => handleProfileChange('enrollmentNumber', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your enrollment number" 
               />
             </div>
@@ -241,7 +241,7 @@ export const SettingsTab = () => {
                 id="department" 
                 value={profileData.department}
                 onChange={(e) => handleProfileChange('department', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your department" 
               />
             </div>
@@ -251,7 +251,7 @@ export const SettingsTab = () => {
                 id="program" 
                 value={profileData.program}
                 onChange={(e) => handleProfileChange('program', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your program" 
               />
             </div>
@@ -261,7 +261,7 @@ export const SettingsTab = () => {
                 id="phone" 
                 value={profileData.phone}
                 onChange={(e) => handleProfileChange('phone', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your phone number" 
               />
             </div>
@@ -271,7 +271,7 @@ export const SettingsTab = () => {
                 id="address" 
                 value={profileData.address}
                 onChange={(e) => handleProfileChange('address', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your address" 
               />
             </div>
@@ -282,7 +282,7 @@ export const SettingsTab = () => {
                 type="number"
                 value={profileData.semester}
                 onChange={(e) => handleProfileChange('semester', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your semester" 
                 min="1"
                 max="8"
@@ -294,7 +294,7 @@ export const SettingsTab = () => {
                 id="section" 
                 value={profileData.section}
                 onChange={(e) => handleProfileChange('section', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your section" 
               />
             </div>
@@ -304,7 +304,7 @@ export const SettingsTab = () => {
                 id="batch" 
                 value={profileData.batch}
                 onChange={(e) => handleProfileChange('batch', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter your batch" 
               />
             </div>
@@ -315,7 +315,7 @@ export const SettingsTab = () => {
                 type="number"
                 value={profileData.admissionYear}
                 onChange={(e) => handleProfileChange('admissionYear', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter admission year" 
                 min="2020"
                 max="2030"
@@ -327,7 +327,7 @@ export const SettingsTab = () => {
                 id="bio" 
                 value={profileData.bio}
                 onChange={(e) => handleProfileChange('bio', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20 h-20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20 h-20"
                 placeholder="Tell us about yourself..." 
               />
             </div>
@@ -335,7 +335,7 @@ export const SettingsTab = () => {
           <Button 
             onClick={handleSaveProfile}
             disabled={loading}
-            className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-200"
+            className="text-white font-semibold shadow-elevation-1 transition-all duration-200 bg-ae-accent hover:bg-ae-accent-hover"
           >
             <Save className="mr-2 h-4 w-4" />
             {loading ? 'Saving...' : 'Save Profile'}
@@ -344,7 +344,7 @@ export const SettingsTab = () => {
       </Card>
 
       {/* Password Change */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader className="border-b border-white/10">
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <Shield className="h-6 w-6 text-purple-400" />
@@ -361,7 +361,7 @@ export const SettingsTab = () => {
                   type={showPassword ? "text" : "password"}
                   value={password.current}
                   onChange={(e) => handlePasswordChange('current', e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20 pr-10"
+                  className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20 pr-10"
                   placeholder="Enter current password" 
                 />
                 <button type="button"
@@ -381,7 +381,7 @@ export const SettingsTab = () => {
                 type={showPassword ? "text" : "password"}
                 value={password.new}
                 onChange={(e) => handlePasswordChange('new', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Enter new password" 
               />
             </div>
@@ -392,7 +392,7 @@ export const SettingsTab = () => {
                 type={showPassword ? "text" : "password"}
                 value={password.confirm}
                 onChange={(e) => handlePasswordChange('confirm', e.target.value)}
-                className="bg-white/10 border-white/20 text-white placeholder-purple-300 focus:border-purple-400 focus:ring-purple-400/20"
+                className="border-white/20 text-white placeholder-purple-300 focus:ring-purple-400/20"
                 placeholder="Confirm new password" 
               />
             </div>
@@ -400,7 +400,7 @@ export const SettingsTab = () => {
           <Button 
             onClick={handleChangePassword}
             disabled={loading}
-            className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-200"
+            className="text-white font-semibold shadow-elevation-1 transition-all duration-200 bg-ae-accent hover:bg-ae-accent-hover"
           >
             <Shield className="mr-2 h-4 w-4" />
             {loading ? 'Changing...' : 'Change Password'}
@@ -409,7 +409,7 @@ export const SettingsTab = () => {
       </Card>
 
       {/* Notification Settings */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader className="border-b border-white/10">
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <Bell className="h-6 w-6 text-purple-400" />
@@ -418,7 +418,7 @@ export const SettingsTab = () => {
         </CardHeader>
         <CardContent className="p-6 space-y-6">
           <div className="space-y-6">
-            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-lg border border-white/10">
               <div>
                 <Label htmlFor="emailNotifications" className="text-purple-200 font-medium">Email Notifications</Label>
                 <p className="text-sm text-purple-300">Receive notifications via email</p>
@@ -429,7 +429,7 @@ export const SettingsTab = () => {
                 onCheckedChange={(checked) => handleSettingChange('emailNotifications', checked)}
               />
             </div>
-            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-lg border border-white/10">
               <div>
                 <Label htmlFor="attendanceAlerts" className="text-purple-200 font-medium">Attendance Alerts</Label>
                 <p className="text-sm text-purple-300">Get notified about your attendance status</p>
@@ -440,7 +440,7 @@ export const SettingsTab = () => {
                 onCheckedChange={(checked) => handleSettingChange('attendanceAlerts', checked)}
               />
             </div>
-            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-lg border border-white/10">
               <div>
                 <Label htmlFor="classReminders" className="text-purple-200 font-medium">Class Reminders</Label>
                 <p className="text-sm text-purple-300">Receive reminders for upcoming classes</p>
@@ -451,7 +451,7 @@ export const SettingsTab = () => {
                 onCheckedChange={(checked) => handleSettingChange('classReminders', checked)}
               />
             </div>
-            <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10">
+            <div className="flex items-center justify-between p-4 rounded-lg border border-white/10">
               <div>
                 <Label htmlFor="announcementNotifications" className="text-purple-200 font-medium">Announcement Notifications</Label>
                 <p className="text-sm text-purple-300">Get notified about new announcements</p>
@@ -467,7 +467,7 @@ export const SettingsTab = () => {
       </Card>
 
       {/* Preferences */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader className="border-b border-white/10">
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <Palette className="h-6 w-6 text-purple-400" />
@@ -482,13 +482,13 @@ export const SettingsTab = () => {
                 value={settings.language} 
                 onValueChange={(value) => handleSettingChange('language', value)}
               >
-                <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400 focus:ring-purple-400/20">
+                <SelectTrigger className="border-white/20 text-white focus:ring-purple-400/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                  <SelectItem value="en" className="text-white hover:bg-purple-800">English</SelectItem>
-                  <SelectItem value="hi" className="text-white hover:bg-purple-800">Hindi</SelectItem>
-                  <SelectItem value="mr" className="text-white hover:bg-purple-800">Marathi</SelectItem>
+                <SelectContent className="">
+                  <SelectItem value="en" className="text-white">English</SelectItem>
+                  <SelectItem value="hi" className="text-white">Hindi</SelectItem>
+                  <SelectItem value="mr" className="text-white">Marathi</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -498,13 +498,13 @@ export const SettingsTab = () => {
                 value={settings.timezone} 
                 onValueChange={(value) => handleSettingChange('timezone', value)}
               >
-                <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400 focus:ring-purple-400/20">
+                <SelectTrigger className="border-white/20 text-white focus:ring-purple-400/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                  <SelectItem value="Asia/Kolkata" className="text-white hover:bg-purple-800">India (IST)</SelectItem>
-                  <SelectItem value="UTC" className="text-white hover:bg-purple-800">UTC</SelectItem>
-                  <SelectItem value="America/New_York" className="text-white hover:bg-purple-800">Eastern Time</SelectItem>
+                <SelectContent className="">
+                  <SelectItem value="Asia/Kolkata" className="text-white">India (IST)</SelectItem>
+                  <SelectItem value="UTC" className="text-white">UTC</SelectItem>
+                  <SelectItem value="America/New_York" className="text-white">Eastern Time</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -514,14 +514,14 @@ export const SettingsTab = () => {
                 value={settings.autoLogout.toString()} 
                 onValueChange={(value) => handleSettingChange('autoLogout', parseInt(value))}
               >
-                <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-purple-400 focus:ring-purple-400/20">
+                <SelectTrigger className="border-white/20 text-white focus:ring-purple-400/20">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-purple-900/95 backdrop-blur-lg border-purple-700">
-                  <SelectItem value="15" className="text-white hover:bg-purple-800">15 minutes</SelectItem>
-                  <SelectItem value="30" className="text-white hover:bg-purple-800">30 minutes</SelectItem>
-                  <SelectItem value="60" className="text-white hover:bg-purple-800">1 hour</SelectItem>
-                  <SelectItem value="120" className="text-white hover:bg-purple-800">2 hours</SelectItem>
+                <SelectContent className="">
+                  <SelectItem value="15" className="text-white">15 minutes</SelectItem>
+                  <SelectItem value="30" className="text-white">30 minutes</SelectItem>
+                  <SelectItem value="60" className="text-white">1 hour</SelectItem>
+                  <SelectItem value="120" className="text-white">2 hours</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -529,7 +529,7 @@ export const SettingsTab = () => {
           <Button 
             onClick={handleSaveSettings}
             disabled={loading}
-            className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-200"
+            className="text-white font-semibold shadow-elevation-1 transition-all duration-200 bg-ae-accent hover:bg-ae-accent-hover"
           >
             <Save className="mr-2 h-4 w-4" />
             {loading ? 'Saving...' : 'Save Settings'}
@@ -538,7 +538,7 @@ export const SettingsTab = () => {
       </Card>
 
       {/* Account Stats */}
-      <Card className="bg-white/5 backdrop-blur-lg border-white/10 shadow-xl">
+      <Card className="border-white/10 shadow-elevation-1">
         <CardHeader className="border-b border-white/10">
           <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
             <GraduationCap className="h-6 w-6 text-purple-400" />
@@ -547,17 +547,17 @@ export const SettingsTab = () => {
         </CardHeader>
         <CardContent className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center p-6 bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl border border-purple-500/20">
+            <div className="text-center p-6 rounded-xl border bg-ae-bg-surface border-ae-border-subtle">
               <div className="text-3xl font-bold text-white mb-2">{courses?.length || 0}</div>
               <div className="text-purple-200 font-medium">Enrolled Courses</div>
             </div>
-            <div className="text-center p-6 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-xl border border-green-500/20">
+            <div className="text-center p-6 rounded-xl border bg-ae-bg-surface border-ae-border-subtle">
               <div className="text-3xl font-bold text-white mb-2">
                 {profile?.semester || 'N/A'}
               </div>
               <div className="text-green-200 font-medium">Current Semester</div>
             </div>
-            <div className="text-center p-6 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-xl border border-blue-500/20">
+            <div className="text-center p-6 rounded-xl border bg-ae-bg-surface border-ae-border-subtle">
               <div className="text-3xl font-bold text-white mb-2">
                 {profile?.admissionYear || 'N/A'}
               </div>

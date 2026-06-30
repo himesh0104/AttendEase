@@ -144,21 +144,21 @@ const LeaveEnrollmentRequests = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-ae-bg-base text-ae-text-primary">
         <div className="text-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-          <p className="text-white">Loading...</p>
+          <p>Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-ae-bg-base text-ae-text-primary">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Leave & Enrollment Requests</h1>
-          <p className="text-white/70">Manage leave requests and course enrollment requests</p>
+          <h1 className="text-3xl font-bold mb-2">Leave & Enrollment Requests</h1>
+          <p className="opacity-70">Manage leave requests and course enrollment requests</p>
         </div>
         <div className="flex gap-3">
           <Select value={filters.status} onValueChange={(value) => setFilters({ ...filters, status: value })}>
@@ -187,7 +187,7 @@ const LeaveEnrollmentRequests = () => {
         </TabsList>
 
         <TabsContent value="leave" className="space-y-4">
-          <Card className="card">
+          <Card className="bg-ae-bg-surface border border-ae-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
@@ -213,7 +213,7 @@ const LeaveEnrollmentRequests = () => {
                       <TableCell className="font-medium">
                         <div>
                           <div>{request.user?.name || 'Unknown'}</div>
-                          <div className="text-sm text-gray-500">{request.user?.email}</div>
+                          <div className="text-sm opacity-70">{request.user?.email}</div>
                         </div>
                       </TableCell>
                       <TableCell>{getRequestTypeBadge(request.type)}</TableCell>
@@ -248,7 +248,7 @@ const LeaveEnrollmentRequests = () => {
                           </div>
                         )}
                         {request.status !== 'pending' && (
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm opacity-70">
                             {request.status === 'approved' ? 'Approved' : 'Rejected'}
                             {request.adminResponse && (
                               <div className="text-xs mt-1">{request.adminResponse}</div>
@@ -265,7 +265,7 @@ const LeaveEnrollmentRequests = () => {
         </TabsContent>
 
         <TabsContent value="enrollment" className="space-y-4">
-          <Card className="card">
+          <Card className="bg-ae-bg-surface border border-ae-border">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BookOpen className="w-5 h-5" />
@@ -290,13 +290,13 @@ const LeaveEnrollmentRequests = () => {
                       <TableCell className="font-medium">
                         <div>
                           <div>{request.student?.name || 'Unknown'}</div>
-                          <div className="text-sm text-gray-500">{request.student?.email}</div>
+                          <div className="text-sm opacity-70">{request.student?.email}</div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div>
                           <div className="font-medium">{request.course?.name || 'Unknown'}</div>
-                          <div className="text-sm text-gray-500">{request.course?.code}</div>
+                          <div className="text-sm opacity-70">{request.course?.code}</div>
                         </div>
                       </TableCell>
                       <TableCell>{new Date(request.createdAt).toLocaleDateString()}</TableCell>
@@ -329,7 +329,7 @@ const LeaveEnrollmentRequests = () => {
                           </div>
                         )}
                         {request.status !== 'pending' && (
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm opacity-70">
                             {request.status === 'approved' ? 'Approved' : 'Rejected'}
                             {request.adminResponse && (
                               <div className="text-xs mt-1">{request.adminResponse}</div>
@@ -403,7 +403,7 @@ const LeaveEnrollmentRequests = () => {
             </Button>
             <Button 
               onClick={handleResponse}
-              className={responseForm.status === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}
+              className={responseForm.status === 'approved' ? 'bg-green-600 hover:bg-ae-bg-base text-ae-text-primary' : 'bg-red-600 hover:bg-ae-bg-base text-ae-text-primary'}
             >
               {responseForm.status === 'approved' ? 'Approve' : 'Reject'} Request
             </Button>

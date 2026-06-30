@@ -143,7 +143,7 @@ const AnalyticsReports = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+          <div className="animate-spin rounded-full h-12 w-12 bobg-ae-bg-surface border border-ae-border"></div>
           <p className="text-white">Loading analytics...</p>
         </div>
       </div>
@@ -180,7 +180,7 @@ const AnalyticsReports = () => {
         <Card className="card">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600">
+              <div className="p-3 rounded-lg bg-ae-bg-base text-ae-text-primary">
                 <Users className="h-6 w-6 text-white" />
               </div>
               <CardTitle className="text-2xl font-bold text-white">
@@ -201,7 +201,7 @@ const AnalyticsReports = () => {
         <Card className="card">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600">
+              <div className="p-3 rounded-lg bg-ae-bg-base text-ae-text-primary">
                 <BookOpen className="h-6 w-6 text-white" />
               </div>
               <CardTitle className="text-2xl font-bold text-white">

@@ -24,9 +24,9 @@ const AdminSidebar = () => {
   };
 
   return (
-    <aside className="h-full w-72 bg-gradient-to-b from-indigo-950 via-purple-950 to-pink-950 text-white flex flex-col py-10 px-6 shadow-2xl border-r border-white/10 transition-all duration-300 hover:bg-gradient-to-b hover:from-indigo-900/90 hover:via-purple-900/90 hover:to-pink-900/90">
+    <aside className="h-full w-72 text-white flex flex-col py-10 px-6 shadow-elevation-1 border-r border-white/10 transition-all duration-300 hover:bg-gradient-to-b bg-ae-accent hover:bg-ae-accent-hover">
       <div className="mb-10 flex items-center justify-center">
-        <Sparkles className="h-10 w-10 text-white drop-shadow-lg animate-bounce mr-2" aria-label="AttendEase Logo" />
+        <Sparkles className="h-10 w-10 text-white animate-bounce mr-2" aria-label="AttendEase Logo" />
         <span className="text-2xl font-extrabold tracking-tight">AttendEase Admin</span>
       </div>
       <nav className="flex-1 space-y-2">
@@ -45,7 +45,7 @@ const AdminSidebar = () => {
         ))}
       </nav>
       <div className="mt-10">
-        <Button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold flex items-center justify-center gap-2 shadow-lg" onClick={handleLogout}>
+        <Button className="w-full text-white font-semibold flex items-center justify-center gap-2 shadow-elevation-1 bg-ae-bg-surface border-ae-border-subtle" onClick={handleLogout}>
           <LogOut className="w-4 h-4" /> Logout
         </Button>
       </div>

@@ -19,7 +19,7 @@ export default function HomePage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Platform.OS === 'web' ? 'linear-gradient(135deg, #312e81, #6d28d9, #db2777)' : '#312e81',
+    backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
@@ -33,18 +33,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#818cf8',
+    color: '#0A84FF',
     textAlign: 'center',
   },
   subtitle: {
-    color: '#d1d5db',
+    color: '#8E8E93',
     textAlign: 'center',
     marginBottom: 32,
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#6366f1',
-    borderRadius: 8,
+    backgroundColor: '#0A84FF',
+    borderRadius: 10,
     paddingVertical: 14,
     paddingHorizontal: 32,
     alignItems: 'center',
