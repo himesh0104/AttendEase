@@ -1,5 +1,3 @@
-<div align="center">
-
 # 🎓 AttendEase
 
 ### AI-Powered Attendance Management Platform
@@ -12,7 +10,6 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
 
-</div>
 
 ---
 
@@ -183,9 +180,3 @@ npx expo start
 MIT License — see [LICENSE](LICENSE) for details.
 
 ---
-
-<div align="center">
-
-**Built with ❤️ for smarter attendance management**
-
-</div>
