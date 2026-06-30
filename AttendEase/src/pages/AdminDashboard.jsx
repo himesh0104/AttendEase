@@ -11,6 +11,7 @@ const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({ totalStudents: 0, totalFaculty: 0, totalClasses: 0, activeClasses: 0 });
 
   useEffect(() => {
     const fetchStats = async () => {

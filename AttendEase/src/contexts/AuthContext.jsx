@@ -33,7 +33,17 @@ export const AuthProvider = ({ children }) => {
         await checkAuth();
       }
     })();
-    return () => { cancelled = true; };
+    
+    const handleUnauthorized = () => {
+      localStorage.removeItem('token');
+      setUser(null);
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    
+    return () => { 
+      cancelled = true; 
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const checkAuth = async () => {
@@ -68,17 +78,20 @@ export const AuthProvider = ({ children }) => {
       console.log('Login response:', response);
       
       if (response.success) {
+        const token = response.data?.token || response.token;
+        const userData = response.data?.user || response.data;
+        
         // Store token
-        localStorage.setItem('token', response.token);
+        localStorage.setItem('token', token);
         
         // Store user data
-        setUser (response.data);
+        setUser(userData);
         
         // Extract role from token
-        const tokenPayload = JSON.parse(atob(response.token.split('.')[1]));
+        const tokenPayload = JSON.parse(atob(token.split('.')[1]));
         const role = tokenPayload.role.toLowerCase();
-        console.log('Navigating to:', `/${role}`);
-        navigate(`/${role}`);
+        console.log('Navigating to:', `/${role}-dashboard`);
+        navigate(`/${role}-dashboard`);
         
         toast.success('Login successful!');
       } else {

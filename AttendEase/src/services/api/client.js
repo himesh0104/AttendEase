@@ -51,9 +51,10 @@ api.interceptors.response.use(
     if (error.response?.status === 404) {
       throw new Error('API endpoint not found. Please check the server configuration.');
     } else if (error.response?.status === 401) {
-      // Handle unauthorized access
+      // Handle unauthorized access gracefully without hard reloading
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Dispatch a custom event to notify the app instead of forcing a hard redirect
+      window.dispatchEvent(new Event('auth:unauthorized'));
       throw new Error('Session expired. Please login again.');
     }
     
