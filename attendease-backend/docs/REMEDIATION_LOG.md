@@ -1,0 +1,68 @@
+## Tech Stack
+- **Express.js**: Backend framework handling HTTP routing and middleware pipelines for the API.
+- **Prisma 5.x**: ORM used to interface with the Postgres database, execute schema migrations, and perform database-level aggregations.
+- **PostgreSQL**: Relational database serving as the source of truth for users, classes, and attendance records.
+- **Zod**: Schema declaration library used in middleware to strictly validate incoming request payloads before they hit controllers.
+- **Axios**: Frontend HTTP client, configured with instances to handle cookie-based credentials and custom headers.
+- **jsonwebtoken (JWT)**: Used for stateless user authentication, issued either via HttpOnly cookies (for web) or JSON body (for mobile).
+
+---
+
+## Entries
+
+### 1. Fix: Attendance Scan Race Condition & Database Constraint (Priority 1)
+- **What problem existed**: The `scanQR` endpoint manually checked for an existing attendance record using `findFirst`, then created a new record if none was found. Two concurrent requests could both pass the `findFirst` check before either inserted a row, resulting in duplicate attendance entries for the same student and session.
+- **Why it mattered**: Corrupted attendance metrics. Students could exploit the API to record multiple "PRESENT" statuses, completely invalidating the core utility of the application.
+- **What I/we tried first**: Initially proposed generating the Prisma migration to add `@@unique([student_id, qrSessionId])` directly, and updating the code to catch the unique constraint error (`P2002`).
+- **What actually broke or went wrong during implementation**: The migration plan failed code review because applying a unique constraint to an already-populated database that *currently contains duplicates* will cause the migration to fail outright in Postgres. I had to pivot and write a pre-migration data audit script to find and delete existing duplicates before the `prisma migrate dev` command could succeed.
+- **Final solution**: Wiped the duplicate legacy rows, successfully migrated the `@@unique([student_id, qrSessionId])` constraint in Prisma, and refactored the controller. The controller no longer pre-checks; it unconditionally attempts the `create` and gracefully catches the `P2002` error to return a `409 Conflict`.
+- **Tradeoffs / what I'd do differently at scale**: The frontend relies on parsing the string `'Attendance already marked for this session'` to show the correct UI state. At scale, relying on localized string-matching is brittle. I would strictly enforce a standardized `error.code` (like `DUPLICATE_SCAN`) in the payload for the frontend to branch on.
+- **Interview framing**: "We had a classic check-then-act race condition in our QR scanning flow that led to duplicate database entries under load. Instead of introducing distributed locks, I moved the responsibility to the database by adding a compound unique constraint. The catch was our production data was already dirty—I couldn't just run the migration, or Postgres would reject it. I had to write a pre-migration cleanup script to sanitize the data first, then applied the constraint, and finally updated the application code to handle the ORM's unique constraint violation error."
+
+### 2. Fix: Out-Of-Memory (OOM) Vulnerability in Analytics (Priority 1)
+- **What problem existed**: The `getAnalytics` endpoint used `include: { students: true, attendance: true }` to load every single student and all of their historical attendance records into Node.js memory, simply to calculate attendance percentages via `.filter(x => x.status === 'PRESENT').length`.
+- **Why it mattered**: This is a classic OOM time bomb. As the semester progresses and attendance rows grow linearly per student, the V8 garbage collector would eventually thrash and crash the Node process, taking down the entire API for all users.
+- **What I/we tried first**: Considered paginating the in-memory processing, but this still pulls too much data over the wire and wastes CPU cycles.
+- **What actually broke or went wrong during implementation**: Translating nested JavaScript array filters into Prisma `groupBy` and `count` statements was syntactically tricky, specifically formatting the raw SQL required to efficiently group attendance by Day-Of-Week (`EXTRACT(DOW FROM date)`).
+- **Final solution**: Replaced all in-memory arrays with database-level aggregations. Used `prisma.attendance.groupBy` for per-course stats and `prisma.$queryRaw` for day-of-week calculations. The Node server now only receives lightweight aggregate numbers instead of thousands of nested objects.
+- **Tradeoffs / what I'd do differently at scale**: While `groupBy` fixes the OOM, it still performs full table scans over the attendance table. At a higher scale, I would introduce materialized views or a Redis caching layer for dashboard analytics, invalidating the cache when new scans occur.
+- **Interview framing**: "I noticed our analytics dashboard was pulling entire relationship graphs into Node's memory just to calculate lengths of arrays, which would inevitably cause an Out-Of-Memory crash in production. I refactored the endpoint to push the computation down to the Postgres layer using Prisma's `groupBy` and `count` aggregations. It was a great reminder that just because an ORM makes it easy to fetch nested relations, doesn't mean you should use it for analytics."
+
+### 3. Fix: Validation & Error Consistency (Priority 2)
+- **What problem existed**: The backend used scattered `if (!req.body.name) return res.status(400)` checks. Errors were returned in different shapes, and validation failures used generic `400 Bad Request` statuses.
+- **Why it mattered**: Inconsistent error contracts make frontend development a nightmare and lead to uncaught exceptions. Missing manual validation checks could also lead to database crashes or injection vulnerabilities.
+- **What I/we tried first**: No false starts here, the integration was straightforward.
+- **What actually broke or went wrong during implementation**: After wiring Zod to the routes, the existing manual `if` checks in the controllers became dead code. The minor friction was ensuring every single controller file was audited to rip out the legacy validation logic so there wasn't duplicate validation happening at two different layers.
+- **Final solution**: Implemented `Zod` schemas for every major endpoint. Upgraded `validator.js` middleware to trap schema errors and return a standardized `422 Unprocessable Entity`. Implemented a global Express error handler in `server.js` to catch custom `ApiError` instances thrown from deep inside the service layer.
+- **Tradeoffs / what I'd do differently at scale**: The current setup validates HTTP body payloads but doesn't auto-generate API documentation. At scale, I would integrate a tool like `tsoa` or `@asteasolutions/zod-to-openapi` to automatically keep Swagger/OpenAPI docs in sync with the Zod schemas.
+- **Interview framing**: "We had a fragmented validation strategy with manual if-statements scattered across controllers. I centralized validation by introducing Zod schemas at the route middleware level, enforcing a strict 422 Unprocessable Entity response for bad payloads. I also introduced a global error handler using a custom ApiError class, which standardized our API error shapes and decoupled the controllers from manual HTTP status code management."
+
+### 4. Fix: Service Layer Extraction & Controller Bloat (Priority 3a)
+- **What problem existed**: Controllers were massive (the Admin controller alone was nearly 3,000 lines). They directly invoked `prisma` and handled both business logic and HTTP response formatting.
+- **Why it mattered**: Tight coupling makes the application impossible to unit test without mocking the entire HTTP request/response cycle. It also makes reusing logic across different endpoints virtually impossible without copy-pasting.
+- **What I/we tried first**: Attempted to use parallel AI subagents to extract the `student`, `faculty`, and `admin` domains simultaneously to speed up the process.
+- **What actually broke or went wrong during implementation**: The `adminController.js` file was too large. The subagent successfully extracted about half the methods into `admin.service.js` and removed the `const prisma = require('../lib/prisma')` import from the controller to enforce decoupling. However, because half the endpoints were *still* in the controller, those un-extracted routes immediately broke with `ReferenceError: prisma is not defined`. I had to step in manually and restore the `prisma` import in the controller to stabilize the application until the extraction could be fully completed.
+- **Final solution**: Extracted business logic into pure JavaScript classes/objects (`student.service.js`, `faculty.service.js`, etc.) that take standard parameters and return data or throw `ApiError`s. The controllers are now "thin wrappers" that merely parse the HTTP request, pass data to the service, and format the JSON response.
+- **Tradeoffs / what I'd do differently at scale**: Dependency injection is currently hardcoded (e.g., `const adminService = require('./admin.service')`). At a larger scale or in a TypeScript environment like NestJS, I would use an IoC (Inversion of Control) container to inject services, making unit testing even easier by allowing pure dependency mocking.
+- **Interview framing**: "I inherited a monolithic architecture where controllers were thousands of lines long, mixing HTTP parsing directly with database queries. I drove a refactor to implement a Service Layer pattern, extracting business logic into pure functions. We actually hit a snag midway where partial refactoring broke legacy endpoints because the ORM import was removed too early. It taught me the importance of the Strangler Fig pattern—always ensure the legacy code can coexist safely while you incrementally migrate routes."
+
+### 5. Fix: Security Hardening & Dual JWT Strategy (Priority 4)
+- **What problem existed**: The API used a single authentication strategy, and `authMiddleware.js` contained a catastrophic fallback where missing users were granted dummy "admin" profiles instead of being rejected. Furthermore, web clients were managing JWTs in `localStorage`, vulnerable to XSS.
+- **Why it mattered**: The dummy profile fallback was a critical security flaw that could allow unauthenticated requests elevated privileges. Storing JWTs in web `localStorage` is a well-known vulnerability to Cross-Site Scripting (XSS) attacks.
+- **What I/we tried first**: Removing the dummy fallback was straightforward. Implementing the HttpOnly cookie for web required changes on both the backend and frontend.
+- **What actually broke or went wrong during implementation**: When we switched the backend to issue `HttpOnly` cookies for web clients, the frontend immediately broke because `axios` drops cookies on cross-origin requests by default. We had to dig into the frontend and configure the axios instance to use `withCredentials: true` and explicitly pass an `X-Client-Type: web` header.
+- **Final solution**: Removed the dummy fallback and enforced a strict `401 Unauthorized` throw. Updated the login endpoint to inspect `X-Client-Type`. If the client is mobile, it returns the JWT in the JSON body. If the client is web, it sets an `HttpOnly`, `Secure`, `SameSite` cookie.
+- **Tradeoffs / what I'd do differently at scale**: Dual strategies add complexity to the middleware, which now has to check both the `Authorization` header and the cookie object. At scale, I would prefer an API Gateway (like Kong or AWS API Gateway) to terminate sessions and pass a standardized internal identity header downstream, entirely abstracting token management away from the core application logic.
+- **Interview framing**: "We had a security vulnerability where our web clients stored JWTs in local storage, exposing them to XSS. I migrated the web authentication to use secure, HttpOnly cookies. However, because we also support a React Native mobile app that requires header-based tokens, I implemented a content-negotiation strategy. By checking an `X-Client-Type` header, the backend dynamically serves a secure cookie for browsers, and a raw token for mobile devices, successfully hardening the web app without breaking mobile compatibility."
+
+---
+
+## Cross-cutting Lessons
+**1. The "Clean Code" trap in legacy systems:** 
+The biggest recurring lesson was that you cannot aggressively enforce clean code rules (like "remove the ORM import from the controller") on massive legacy files without causing collateral damage. The incident with `adminController.js` breaking because I removed the `prisma` import while half the endpoints still relied on it was a harsh reminder: migration must be strictly incremental. The Strangler Fig pattern exists for a reason.
+
+**2. Data pre-audits are non-negotiable:**
+The single hardest conceptual problem wasn't writing code—it was the realization that deploying a structural database constraint (`@@unique`) to fix a race condition is actually a data-migration problem first. The gap between "it works on my machine" and "production-ready" is defined by existing state. If production data is already corrupted, pure schema fixes will catastrophically fail deployments.
+
+**3. Infrastructure leakage:**
+Across the board, from HTTP responses leaking into business logic to Array filters masquerading as database queries, the codebase suffered from a lack of boundaries. Building the service layer and enforcing Prisma aggregations reinforced that the framework, the database, and the business logic must remain distinct.
