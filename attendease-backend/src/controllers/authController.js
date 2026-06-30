@@ -81,6 +81,7 @@ const authController = {
             name: newUser.name,
             email: newUser.email,
             role: newUser.role,
+            token,
             ...(newUser.role === 'STUDENT' && { 
               department: newUser.department,
               rollNumber: newUser.rollNumber,
@@ -92,7 +93,7 @@ const authController = {
               employeeId: newUser.employeeId
             })
           },
-          ...(isWebClient ? {} : { token })
+          token
         });
       } catch (dbError) {
         console.error('Database error during user creation:', dbError);
@@ -181,6 +182,7 @@ const authController = {
           name: user.name,
           email: user.email,
           role: user.role,
+          token,
           ...(user.role === 'STUDENT' && {
             department: user.department,
             rollNumber: user.rollNumber,
@@ -192,7 +194,7 @@ const authController = {
             employeeId: user.employeeId
           })
         },
-        ...(isWebClient ? {} : { token })
+        token
       });
     } catch (error) {
       console.error('Login error:', error);

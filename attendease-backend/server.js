@@ -34,8 +34,16 @@ const allowedOrigins = [
 
 const corsOptions = {
   origin: function (origin, callback) {
+    // Allow requests with no origin (e.g., mobile apps, curl)
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) {
+    
+    // Allow any localhost or local network IP for development flexibility
+    if (
+      origin.startsWith('http://localhost:') || 
+      origin.startsWith('http://127.0.0.1:') || 
+      origin.startsWith('http://192.168.') || 
+      allowedOrigins.includes(origin)
+    ) {
       callback(null, true);
     } else {
       console.warn(`🚫 Blocked by CORS: ${origin}`);

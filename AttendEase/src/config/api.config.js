@@ -1,5 +1,2 @@
-const API_CONFIG = {
-  BASE_URL: 'https://attend-ease-cila.vercel.app/api'
-};
-
+import { API_CONFIG } from './apiConfig';
 export default API_CONFIG;
