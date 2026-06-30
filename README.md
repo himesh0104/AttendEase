@@ -4,7 +4,7 @@
 
 ### AI-Powered Attendance Management Platform
 
-*A premium SaaS platform for intelligent attendance tracking, risk prediction, and academic success.*
+*A production-grade SaaS platform for intelligent attendance tracking, risk prediction, and academic success.*
 
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
@@ -30,17 +30,17 @@
 
 ### 📊 Attendance Management
 - **QR Code Scanning** — Anti-proxy geolocation-validated attendance
-- **Real-time Dashboard** — WebSocket-powered live updates
-- **Attendance Heatmap** — GitHub-style visualization of attendance patterns
+- **Data Integrity** — Race-condition free Postgres `@@unique` constraint resolution
+- **Real-time Dashboard** — WebSocket-powered live updates and OOM-safe backend aggregations
 - **Leave Management** — Request, approve, and track leave applications
-- **Export & Reports** — AI-generated CSV/PDF attendance reports
+- **Export & Reports** — Scalable CSV/PDF attendance report generation
 
 ### 🔐 Security & Infrastructure
-- **JWT Authentication** with refresh token rotation
-- **Tiered Rate Limiting** — API (100/min), Auth (10/min), AI (30/min)
-- **Zod Validation** — Schema-based input validation on all endpoints
-- **WebSocket (Socket.IO)** — Real-time attendance and risk alerts
-- **Role-Based Access** — Student, Faculty, Admin with granular permissions
+- **Dual JWT Authentication** — `HttpOnly` Secure Cookies for Web, JSON Token parsing for Mobile
+- **Service Layer Architecture** — Strict separation of business logic and HTTP controllers
+- **Zod Validation** — Schema-based input validation on all endpoints returning standard `422` errors
+- **Global Error Handling** — Centralized `ApiError` management across the entire backend
+- **Role-Based Access** — Strict Postgres Enums (Student, Faculty, Admin) with granular permissions
 
 ---
 
@@ -48,55 +48,29 @@
 
 ```
 AttendEase/
-├── AttendEase/              # Web App (Vite + React + Tailwind)
+├── AttendEase/              # Web App (Vite + React)
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── ui/          # Reusable UI components
-│   │   │   └── domain/      # AttendanceHeatmap, RiskGauge, WhatIfSimulator
-│   │   ├── pages/           # Route-level page components
-│   │   ├── services/        # API client & service layer
+│   │   ├── components/      # UI and domain-specific components
+│   │   ├── pages/           # Route-level page views
+│   │   ├── services/        # Modular API client layer (authApi, studentApi, etc.)
 │   │   └── hooks/           # Custom React hooks
 │   └── ...
-├── attendease-backend/      # API Server (Express + Prisma)
+├── attendease-backend/      # API Server (Express + Node.js)
 │   ├── src/
-│   │   ├── controllers/     # Route handlers
-│   │   ├── middleware/       # Auth, rate limit, validation
-│   │   ├── routes/           # Express route definitions
-│   │   ├── services/         # AI engines, event bus, scheduler
-│   │   └── lib/              # Prisma client
-│   ├── prisma/               # Schema & migrations
-│   └── tests/                # Jest test suites
+│   │   ├── controllers/     # Thin HTTP wrappers
+│   │   ├── services/        # Core business logic & database interactions
+│   │   ├── middleware/      # Auth, rate limit, Zod validation
+│   │   ├── routes/          # Express route definitions
+│   │   └── utils/           # Global Error Handlers, Pagination utilities
+│   ├── prisma/              # Schema & Postgres migrations
+│   └── docs/                # Engineering Logs and Runbooks
 ├── attendease-mobile/       # Mobile App (Expo + React Native)
 │   ├── app/
-│   │   ├── (tabs)/           # Tab screens (Home, Courses, AI Chat, etc.)
-│   │   └── ...               # Auth screens, QR scanner
-│   ├── services/             # Mobile API client
-│   └── contexts/             # Auth, Student, Faculty contexts
-└── package.json              # Monorepo scripts
-```
-
----
-
-## 🤖 AI System
-
-```
-┌──────────────┐     ┌──────────────────┐     ┌────────────────┐
-│   Frontend   │────▶│  AI Orchestrator  │────▶│ Prediction     │
-│   Chat/API   │     │  (Central Router) │     │ Engine         │
-└──────────────┘     └────────┬─────────┘     └────────────────┘
-                              │
-            ┌─────────────────┼─────────────────┐
-            ▼                 ▼                 ▼
-   ┌────────────────┐ ┌──────────────┐ ┌────────────────┐
-   │ Conversation   │ │  Simulator   │ │ Insight Engine │
-   │ Memory         │ │  Engine      │ │                │
-   └────────────────┘ └──────────────┘ └────────────────┘
-            │                 │                 │
-            ▼                 ▼                 ▼
-   ┌────────────────┐ ┌──────────────┐ ┌────────────────┐
-   │  NL Query      │ │ Recommend.   │ │  Event Bus     │
-   │  Parser        │ │ Engine       │ │  + WebSocket   │
-   └────────────────┘ └──────────────┘ └────────────────┘
+│   │   ├── (tabs)/          # Tab screens (Home, Courses, AI Chat, etc.)
+│   │   └── ...              # Auth screens, QR scanner
+│   ├── services/            # Mobile API client managing JWT headers
+│   └── contexts/            # Application state contexts
+└── package.json             # Monorepo scripts
 ```
 
 ---
@@ -130,7 +104,7 @@ FRONTEND_URL="http://localhost:5173"
 ### 3. Setup Database
 
 ```bash
-npm run db:migrate   # Apply migrations
+npm run db:migrate   # Apply latest unique constraints and Enum migrations
 npm run db:seed      # Seed sample data (optional)
 ```
 
@@ -149,58 +123,32 @@ npm run dev:all      # Starts backend + frontend + mobile concurrently
 
 ---
 
-## 🧪 Testing
-
-```bash
-# Backend unit tests
-cd attendease-backend
-npm test
-
-# Run specific test suite
-npx jest tests/ai.test.js --verbose
-```
-
----
-
 ## 📡 API Endpoints
 
 ### Authentication
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/auth/login` | Login with email/password |
-| POST | `/api/auth/signup` | Register new user |
-| GET | `/api/auth/me` | Get current user |
-
-### AI (Authenticated)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/ai/chat` | AI chat with memory |
-| GET | `/api/ai/copilot` | Attendance copilot analysis |
-| POST | `/api/ai/simulate` | What-if scenario |
-| POST | `/api/ai/simulate/batch` | Batch scenarios |
-| POST | `/api/ai/classes-needed` | Classes to reach target |
-| GET | `/api/ai/insights` | AI-powered insights |
-| GET | `/api/ai/predictions` | Risk predictions |
-| GET | `/api/ai/recommendations` | Actionable suggestions |
-| POST | `/api/ai/search` | Natural language search |
-| POST | `/api/ai/report` | Generate AI report |
-| GET | `/api/ai/memory` | Chat memory stats |
-| DELETE | `/api/ai/memory` | Clear chat memory |
+| POST | `/api/auth/login` | Secure multi-platform login (`X-Client-Type`) |
+| POST | `/api/auth/signup` | Register new user (Zod Validated) |
+| GET | `/api/auth/me` | Fetch authenticated context |
 
 ### Student / Faculty / Admin
-See full endpoint docs at `/health/detailed`.
+*Architected via Service Layer Pattern.*
+Endpoints handle core business operations like QR Scanning, Paginated History, Class Scheduling, and OOM-Safe Aggregated Analytics.
+
+See full detailed API documentation via Postman or Swagger when exported.
 
 ---
 
 ## 🌐 Deployment
 
-### Backend → Railway / Render
+### Backend → Platform of Choice (Render, Railway, AWS)
 ```bash
 # Set environment variables on platform
 DATABASE_URL, JWT_SECRET, ADMIN_INVITE_CODE, PORT, FRONTEND_URL
 ```
 
-### Frontend → Vercel
+### Frontend → Vercel / Netlify
 ```bash
 cd AttendEase
 npm run build
@@ -223,11 +171,10 @@ npx expo start
 
 ## 🛡️ Security
 
-- **Rate Limiting** — Prevents API abuse with tiered limits
-- **JWT + Refresh Tokens** — Secure session management
-- **Zod Validation** — Schema-validated inputs on all endpoints
-- **CORS** — Whitelisted origins only
-- **Anti-Proxy QR** — Geolocation validation for attendance
+- **Dual Authentication Vectors** — Platform-specific secure token delivery.
+- **Strict Validation** — Unprocessable payloads are rejected with standard `422` schemas.
+- **Race Condition Immunity** — Core mutations rely on Postgres Database atomic constraints.
+- **Global Error Failsafes** — Application exceptions are trapped universally to prevent API leakage.
 
 ---
 
