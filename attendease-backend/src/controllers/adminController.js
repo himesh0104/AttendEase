@@ -1,154 +1,72 @@
-const prisma = require('../lib/prisma');
 const crypto = require('crypto');
 const csvParser = require('csv-parse/sync');
 const xlsx = require('xlsx');
 const { Parser } = require('json2csv');
+const { parsePagination, paginatedResponse } = require('../utils/pagination');
+const adminService = require('../services/admin.service');
+const ApiError = require('../utils/ApiError');
+const prisma = require('../lib/prisma');
 
 // GET /api/admin/stats
-exports.getStats = async (req, res) => {
+exports.getStats = async (req, res, next) => {
   try {
-    const totalStudents = await prisma.student.count();
-    const totalFaculty = await prisma.faculty.count();
-    const totalAdmins = await prisma.admin.count();
-    const totalClasses = await prisma.course.count(); // FIXED: count from courses table
-    // For active classes, count unique courseIds from QRSession in last 7 days
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const recentSessions = await prisma.qRSession.findMany({
-      where: { createdAt: { gte: sevenDaysAgo } },
-      select: { courseId: true }
-    });
-    const activeCourseIds = Array.from(new Set(recentSessions.map(s => s.courseId).filter(Boolean)));
-    const activeClasses = activeCourseIds.length;
-    res.json({ totalStudents, totalFaculty, totalAdmins, totalClasses, activeClasses });
+    const stats = await adminService.getDashboardStats();
+    res.json(stats);
   } catch (error) {
-    console.error('[AdminController] Error fetching stats:', error);
-    res.status(500).json({ error: 'Failed to fetch admin stats' });
+    next(error);
   }
 };
 
-// Helper to get Prisma model by role
-function getUserModel(role) {
-  switch (role) {
-    case 'STUDENT': return prisma.student;
-    case 'FACULTY': return prisma.faculty;
-    case 'ADMIN': return prisma.admin;
-    default: throw new Error('Invalid role');
-  }
-}
+
 
 // GET /api/admin/users - List all users
-exports.listUsers = async (req, res) => {
+exports.listUsers = async (req, res, next) => {
   try {
     const { role } = req.query;
     
     if (role) {
-      // If role is specified, return users by role
-      return exports.listUsersByRole(req, res);
+      return exports.listUsersByRole(req, res, next);
     }
     
-    // Fetch all users with error handling
-    let students = [], faculty = [], admins = [];
+    const options = parsePagination(req.query);
+    const { users, total } = await adminService.listUsers(options);
     
-    try {
-      students = await prisma.$queryRaw`SELECT * FROM students ORDER BY name`;
-    } catch (err) {
-      console.error('Error fetching students:', err);
-    }
-    
-    try {
-      faculty = await prisma.$queryRaw`SELECT * FROM faculty ORDER BY name`;
-    } catch (err) {
-      console.error('Error fetching faculty:', err);
-    }
-    
-    try {
-      admins = await prisma.$queryRaw`SELECT * FROM admins ORDER BY name`;
-    } catch (err) {
-      console.error('Error fetching admins:', err);
-    }
-    
-    const users = [
-      ...students.map(u => ({ ...u, role: 'STUDENT' })),
-      ...faculty.map(u => ({ ...u, role: 'FACULTY' })),
-      ...admins.map(u => ({ ...u, role: 'ADMIN' }))
-    ];
-    
-    res.json({ success: true, data: users });
+    res.json(paginatedResponse(users, total, options));
   } catch (error) {
-    console.error('[AdminController] Error listing users:', error);
-    res.status(500).json({ success: false, error: 'Failed to list users' });
+    next(error);
   }
 };
 
 // GET /api/admin/users?role=ROLE - List users by role
-exports.listUsersByRole = async (req, res) => {
+exports.listUsersByRole = async (req, res, next) => {
   try {
     const { role } = req.query;
-    if (!role) {
-      return res.status(400).json({ success: false, error: 'Role required' });
-    }
-    
-    let users = [];
-    
-    try {
-      if (role === 'STUDENT') {
-        users = await prisma.$queryRaw`SELECT * FROM students ORDER BY name`;
-      } else if (role === 'FACULTY') {
-        users = await prisma.$queryRaw`SELECT * FROM faculty ORDER BY name`;
-      } else if (role === 'ADMIN') {
-        users = await prisma.$queryRaw`SELECT * FROM admins ORDER BY name`;
-      } else {
-        return res.status(400).json({ success: false, error: 'Invalid role' });
-      }
-    } catch (dbError) {
-      console.error(`Error fetching ${role} users:`, dbError);
-      // Return empty array if database query fails
-      users = [];
-    }
-    
-    // Add role to each user object
-    const usersWithRole = users.map(u => ({ ...u, role }));
-    
-    res.json({ success: true, data: usersWithRole });
+    const users = await adminService.listUsersByRole(role);
+    res.json({ success: true, data: users });
   } catch (error) {
-    console.error('[AdminController] Error listing users by role:', error);
-    res.status(500).json({ success: false, error: 'Failed to list users by role' });
+    next(error);
   }
 };
 
 // POST /api/admin/users - Add a new user
-exports.addUser = async (req, res) => {
+exports.addUser = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
-    if (!name || !email || !password || !role) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
-    const bcrypt = require('bcryptjs');
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const model = getUserModel(role);
-    const data = { name, email, password: hashedPassword, role };
-
-    const user = await model.create({ data });
-    res.status(201).json({ id: user.id, name: user.name, email: user.email, role: user.role });
+    const user = await adminService.createUser(req.body);
+    res.status(201).json(user);
   } catch (error) {
-    console.error('[AdminController] Error adding user:', error);
-    res.status(500).json({ error: 'Failed to add user' });
+    next(error);
   }
 };
 
 // DELETE /api/admin/users/:id - Remove a user
-exports.removeUser = async (req, res) => {
+exports.removeUser = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { role } = req.query;
-    if (!role) return res.status(400).json({ error: 'Role required' });
-    const model = getUserModel(role);
-    await model.delete({ where: { id } });
+    await adminService.deleteUser(id, role);
     res.json({ success: true });
   } catch (error) {
-    console.error('[AdminController] Error removing user:', error);
-    res.status(500).json({ error: 'Failed to remove user' });
+    next(error);
   }
 };
 
@@ -167,19 +85,13 @@ exports.getReports = async (req, res) => {
 };
 
 // PUT /api/admin/users/:id - Edit a user
-exports.editUser = async (req, res) => {
+exports.editUser = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, email, role } = req.body;
-    if (!role) return res.status(400).json({ error: 'Role required' });
-    const model = getUserModel(role);
-    const data = { name, email, role };
-
-    const user = await model.update({ where: { id }, data });
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
+    const user = await adminService.updateUser(id, req.body);
+    res.json(user);
   } catch (error) {
-    console.error('[AdminController] Error editing user:', error);
-    res.status(500).json({ error: 'Failed to edit user' });
+    next(error);
   }
 };
 
@@ -413,105 +325,44 @@ exports.importUsers = async (req, res) => {
 };
 
 // GET /api/admin/courses - List all courses/classes
-exports.listCourses = async (req, res) => {
+exports.listCourses = async (req, res, next) => {
   try {
-    const courses = await prisma.course.findMany({
-      include: {
-        faculty: { select: { id: true, name: true, email: true } },
-        students: { select: { id: true, name: true, email: true } }
-      },
-      orderBy: { name: 'asc' }
-    });
-    // Add batch field if missing (for compatibility)
-    const coursesWithBatch = courses.map(course => ({ ...course, batch: course.batch || null }));
-    res.json({ success: true, data: coursesWithBatch });
+    const courses = await adminService.listCourses();
+    res.json({ success: true, data: courses });
   } catch (error) {
-    console.error('[AdminController] Error listing courses:', error);
-    res.status(500).json({ success: false, error: 'Failed to list courses' });
+    next(error);
   }
 };
 
 // POST /api/admin/courses - Create a new course/class
-exports.createCourse = async (req, res) => {
+exports.createCourse = async (req, res, next) => {
   try {
-    const { name, code, department, semester, facultyId, room, schedule } = req.body;
-    if (!name || !code || !department || !semester || !facultyId) {
-      return res.status(400).json({ success: false, error: 'Missing required fields' });
-    }
-    // Check for unique code
-    const existing = await prisma.course.findUnique({ where: { code } });
-    if (existing) {
-      return res.status(400).json({ success: false, error: 'Course code already exists' });
-    }
-    const course = await prisma.course.create({
-      data: {
-        name,
-        code,
-        department,
-        semester: parseInt(semester),
-        facultyId,
-        room: room || null,
-        schedule: schedule || null
-      }
-    });
+    const course = await adminService.createCourse(req.body);
     res.status(201).json({ success: true, data: course });
   } catch (error) {
-    console.error('[AdminController] Error creating course:', error);
-    res.status(500).json({ success: false, error: 'Failed to create course' });
+    next(error);
   }
 };
 
 // PUT /api/admin/courses/:id - Update a course/class
-exports.updateCourse = async (req, res) => {
+exports.updateCourse = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, code, department, semester, facultyId, room, schedule } = req.body;
-    const course = await prisma.course.findUnique({ where: { id } });
-    if (!course) return res.status(404).json({ success: false, error: 'Course not found' });
-    // Check for unique code if changed
-    if (code && code !== course.code) {
-      const codeExists = await prisma.course.findFirst({ where: { code, id: { not: id } } });
-      if (codeExists) {
-        return res.status(400).json({ success: false, error: 'Course code already exists' });
-      }
-    }
-    const updated = await prisma.course.update({
-      where: { id },
-      data: {
-        name: name || course.name,
-        code: code || course.code,
-        department: department || course.department,
-        semester: semester ? parseInt(semester) : course.semester,
-        facultyId: facultyId || course.facultyId,
-        room: room !== undefined ? room : course.room,
-        schedule: schedule !== undefined ? schedule : course.schedule
-      }
-    });
+    const updated = await adminService.updateCourse(id, req.body);
     res.json({ success: true, data: updated });
   } catch (error) {
-    console.error('[AdminController] Error updating course:', error);
-    res.status(500).json({ success: false, error: 'Failed to update course' });
+    next(error);
   }
 };
 
 // DELETE /api/admin/courses/:id - Delete a course/class
-exports.deleteCourse = async (req, res) => {
+exports.deleteCourse = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const course = await prisma.course.findUnique({ where: { id } });
-    if (!course) return res.status(404).json({ success: false, error: 'Course not found' });
-    // Delete related records first
-    await prisma.attendance.deleteMany({ where: { courseId: id } });
-    await prisma.enrollmentRequest.deleteMany({ where: { courseId: id } });
-    await prisma.leaveRequest.deleteMany({ where: { courseId: id } });
-    await prisma.qRSession.deleteMany({ where: { courseId: id } });
-    await prisma.announcement.deleteMany({ where: { courseId: id } });
-    // Delete the course
-    await prisma.course.delete({ where: { id } });
+    await adminService.deleteCourse(id);
     res.json({ success: true, message: 'Course deleted' });
   } catch (error) {
-    console.error('[AdminController] Error deleting course:', error);
-    res.status(500).json({ success: false, error: 'Failed to delete course' });
+    next(error);
   }
 };
 
@@ -704,56 +555,22 @@ exports.assignStudentsToBatch = async (req, res) => {
 }; 
 
 // Attendance Oversight
-exports.getAttendanceRecords = async (req, res) => {
+exports.getAttendanceRecords = async (req, res, next) => {
   try {
-    if (!req.user.admin) {
-      return res.status(403).json({
-        success: false,
-        message: 'Access denied. Not an admin account.'
-      });
+    if (!req.user || !req.user.admin) {
+      throw ApiError.forbidden('Access denied. Not an admin account.');
     }
 
-    const { courseId, studentId, dateFrom, dateTo } = req.query;
-    const where = {};
+    const options = {
+      ...req.query,
+      ...parsePagination(req.query)
+    };
     
-    if (courseId) where.course_id = courseId;
-    if (studentId) where.student_id = studentId;
-    if (dateFrom || dateTo) {
-      where.date = {};
-      if (dateFrom) where.date.gte = new Date(dateFrom);
-      if (dateTo) where.date.lte = new Date(dateTo);
-    }
+    const { records, total } = await adminService.getAttendanceRecords(options);
     
-    const records = await prisma.attendance.findMany({
-      where,
-      include: {
-        courses: { select: { id: true, name: true, code: true } },
-        students: { select: { id: true, name: true, email: true, roll_number: true } },
-      },
-      orderBy: { date: 'desc' }
-    });
-    
-    // Format the response to match frontend expectations
-    const formattedRecords = records.map(record => ({
-      id: record.id,
-      date: record.date,
-      status: record.status,
-      studentId: record.student_id,
-      studentName: record.students?.name || 'Unknown Student',
-      studentEmail: record.students?.email || '',
-      studentRollNumber: record.students?.roll_number || '',
-      courseId: record.course_id,
-      courseName: record.courses?.name || 'Unknown Course',
-      courseCode: record.courses?.code || '',
-      qrSessionId: record.qrSessionId,
-      createdAt: record.created_at,
-      updatedAt: record.updated_at
-    }));
-    
-    res.json({ success: true, data: formattedRecords });
+    res.json(paginatedResponse(records, total, options));
   } catch (error) {
-    console.error('[AdminController] Error fetching attendance records:', error);
-    res.status(500).json({ success: false, error: 'Failed to fetch attendance records' });
+    next(error);
   }
 };
 

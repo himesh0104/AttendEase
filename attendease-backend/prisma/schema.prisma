@@ -8,6 +8,12 @@ datasource db {
   directUrl  = env("DIRECT_URL")
 }
 
+enum Role {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
 model Department {
   id          String    @id @default(uuid()) @db.Uuid
   name        String    @unique
@@ -50,7 +56,7 @@ model Student {
   departmentId       String?                @db.Uuid
   created_at         DateTime               @default(now()) @db.Timestamptz(6)
   updated_at         DateTime               @updatedAt @db.Timestamptz(6)
-  role               String                 @default("STUDENT")
+  role               Role                   @default(STUDENT)
   bookmarks          AnnouncementBookmark[]
   attendance         Attendance[]
   enrollmentRequests EnrollmentRequest[]
@@ -73,7 +79,7 @@ model Faculty {
   name          String
   created_at    DateTime       @default(now()) @db.Timestamptz(6)
   updated_at    DateTime       @updatedAt @db.Timestamptz(6)
-  role          String         @default("FACULTY")
+  role          Role           @default(FACULTY)
   employeeId    String?
   facultyId     String         @unique
   id            String         @id @default(uuid()) @db.Uuid
@@ -95,7 +101,7 @@ model Admin {
   name         String
   created_at   DateTime        @default(now()) @db.Timestamptz(6)
   updated_at   DateTime        @updatedAt @db.Timestamptz(6)
-  role         String          @default("ADMIN")
+  role         Role            @default(ADMIN)
   promoted_by  String?         @db.Uuid
   promoted_at  DateTime?
   activities   AdminActivity[]
@@ -156,6 +162,7 @@ model Attendance {
   qrSession   QRSession? @relation(fields: [qrSessionId], references: [id])
   students    Student    @relation(fields: [student_id], references: [id])
 
+  @@unique([student_id, qrSessionId])
   @@index([course_id])
   @@index([date])
   @@index([student_id])

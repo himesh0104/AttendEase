@@ -266,7 +266,7 @@ export const studentService = {
       return response.data;
     } catch (error: any) {
       console.error('[API] Mark attendance error:', error);
-      if (error.response?.status === 400) {
+      if (error.response?.status === 400 || error.response?.status === 409) {
         throw new Error(error.response.data.message || 'Invalid QR code or session expired');
       }
       throw error;

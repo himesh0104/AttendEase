@@ -181,6 +181,8 @@ const App = () => {
               <DashboardLayout><MarkAttendance /></DashboardLayout>
             </ProtectedRoute>
           } />
+
+          
           <Route path="/analytics" element={
             <ProtectedRoute allowedRoles={['STUDENT', 'FACULTY', 'ADMIN']}>
               <DashboardLayout><AnalyticsReports /></DashboardLayout>
