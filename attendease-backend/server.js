@@ -4,9 +4,11 @@ require('dotenv').config();
 const requiredEnvVars = ['DATABASE_URL', 'JWT_SECRET', 'ADMIN_INVITE_CODE'];
 const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
 
+const logger = require('./src/lib/logger');
+
 if (missingEnvVars.length > 0) {
-  console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
-  console.error('Please check your .env file and ensure all required variables are set.');
+  logger.error('❌ Missing required environment variables: ' + missingEnvVars.join(', '));
+  logger.error('Please check your .env file and ensure all required variables are set.');
   process.exit(1);
 }
 
@@ -58,24 +60,18 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 
+const pinoHttp = require('pino-http');
+
 // Body parser middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+app.use(pinoHttp({ logger }));
+
 // Apply general rate limiter to all routes
 app.use(generalLimiter);
 
-// Request logging (development only)
-if (process.env.NODE_ENV !== 'production') {
-  app.use((req, res, next) => {
-    const start = Date.now();
-    res.on('finish', () => {
-      const duration = Date.now() - start;
-      console.log(`${req.method} ${req.url} ${res.statusCode} ${duration}ms`);
-    });
-    next();
-  });
-}
+// Request logging (handled by pino-http now)
 
 // Import routes
 const authRoutes = require('./src/routes/authRoutes');
@@ -107,8 +103,13 @@ if (process.env.VERCEL) {
 }
 
 // Health check endpoints
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok', db: 'ok', uptime: process.uptime(), ts: new Date().toISOString() });
+  } catch (error) {
+    res.status(503).json({ status: 'degraded', db: 'unreachable' });
+  }
 });
 
 app.get('/health', async (req, res) => {
@@ -176,12 +177,12 @@ app.use((req, res) => {
 
 // Centralized error handler
 app.use((err, req, res, _next) => {
-  console.error('Error:', {
+  logger.error({
     message: err.message,
     stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     url: req.url,
     method: req.method,
-  });
+  }, 'Error handled by middleware');
 
   const origin = req.headers.origin;
   if (origin && allowedOrigins.includes(origin)) {
@@ -208,31 +209,32 @@ app.use((err, req, res, _next) => {
   });
 });
 
-// Export for Vercel; start server locally
-if (process.env.VERCEL) {
+// Export for Vercel and tests; start server locally otherwise
+if (process.env.VERCEL || process.env.NODE_ENV === 'test') {
   module.exports = app;
 } else {
   const PORT = process.env.PORT || 5000;
   server.listen(PORT, () => {
-    console.log(`\n🚀 Server running on port ${PORT}`);
-    console.log(`📡 API: http://localhost:${PORT}/api`);
-    console.log(`❤️  Health: http://localhost:${PORT}/health`);
+    logger.info(`\n🚀 Server running on port ${PORT}`);
+    logger.info(`📡 API: http://localhost:${PORT}/api`);
+    logger.info(`❤️  Health: http://localhost:${PORT}/health`);
 
     // Initialize WebSocket
     socketManager.initialize(server);
-    console.log(`🔌 WebSocket initialized`);
+    logger.info(`🔌 WebSocket initialized`);
     
     // Start background scheduler
     schedulerService.start(5);
-    console.log(`⏰ Scheduler running (5min interval)\n`);
+    logger.info(`⏰ Scheduler running (5min interval)\n`);
   });
 
   // Graceful shutdown
-  const shutdown = (signal) => {
-    console.log(`\n${signal} received. Shutting down gracefully...`);
+  const shutdown = async (signal) => {
+    logger.info(`\n${signal} received. Shutting down gracefully...`);
     schedulerService.stop();
-    server.close(() => {
-      console.log('Server closed');
+    server.close(async () => {
+      await prisma.$disconnect();
+      logger.info('Server closed');
       process.exit(0);
     });
   };

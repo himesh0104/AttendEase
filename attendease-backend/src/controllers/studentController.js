@@ -213,3 +213,69 @@ exports.exportScanHistory = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.getTimetable = async (req, res, next) => {
+  try {
+    const studentId = req.user.student?.id;
+    if (!studentId) return res.status(403).json({ success: false, message: 'Not a student' });
+    const student = await prisma.student.findUnique({ where: { id: studentId } });
+    if (!student.batchId) return res.json({ success: true, data: [] });
+    
+    const timetable = await prisma.timetable.findMany({
+      where: { batchId: student.batchId },
+      include: { course: { select: { name: true, code: true, faculty: { select: { name: true } } } } }
+    });
+    res.json({ success: true, data: timetable });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getAttendanceRisk = async (req, res, next) => {
+  try {
+    const studentId = req.user.student?.id;
+    if (!studentId) return res.status(403).json({ success: false, message: 'Not a student' });
+    
+    const courses = await prisma.course.findMany({
+      where: { students: { some: { id: studentId } } }
+    });
+    
+    const risks = [];
+    for (const c of courses) {
+      const total = await prisma.attendance.count({ where: { student_id: studentId, course_id: c.id } });
+      const present = await prisma.attendance.count({ where: { student_id: studentId, course_id: c.id, status: 'present' } });
+      const percent = total > 0 ? (present / total) * 100 : 0;
+      
+      let status = 'Safe';
+      if (percent < 65) status = 'Detained';
+      else if (percent < 75) status = 'Condonation Required';
+      
+      const needed = Math.max(0, Math.ceil(0.75 * total) - present);
+      risks.push({ courseId: c.id, courseName: c.name, present, total, percent, status, needed });
+    }
+    res.json({ success: true, data: risks });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.requestCondonation = async (req, res, next) => {
+  try {
+    const studentId = req.user.student?.id;
+    if (!studentId) return res.status(403).json({ success: false, message: 'Not a student' });
+    const { courseId, reason, supportingDoc, currentPercent } = req.body;
+    
+    const reqObj = await prisma.condonationRequest.create({
+      data: {
+        studentId,
+        courseId,
+        reason,
+        supportingDoc,
+        currentPercent: currentPercent || 0
+      }
+    });
+    res.json({ success: true, data: reqObj });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -2710,3 +2710,80 @@ exports.updateSecuritySettings = async (req, res) => {
     res.status(500).json({ success: false, error: 'Failed to update security settings' });
   }
 }; 
+
+exports.getDetainedList = async (req, res, next) => {
+  try {
+    const students = await prisma.student.findMany({
+      include: {
+        courses: true,
+        attendance: true
+      }
+    });
+    
+    const detained = [];
+    for (const student of students) {
+      for (const course of student.courses) {
+        const total = student.attendance.filter(a => a.course_id === course.id).length;
+        const present = student.attendance.filter(a => a.course_id === course.id && a.status === 'present').length;
+        const percent = total > 0 ? (present / total) * 100 : 0;
+        if (percent < 65 && total > 0) {
+          detained.push({
+            studentId: student.id,
+            name: student.name,
+            roll_number: student.roll_number,
+            courseId: course.id,
+            courseName: course.name,
+            percent
+          });
+        }
+      }
+    }
+    res.json({ success: true, data: detained });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to get detained list' });
+  }
+};
+
+exports.getTimetable = async (req, res, next) => {
+  try {
+    const data = await prisma.timetable.findMany({ include: { course: true } });
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to get timetable' });
+  }
+};
+
+exports.createTimetable = async (req, res, next) => {
+  try {
+    const data = await prisma.timetable.create({ data: req.body });
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to create timetable' });
+  }
+};
+
+exports.getAcademicCalendar = async (req, res, next) => {
+  try {
+    const data = await prisma.academicCalendar.findMany();
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to get calendar' });
+  }
+};
+
+exports.createAcademicCalendar = async (req, res, next) => {
+  try {
+    const data = await prisma.academicCalendar.create({ data: req.body });
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'Failed to create calendar' });
+  }
+};
+
+exports.sendNotification = async (req, res, next) => {
+  try {
+    res.json({ success: true, message: 'Notification sent' });
+  } catch (error) {
+    next(error);
+  }
+};

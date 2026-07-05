@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
     container_name: attendease-db
@@ -20,9 +19,10 @@ services:
       timeout: 5s
       retries: 5
 
-  # Backend API
   backend:
-    build: ./attendease-backend
+    build: 
+      context: ./attendease-backend
+      dockerfile: Dockerfile
     container_name: attendease-backend
     environment:
       DATABASE_URL: postgresql://attendease_user:${POSTGRES_PASSWORD:-attendease_password}@postgres:5432/attendease
@@ -36,14 +36,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ./attendease-backend:/app
-      - /app/node_modules
     restart: unless-stopped
 
-  # Frontend
   frontend:
-    build: ./AttendEase
+    build:
+      context: ./AttendEase
+      dockerfile: Dockerfile
     container_name: attendease-frontend
     environment:
       VITE_API_URL: http://localhost:5000/api

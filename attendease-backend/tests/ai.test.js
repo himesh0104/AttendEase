@@ -5,13 +5,15 @@
  * simulator engine, and NL query parser.
  */
 
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
 // Mock prisma before requiring modules
-jest.mock('../src/lib/prisma', () => ({
+vi.mock('../src/lib/prisma', () => ({
   attendance: {
-    findMany: jest.fn(),
+    findMany: vi.fn(),
   },
   course: {
-    findMany: jest.fn(),
+    findMany: vi.fn(),
   },
 }));
 
@@ -19,6 +21,10 @@ const conversationMemory = require('../src/services/conversationMemory');
 const nlQueryParser = require('../src/services/nlQueryParser');
 
 describe('ConversationMemory', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
   beforeEach(() => {
     conversationMemory.sessions.clear();
   });

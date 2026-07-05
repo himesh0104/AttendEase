@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
 const authenticateToken = require('../middleware/authMiddleware');
+const { rbac } = require('../middleware/rbac');
 const multer = require('multer');
 const bcrypt = require('bcrypt');
 const { PrismaClient } = require('@prisma/client');
@@ -113,6 +114,16 @@ router.put('/announcements/:id', adminController.updateAnnouncement);
 router.delete('/announcements/:id', adminController.deleteAnnouncement);
 router.get('/notification-templates', adminController.getNotificationTemplates);
 router.post('/notification-templates', adminController.createNotificationTemplate);
+
+// Notification Routes
+router.post('/notify', rbac('manage_communications'), adminController.sendNotification);
+
+// New Routes
+router.get('/detained-list', rbac('manage_users'), adminController.getDetainedList);
+router.get('/timetable', rbac('manage_system'), adminController.getTimetable);
+router.post('/timetable', rbac('manage_system'), adminController.createTimetable);
+router.get('/academic-calendar', rbac('manage_system'), adminController.getAcademicCalendar);
+router.post('/academic-calendar', rbac('manage_system'), adminController.createAcademicCalendar);
 
 // System Settings & Security
 router.get('/roles', adminController.getRoles);

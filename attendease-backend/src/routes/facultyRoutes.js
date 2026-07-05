@@ -74,4 +74,8 @@ router.post('/attendance/process-expired', facultyController.processExpiredSessi
 router.post('/attendance/sessions/:sessionId/mark-absent', facultyController.markAbsentForSession);
 router.get('/attendance/sessions/:sessionId/stats', facultyController.getSessionAttendanceStats);
 
+// Condonation routes
+router.get('/condonation', facultyController.getCondonationRequests);
+router.put('/condonation/:id', facultyController.updateCondonationRequest);
+
 module.exports = router; 

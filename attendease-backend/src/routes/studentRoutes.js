@@ -4,6 +4,7 @@ const prisma = require('../lib/prisma');
 const authMiddleware = require('../middleware/authMiddleware');
 const studentController = require('../controllers/studentController');
 const { validate, schemas } = require('../middleware/validator');
+const { qrScanLimiter, heavyLimiter } = require('../middleware/rateLimiter');
 
 // Apply auth middleware to all routes
 router.use(authMiddleware);
@@ -73,8 +74,8 @@ router.get('/all-courses', async (req, res) => {
 // Attendance
 router.get('/attendance', studentController.getAttendance);
 router.get('/scan-history', studentController.getScanHistory);
-router.post('/scan-qr', validate(schemas.markAttendance), studentController.scanQR);
-router.get('/scan-history/export', studentController.exportScanHistory);
+router.post('/scan-qr', qrScanLimiter, validate(schemas.markAttendance), studentController.scanQR);
+router.get('/scan-history/export', heavyLimiter, studentController.exportScanHistory);
 
 // Debug endpoint to check QR session details
 router.get('/debug/qr-session/:sessionId', async (req, res) => {
@@ -410,5 +411,10 @@ router.get('/all-courses', async (req, res) => {
 
 // Get analytics
 router.get('/analytics', studentController.getAnalytics);
+
+// Timetable, Risk, Condonation
+router.get('/timetable', studentController.getTimetable);
+router.get('/attendance/risk', studentController.getAttendanceRisk);
+router.post('/condonation', studentController.requestCondonation);
 
 module.exports = router; 

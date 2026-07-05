@@ -402,6 +402,49 @@ const facultyController = {
     } catch (error) {
       next(error);
     }
+  },
+
+  getCondonationRequests: async (req, res, next) => {
+    try {
+      const facultyId = req.user.faculty?.id;
+      if (!facultyId) return res.status(403).json({ success: false, message: 'Not a faculty' });
+      
+      const courses = await prisma.course.findMany({ where: { faculty_id: facultyId }, select: { id: true } });
+      const courseIds = courses.map(c => c.id);
+      
+      const requests = await prisma.condonationRequest.findMany({
+        where: { courseId: { in: courseIds } },
+        include: {
+          student: { select: { name: true, roll_number: true, email: true } },
+          course: { select: { name: true, code: true } }
+        }
+      });
+      res.json({ success: true, data: requests });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  updateCondonationRequest: async (req, res, next) => {
+    try {
+      const facultyId = req.user.faculty?.id;
+      if (!facultyId) return res.status(403).json({ success: false, message: 'Not a faculty' });
+      const { id } = req.params;
+      const { status, facultyNote } = req.body;
+      
+      const reqObj = await prisma.condonationRequest.update({
+        where: { id },
+        data: {
+          status,
+          facultyNote,
+          reviewedBy: facultyId,
+          reviewedAt: new Date()
+        }
+      });
+      res.json({ success: true, data: reqObj });
+    } catch (error) {
+      next(error);
+    }
   }
 };
 

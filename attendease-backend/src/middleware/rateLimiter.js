@@ -69,9 +69,26 @@ const heavyLimiter = rateLimit({
   },
 });
 
+// QR Scan rate limit (prevent brute forcing)
+const qrScanLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // max 20 scans per 15 min
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many scan attempts. Please wait.',
+    retryAfter: 900,
+  },
+  keyGenerator: (req) => {
+    return req.user?.id || req.ip;
+  },
+});
+
 module.exports = {
   generalLimiter,
   authLimiter,
   aiLimiter,
   heavyLimiter,
+  qrScanLimiter,
 };

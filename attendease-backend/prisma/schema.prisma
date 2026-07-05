@@ -19,8 +19,10 @@ model Department {
   name        String    @unique
   code        String?   @unique
   description String?
+  collegeId   String?   @db.Uuid
   created_at  DateTime  @default(now()) @db.Timestamptz(6)
   updated_at  DateTime  @updatedAt @db.Timestamptz(6)
+  college     College?  @relation(fields: [collegeId], references: [id])
   students    Student[]
   faculty     Faculty[]
   batches     Batch[]
@@ -312,4 +314,56 @@ model Feedback {
   @@index([category])
   @@index([createdAt])
   @@map("feedback")
+}
+
+model College {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @unique
+  code        String       @unique
+  university  String       @default("SPPU")
+  city        String?
+  state       String?      @default("Maharashtra")
+  createdAt   DateTime     @default(now())
+  departments Department[]
+  @@map("colleges")
+}
+
+model AcademicCalendar {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  startDate   DateTime
+  endDate     DateTime
+  type        String   // 'semester', 'exam', 'holiday', 'event'
+  description String?
+  collegeId   String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  @@map("academic_calendar")
+}
+
+model CondonationRequest {
+  id             String    @id @default(uuid()) @db.Uuid
+  studentId      String    @db.Uuid
+  courseId       String    @db.Uuid
+  currentPercent Float
+  reason         String
+  supportingDoc  String?
+  facultyNote    String?
+  status         String    @default("pending")
+  reviewedBy     String?   @db.Uuid
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  @@map("condonation_requests")
+}
+
+model Timetable {
+  id            String   @id @default(uuid()) @db.Uuid
+  batchId       String   @db.Uuid
+  semester      Int
+  dayOfWeek     Int      // 0=Mon, 5=Sat
+  period        Int      // 1–6
+  courseId      String   @db.Uuid
+  room          String?
+  isLab         Boolean  @default(false)
+  effectiveFrom DateTime
+  @@map("timetable")
 }
