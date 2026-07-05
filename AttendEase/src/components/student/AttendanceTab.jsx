@@ -232,6 +232,18 @@ const CourseCard = ({ course, stats, onViewDetails }) => {
         </div>
       </div>
       
+      <div className="mt-2 text-sm">
+        {stats.percentage < 75 ? (
+          <div className="text-red-300">
+            Requires <strong>{stats.neededForSafety}</strong> more present to reach 75%.
+          </div>
+        ) : (
+          <div className="text-green-300">
+            Safe to miss <strong>{stats.canMiss}</strong> class(es).
+          </div>
+        )}
+      </div>
+      
       {isHovered && (
         <button 
           onClick={() => onViewDetails(course)}
@@ -389,7 +401,7 @@ const AttendanceTab = () => {
                 )}
               </div>
               
-              <div className="flex-1 space-y-6">
+              <div className="flex-1 space-y-6 w-full">
                 <div className="flex items-center gap-3">
                   <Award className="h-8 w-8 text-purple-300" />
                   <span className="text-3xl font-bold text-white">Overall Attendance</span>
@@ -420,6 +432,34 @@ const AttendanceTab = () => {
                     <span className="text-2xl font-bold text-white">{stats.overall?.total ?? 0}</span>
                   </div>
                 </div>
+
+                {/* Risk Card / SPPU Insights */}
+                <div className={`mt-4 p-4 rounded-xl border flex items-start gap-3 shadow-lg ${
+                  stats.overall?.percentage < 75 
+                  ? 'bg-red-500/20 border-red-500/40 text-red-100' 
+                  : 'bg-green-500/20 border-green-500/40 text-green-100'
+                }`}>
+                  <AlertCircle className={`h-6 w-6 mt-1 flex-shrink-0 ${stats.overall?.percentage < 75 ? 'text-red-400' : 'text-green-400'}`} />
+                  <div>
+                    <h4 className="font-bold text-lg mb-1">SPPU 75% Rule Status</h4>
+                    {stats.overall?.percentage < 75 ? (
+                      <p>You need to attend the next <strong>{stats.overall?.neededForSafety}</strong> classes to safely reach 75%. Keep it up!</p>
+                    ) : (
+                      <p>You can safely miss <strong>{stats.overall?.canMiss}</strong> classes while maintaining 75% attendance.</p>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Condonation Alert */}
+                {stats.overall?.percentage >= 65 && stats.overall?.percentage < 75 && (
+                  <div className="mt-2 p-4 rounded-xl border bg-yellow-500/20 border-yellow-500/40 text-yellow-100 flex items-start gap-3 shadow-lg">
+                    <AlertCircle className="h-6 w-6 mt-1 flex-shrink-0 text-yellow-400" />
+                    <div>
+                      <h4 className="font-bold text-lg mb-1">Condonation Notice</h4>
+                      <p>You are in the 65%-75% condonation window. Medical or sports certificates are required for this term. Please submit them to your HOD.</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </Card>

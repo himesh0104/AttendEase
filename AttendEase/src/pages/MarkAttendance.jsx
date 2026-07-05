@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {Loader2, AlertCircle} from 'lucide-react';
@@ -7,6 +7,10 @@ import API_CONFIG from '@/config/api.config';
 
 const MarkAttendance = () => {
   const { sessionId } = useParams();
+  const [searchParams] = useSearchParams();
+  const sig = searchParams.get('sig');
+  const exp = searchParams.get('exp');
+  
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 {{ ... }}
@@ -40,7 +44,9 @@ const MarkAttendance = () => {
         },
         body: JSON.stringify({
           sessionId,
-          classId: sessionData?.classId
+          classId: sessionData?.classId,
+          sig,
+          exp
         })
       });
       const data = await response.json();

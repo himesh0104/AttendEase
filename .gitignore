@@ -142,3 +142,6 @@ AttendEase/.vite/
 
 # Local development
 .local/
+repomix-output.xml
+pubspec.lock
+InternalBytecode.js

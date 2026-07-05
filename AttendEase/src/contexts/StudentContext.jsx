@@ -258,11 +258,16 @@ const requestEnrollment = useCallback(async (courseId) => {
       // If no classes have been created yet (total = 0), show 100% attendance
       const percentage = total === 0 ? 100 : total > 0 ? Math.round((attended / total) * 100) : 0;
       
+      const neededForSafety = Math.max(0, Math.ceil(3 * total - 4 * attended));
+      const canMiss = Math.max(0, Math.floor((4 * attended / 3) - total));
+
       courseWiseAttendance[course.code] = {
         total,
         attended,
         absent: total - attended,
-        percentage
+        percentage,
+        neededForSafety,
+        canMiss
       };
     });
 
@@ -272,13 +277,18 @@ const requestEnrollment = useCallback(async (courseId) => {
     // If no classes have been created yet (totalClasses = 0), show 100% attendance
     const overallPercentage = totalClasses === 0 ? 100 : totalClasses > 0 ? Math.round((overallAttendance / totalClasses) * 100) : 0;
 
+    const overallNeededForSafety = Math.max(0, Math.ceil(3 * totalClasses - 4 * overallAttendance));
+    const overallCanMiss = Math.max(0, Math.floor((4 * overallAttendance / 3) - totalClasses));
+
     return {
       courseWiseAttendance,
       overall: {
         total: totalClasses,
         attended: overallAttendance,
         absent: totalClasses - overallAttendance,
-        percentage: overallPercentage
+        percentage: overallPercentage,
+        neededForSafety: overallNeededForSafety,
+        canMiss: overallCanMiss
       }
     };
   }, [courses, attendance]);

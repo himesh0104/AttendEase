@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
 const authenticateToken = require('../middleware/authMiddleware');
+const { authorizeRoles, ROLES } = require('../middleware/rbac');
 const multer = require('multer');
 const bcrypt = require('bcrypt');
 const { PrismaClient } = require('@prisma/client');
@@ -52,11 +53,15 @@ router.post('/create-initial-admin', async (req, res) => {
 
 // --- All other admin routes require authentication ---
 router.use(authenticateToken);
+router.use(authorizeRoles(ROLES.ADMIN));
 
 // GET /api/admin/stats
-router.get('/stats', adminController.getStats);
+router.get('/stats', adminController.getDashboardStats);
 // Alias for frontend expectation: GET /api/admin/dashboard
 router.get('/dashboard', adminController.getStats);
+
+// Get SPPU curriculum data
+router.get('/curriculum', adminController.getSPPUCurriculum);
 
 // User management
 router.get('/users', adminController.listUsers);

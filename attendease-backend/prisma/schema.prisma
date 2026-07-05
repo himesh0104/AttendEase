@@ -8,6 +8,21 @@ datasource db {
   directUrl  = env("DIRECT_URL")
 }
 
+model College {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @unique
+  address     String?
+  contact     String?
+  created_at  DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime     @updatedAt @db.Timestamptz(6)
+  departments Department[]
+  students    Student[]
+  faculty     Faculty[]
+  admins      Admin[]
+  
+  @@map("colleges")
+}
+
 model Department {
   id          String    @id @default(uuid()) @db.Uuid
   name        String    @unique
@@ -15,9 +30,12 @@ model Department {
   description String?
   created_at  DateTime  @default(now()) @db.Timestamptz(6)
   updated_at  DateTime  @updatedAt @db.Timestamptz(6)
+  collegeId   String?   @db.Uuid
+  college     College?  @relation(fields: [collegeId], references: [id])
   students    Student[]
   faculty     Faculty[]
   batches     Batch[]
+  @@index([collegeId])
   @@index([name])
   @@index([code])
   @@map("departments")
@@ -60,6 +78,9 @@ model Student {
   batch              Batch?                 @relation(fields: [batchId], references: [id])
   department         Department?            @relation(fields: [departmentId], references: [id])
   courses            Course[]               @relation("CourseToStudent")
+  collegeId          String?                @db.Uuid
+  college            College?               @relation(fields: [collegeId], references: [id])
+  @@index([collegeId])
   @@index([email])
   @@index([enrollment_number])
   @@index([roll_number])
@@ -82,7 +103,10 @@ model Faculty {
   courses       Course[]
   qrSessions    QRSession[]
   department    Department?    @relation(fields: [department_id], references: [id])
+  collegeId     String?        @db.Uuid
+  college       College?       @relation(fields: [collegeId], references: [id])
 
+  @@index([collegeId])
   @@index([email])
   @@index([department_id])
   @@map("faculty")
@@ -101,6 +125,10 @@ model Admin {
   activities   AdminActivity[]
   supportTicketsResponded SupportTicket[]
   feedbackReviewed        Feedback[]
+  collegeId    String?         @db.Uuid
+  college      College?        @relation(fields: [collegeId], references: [id])
+  
+  @@index([collegeId])
   @@index([email])
   @@map("admins")
 }
@@ -160,6 +188,7 @@ model Attendance {
   @@index([date])
   @@index([student_id])
   @@index([qrSessionId])
+  @@unique([student_id, qrSessionId])
   @@map("attendance")
 }
 

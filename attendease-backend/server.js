@@ -12,6 +12,9 @@ if (missingEnvVars.length > 0) {
 
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const pinoHttp = require('pino-http');
+const logger = require('./src/utils/logger');
 const prisma = require('./src/lib/prisma');
 
 if (process.env.NODE_ENV === 'production') {
@@ -39,7 +42,10 @@ app.use(cors({
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
     
-    return callback(null, true);
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
@@ -48,16 +54,12 @@ app.use(cors({
 
 // Explicitly handle CORS preflight for all routes
 app.options('*', cors());
+app.use(helmet());
+app.use(pinoHttp({ logger }));
 
 // Body parser middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-if (process.env.NODE_ENV !== 'production') {
-  app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
-    next();
-  });
-}
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Import routes
 const authRoutes = require('./src/routes/authRoutes');
@@ -66,13 +68,14 @@ const facultyRoutes = require('./src/routes/facultyRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const adminPromotionRoutes = require('./src/routes/adminPromotionRoutes');
 const authMiddleware = require('./src/middleware/authMiddleware');
-const schedulerService = require('./src/services/schedulerService');
+const { errorHandler, notFoundHandler } = require('./src/middleware/errorMiddleware');
+const { startCronJobs } = require('./src/services/cronService');
 
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use('/api/student', authMiddleware, studentRoutes);
 app.use('/api/faculty', authMiddleware, facultyRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/admin', authMiddleware, adminRoutes);
 app.use('/api/admin-promotion', adminPromotionRoutes);
 
 // Simple API health check (scoped under /api for frontend baseURL convenience)
@@ -165,7 +168,19 @@ app.use((err, req, res, next) => {
   });
 });
 
-// List all registered routes for debugging (development only)
+// List all registered routes for debugging// Serve static frontend in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../AttendEase/dist')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../AttendEase/dist/index.html'));
+  });
+}
+
+const SPPU_CURRICULUM = require('./src/utils/sppu-curriculum');
+app.get('/api/curriculum', (req, res) => {
+  res.json({ success: true, data: SPPU_CURRICULUM });
+});
+
 if (process.env.NODE_ENV !== 'production') {
   app._router.stack.forEach(function(r){
     if (r.route && r.route.path){
@@ -175,21 +190,18 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // Start server
+// Start cron jobs
+startCronJobs();
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`API available at http://localhost:${PORT}/api`);
-  
-  // Start the background scheduler for processing expired QR sessions
-  // Check every 5 minutes for expired sessions
-  schedulerService.start(5);
-  console.log('Background scheduler started - checking for expired QR sessions every 5 minutes');
 });
 
 // Graceful shutdown
 process.on('SIGINT', () => {
   console.log('\nReceived SIGINT. Graceful shutdown...');
-  schedulerService.stop();
   process.exit(0);
 });
 

@@ -1049,6 +1049,7 @@ const facultyController = {
   },
 };
 
+const crypto = require('crypto');
 const prisma = require('../lib/prisma');
 const bcrypt = require('bcryptjs');
 const AttendanceService = require('../services/attendanceService');
@@ -1097,7 +1098,9 @@ const createQRSession = async (req, res) => {
     console.log('[createQRSession] QR Session created:', qrSession.id);
     
     // Generate QR code URL (this would typically be a URL that students can scan)
-    const qrCodeUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/scan/${qrSession.id}`;
+    const payload = `${qrSession.id}:${expiresAt.getTime()}`;
+    const sig = crypto.createHmac('sha256', process.env.JWT_SECRET || 'secret').update(payload).digest('hex');
+    const qrCodeUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/scan/${qrSession.id}?sig=${sig}&exp=${expiresAt.getTime()}`;
     
     return res.status(201).json({ 
       success: true, 

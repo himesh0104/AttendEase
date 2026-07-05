@@ -41,22 +41,6 @@ import LeaveRequestsTab from '../components/faculty/LeaveRequestsTab';
 import StudentAttendanceTab from '../components/faculty/StudentAttendanceTab';
 import ClassHistoryTab from '../components/faculty/ClassHistoryTab';
 
-const subjectsByYear = {
-  FE: [
-    { id: 1, name: '310101 Engineering Mathematics I' },
-    { id: 2, name: '310102 Engineering Physics I' },
-    { id: 3, name: '310103 Engineering Chemistry'},
-    { id: 4, name: '310104 Basic Electrical Engineering'},
-    { id: 5, name: '310105 Engineering Mechanics'},
-    { id: 6, name: '310106 Computer Programming'},
-    { id: 7, name: '310107 Environmental Studies / Audit Course'},
-    { id: 8, name: '310108 Engineering Graphics'},
-  ],
-  SE: [],
-  TE: [],
-  BE: [],
-};
-
 const FacultyDashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -76,6 +60,7 @@ const FacultyDashboard = () => {
   const [addCourseLoading, setAddCourseLoading] = useState(false);
   const [addCourseError, setAddCourseError] = useState('');
   const [addCourseSuccess, setAddCourseSuccess] = useState('');
+  const [subjectsByYear, setSubjectsByYear] = useState({ FE: [], SE: [], TE: [], BE: [] });
   const [selectedYear, setSelectedYear] = useState('FE');
   const yearOptions = [
     { label: 'First Year (FE)', value: 'FE' },
@@ -99,6 +84,31 @@ const FacultyDashboard = () => {
   }, [selectedClass]);
 
   useEffect(() => { setQrSessionId(''); }, [selectedYear, selectedClass, sessionDate, sessionTime, sessionRoom, duration]);
+
+  useEffect(() => {
+    const fetchCurriculum = async () => {
+      try {
+        const response = await fetch(`http://localhost:5000/api/curriculum`);
+        const data = await response.json();
+        if (data.success && data.data) {
+          const formatted = { FE: [], SE: [], TE: [], BE: [] };
+          Object.values(data.data).forEach(branch => {
+            Object.entries(branch).forEach(([year, details]) => {
+              if (formatted[year]) {
+                details.subjects.forEach(sub => {
+                  formatted[year].push({ id: sub.code, name: `${sub.code} ${sub.name}` });
+                });
+              }
+            });
+          });
+          setSubjectsByYear(formatted);
+        }
+      } catch (err) {
+        console.error('Failed to fetch curriculum:', err);
+      }
+    };
+    fetchCurriculum();
+  }, []);
 
   useEffect(() => {
     fetchEnrollmentRequests();

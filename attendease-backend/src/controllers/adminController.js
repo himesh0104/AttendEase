@@ -37,6 +37,18 @@ function getUserModel(role) {
   }
 }
 
+const SPPU_CURRICULUM = require('../utils/sppu-curriculum');
+
+// GET /api/admin/curriculum
+exports.getSPPUCurriculum = async (req, res) => {
+  try {
+    res.json({ success: true, data: SPPU_CURRICULUM });
+  } catch (error) {
+    console.error('[AdminController] Error fetching curriculum:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch curriculum' });
+  }
+};
+
 // GET /api/admin/users - List all users
 exports.listUsers = async (req, res) => {
   try {
@@ -51,19 +63,19 @@ exports.listUsers = async (req, res) => {
     let students = [], faculty = [], admins = [];
     
     try {
-      students = await prisma.$queryRaw`SELECT * FROM students ORDER BY name`;
+      students = await prisma.student.findMany({ orderBy: { name: 'asc' } });
     } catch (err) {
       console.error('Error fetching students:', err);
     }
     
     try {
-      faculty = await prisma.$queryRaw`SELECT * FROM faculty ORDER BY name`;
+      faculty = await prisma.faculty.findMany({ orderBy: { name: 'asc' } });
     } catch (err) {
       console.error('Error fetching faculty:', err);
     }
     
     try {
-      admins = await prisma.$queryRaw`SELECT * FROM admins ORDER BY name`;
+      admins = await prisma.admin.findMany({ orderBy: { name: 'asc' } });
     } catch (err) {
       console.error('Error fetching admins:', err);
     }
@@ -93,11 +105,11 @@ exports.listUsersByRole = async (req, res) => {
     
     try {
       if (role === 'STUDENT') {
-        users = await prisma.$queryRaw`SELECT * FROM students ORDER BY name`;
+        users = await prisma.student.findMany({ orderBy: { name: 'asc' } });
       } else if (role === 'FACULTY') {
-        users = await prisma.$queryRaw`SELECT * FROM faculty ORDER BY name`;
+        users = await prisma.faculty.findMany({ orderBy: { name: 'asc' } });
       } else if (role === 'ADMIN') {
-        users = await prisma.$queryRaw`SELECT * FROM admins ORDER BY name`;
+        users = await prisma.admin.findMany({ orderBy: { name: 'asc' } });
       } else {
         return res.status(400).json({ success: false, error: 'Invalid role' });
       }
@@ -532,35 +544,19 @@ exports.listFaculty = async (req, res) => {
 // GET /api/admin/batches - List all batches
 exports.listBatches = async (req, res) => {
   try {
-    // Simple query to get batches
-    const batches = await prisma.$queryRaw`SELECT * FROM "Batch" ORDER BY name`;
-    
-    // For each batch, get counts and department info separately
-    const batchesWithInfo = await Promise.all(
-      batches.map(async (batch) => {
-        try {
-          const [studentCount, departmentInfo] = await Promise.all([
-            prisma.$queryRaw`SELECT COUNT(*) as count FROM students WHERE "batchId" = ${batch.id}`,
-            batch.departmentId ? 
-              prisma.$queryRaw`SELECT name FROM departments WHERE id = ${batch.departmentId}` : 
-              Promise.resolve([])
-          ]);
-          
-          return {
-            ...batch,
-            student_count: Number(studentCount[0]?.count || 0),
-            department_name: departmentInfo[0]?.name || null
-          };
-        } catch (infoError) {
-          console.error('Error getting info for batch:', batch.id, infoError);
-          return {
-            ...batch,
-            student_count: 0,
-            department_name: null
-          };
-        }
-      })
-    );
+    const batches = await prisma.batch.findMany({
+      orderBy: { name: 'asc' },
+      include: {
+        _count: { select: { students: true } },
+        department: { select: { name: true } }
+      }
+    });
+
+    const batchesWithInfo = batches.map(batch => ({
+      ...batch,
+      student_count: batch._count.students,
+      department_name: batch.department?.name || null
+    }));
     
     res.json({ success: true, data: batchesWithInfo });
   } catch (error) {
@@ -592,22 +588,26 @@ exports.createBatch = async (req, res) => {
       return res.status(400).json({ success: false, error: 'Name and year are required' });
     }
     
-    const id = crypto.randomUUID();
-    const now = new Date();
+    const batch = await prisma.batch.create({
+      data: {
+        name,
+        year,
+        description: description || null,
+        departmentId: departmentId || null,
+        section: section || null,
+        capacity: capacity ? parseInt(capacity) : null
+      },
+      include: {
+        department: { select: { name: true } }
+      }
+    });
+
+    const formattedBatch = {
+      ...batch,
+      department_name: batch.department?.name || null
+    };
     
-    await prisma.$executeRaw`
-      INSERT INTO "Batch" (id, name, year, description, "departmentId", section, capacity, "createdAt", "updatedAt")
-      VALUES (${id}::uuid, ${name}, ${year}, ${description}, ${departmentId ? departmentId + '::uuid' : null}, ${section}, ${capacity ? parseInt(capacity) : null}, ${now}, ${now})
-    `;
-    
-    const batch = await prisma.$queryRaw`
-      SELECT b.*, d.name as department_name 
-      FROM "Batch" b
-      LEFT JOIN departments d ON b."departmentId" = d.id
-      WHERE b.id = ${id}::uuid
-    `;
-    
-    res.status(201).json({ success: true, data: batch[0] });
+    res.status(201).json({ success: true, data: formattedBatch });
   } catch (error) {
     console.error('[AdminController] Error creating batch:', error);
     res.status(500).json({ success: false, error: 'Failed to create batch' });
@@ -619,29 +619,28 @@ exports.updateBatch = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, year, description, departmentId, section, capacity } = req.body;
-    const now = new Date();
     
-    await prisma.$executeRaw`
-      UPDATE "Batch" 
-      SET name = ${name}, year = ${year}, description = ${description}, 
-          "departmentId" = ${departmentId ? departmentId + '::uuid' : null}, 
-          section = ${section}, capacity = ${capacity ? parseInt(capacity) : null}, 
-          "updatedAt" = ${now}
-      WHERE id = ${id}::uuid
-    `;
+    const batch = await prisma.batch.update({
+      where: { id },
+      data: {
+        name,
+        year,
+        description: description || null,
+        departmentId: departmentId || null,
+        section: section || null,
+        capacity: capacity ? parseInt(capacity) : null
+      },
+      include: {
+        department: { select: { name: true } }
+      }
+    });
+
+    const formattedBatch = {
+      ...batch,
+      department_name: batch.department?.name || null
+    };
     
-    const batch = await prisma.$queryRaw`
-      SELECT b.*, d.name as department_name 
-      FROM "Batch" b
-      LEFT JOIN departments d ON b."departmentId" = d.id
-      WHERE b.id = ${id}::uuid
-    `;
-    
-    if (batch.length === 0) {
-      return res.status(404).json({ success: false, error: 'Batch not found' });
-    }
-    
-    res.json({ success: true, data: batch[0] });
+    res.json({ success: true, data: formattedBatch });
   } catch (error) {
     console.error('[AdminController] Error updating batch:', error);
     res.status(500).json({ success: false, error: 'Failed to update batch' });
@@ -653,25 +652,20 @@ exports.deleteBatch = async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Check if batch has associated students
-    const studentCount = await prisma.$queryRaw`
-      SELECT COUNT(*) as count FROM students WHERE "batchId" = ${id}::uuid
-    `;
+    const studentCount = await prisma.student.count({
+      where: { batchId: id }
+    });
     
-    if (Number(studentCount[0].count) > 0) {
+    if (studentCount > 0) {
       return res.status(400).json({ 
         success: false, 
         error: 'Cannot delete batch with associated students' 
       });
     }
     
-    const result = await prisma.$executeRaw`
-      DELETE FROM "Batch" WHERE id = ${id}::uuid
-    `;
-    
-    if (result === 0) {
-      return res.status(404).json({ success: false, error: 'Batch not found' });
-    }
+    await prisma.batch.delete({
+      where: { id }
+    });
     
     res.json({ success: true, message: 'Batch deleted successfully' });
   } catch (error) {
@@ -689,12 +683,10 @@ exports.assignStudentsToBatch = async (req, res) => {
       return res.status(400).json({ success: false, error: 'User IDs array is required' });
     }
     
-    // Update students' batchId
-    for (const userId of userIds) {
-      await prisma.$executeRaw`
-        UPDATE students SET "batchId" = ${id}::uuid WHERE id = ${userId}::uuid
-      `;
-    }
+    await prisma.student.updateMany({
+      where: { id: { in: userIds } },
+      data: { batchId: id }
+    });
     
     res.json({ success: true, message: 'Students assigned to batch successfully' });
   } catch (error) {
@@ -815,96 +807,46 @@ exports.overrideAttendanceRecord = async (req, res) => {
 // Department Management
 exports.getDepartments = async (req, res) => {
   try {
-    // Simple query to get departments
-    const departments = await prisma.$queryRaw`SELECT * FROM departments ORDER BY name`;
-    
-    // For each department, get counts separately to avoid complex joins
-    const departmentsWithCounts = await Promise.all(
-      departments.map(async (dept) => {
-        try {
-          const [studentCount, facultyCount, batchCount] = await Promise.all([
-            prisma.$queryRaw`SELECT COUNT(*) as count FROM students WHERE "departmentId" = ${dept.id}`,
-            prisma.$queryRaw`SELECT COUNT(*) as count FROM faculty WHERE department_id = ${dept.id}`,
-            prisma.$queryRaw`SELECT COUNT(*) as count FROM "Batch" WHERE "departmentId" = ${dept.id}`
-          ]);
-          
-          return {
-            ...dept,
-            student_count: Number(studentCount[0]?.count || 0),
-            faculty_count: Number(facultyCount[0]?.count || 0),
-            batch_count: Number(batchCount[0]?.count || 0)
-          };
-        } catch (countError) {
-          console.error('Error getting counts for department:', dept.id, countError);
-          return {
-            ...dept,
-            student_count: 0,
-            faculty_count: 0,
-            batch_count: 0
-          };
-        }
-      })
-    );
-    
-    res.json({ success: true, data: departmentsWithCounts });
-  } catch (error) {
-    console.error('[AdminController] Error fetching departments:', error);
-    // Return mock data if database query fails
-    const mockDepartments = [
-      {
-        id: '1',
-        name: 'Computer Science',
-        code: 'CS',
-        description: 'Computer Science Department',
-        student_count: 0,
-        faculty_count: 0,
-        batch_count: 0,
-        created_at: new Date(),
-        updated_at: new Date()
-      },
-      {
-        id: '2', 
-        name: 'Mathematics',
-        code: 'MATH',
-        description: 'Mathematics Department',
-        student_count: 0,
-        faculty_count: 0,
-        batch_count: 0,
-        created_at: new Date(),
-        updated_at: new Date()
+    const departments = await prisma.department.findMany({
+      orderBy: { name: 'asc' },
+      include: {
+        _count: { select: { students: true, faculty: true, batches: true } }
       }
-    ];
-    res.json({ success: true, data: mockDepartments });
+    });
+
+    const depsWithCounts = departments.map(dept => ({
+      ...dept,
+      student_count: dept._count.students,
+      faculty_count: dept._count.faculty,
+      batch_count: dept._count.batches
+    }));
+    
+    res.json({ success: true, data: depsWithCounts });
+  } catch (error) {
+    console.error('[AdminController] Error listing departments:', error);
+    res.status(500).json({ success: false, error: 'Failed to list departments' });
   }
 };
 
 exports.createDepartment = async (req, res) => {
   try {
     const { name, code, description } = req.body;
-    if (!name) {
-      return res.status(400).json({ success: false, error: 'Name is required' });
+    if (!name || !code) {
+      return res.status(400).json({ success: false, error: 'Name and code are required' });
     }
     
-    const id = crypto.randomUUID();
-    const now = new Date();
+    const department = await prisma.department.create({
+      data: {
+        name,
+        code,
+        description: description || null
+      }
+    });
     
-    await prisma.$executeRaw`
-      INSERT INTO departments (id, name, code, description, created_at, updated_at)
-      VALUES (${id}::uuid, ${name}, ${code}, ${description}, ${now}, ${now})
-    `;
-    
-    const department = await prisma.$queryRaw`
-      SELECT * FROM departments WHERE id = ${id}::uuid
-    `;
-    
-    res.status(201).json({ success: true, data: department[0] });
+    res.status(201).json({ success: true, data: department });
   } catch (error) {
     console.error('[AdminController] Error creating department:', error);
-    if (error.code === '23505') {
-      res.status(400).json({ success: false, error: 'Department name or code already exists' });
-    } else {
-      res.status(500).json({ success: false, error: 'Failed to create department' });
-    }
+    res.status(500).json({ success: false, error: 'Failed to create department' });
   }
 };
 
@@ -912,30 +854,20 @@ exports.updateDepartment = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, code, description } = req.body;
-    const now = new Date();
     
-    await prisma.$executeRaw`
-      UPDATE departments 
-      SET name = ${name}, code = ${code}, description = ${description}, updated_at = ${now}
-      WHERE id = ${id}::uuid
-    `;
+    const department = await prisma.department.update({
+      where: { id },
+      data: {
+        name,
+        code,
+        description: description || null
+      }
+    });
     
-    const department = await prisma.$queryRaw`
-      SELECT * FROM departments WHERE id = ${id}::uuid
-    `;
-    
-    if (department.length === 0) {
-      return res.status(404).json({ success: false, error: 'Department not found' });
-    }
-    
-    res.json({ success: true, data: department[0] });
+    res.json({ success: true, data: department });
   } catch (error) {
     console.error('[AdminController] Error updating department:', error);
-    if (error.code === '23505') {
-      res.status(400).json({ success: false, error: 'Department name or code already exists' });
-    } else {
-      res.status(500).json({ success: false, error: 'Failed to update department' });
-    }
+    res.status(500).json({ success: false, error: 'Failed to update department' });
   }
 };
 
@@ -943,30 +875,22 @@ exports.deleteDepartment = async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Check if department has associated students or faculty
-    const associations = await prisma.$queryRaw`
-      SELECT 
-        (SELECT COUNT(*) FROM students WHERE "departmentId" = ${id}::uuid) as student_count,
-        (SELECT COUNT(*) FROM faculty WHERE department_id = ${id}::uuid) as faculty_count,
-        (SELECT COUNT(*) FROM "Batch" WHERE "departmentId" = ${id}::uuid) as batch_count
-    `;
-    
-    const { student_count, faculty_count, batch_count } = associations[0];
-    
-    if (Number(student_count) > 0 || Number(faculty_count) > 0 || Number(batch_count) > 0) {
+    const [scount, fcount, bcount] = await Promise.all([
+      prisma.student.count({ where: { departmentId: id } }),
+      prisma.faculty.count({ where: { department_id: id } }),
+      prisma.batch.count({ where: { departmentId: id } })
+    ]);
+      
+    if (scount > 0 || fcount > 0 || bcount > 0) {
       return res.status(400).json({ 
         success: false, 
         error: 'Cannot delete department with associated students, faculty, or batches' 
       });
     }
     
-    const result = await prisma.$executeRaw`
-      DELETE FROM departments WHERE id = ${id}::uuid
-    `;
-    
-    if (result === 0) {
-      return res.status(404).json({ success: false, error: 'Department not found' });
-    }
+    await prisma.department.delete({
+      where: { id }
+    });
     
     res.json({ success: true, message: 'Department deleted successfully' });
   } catch (error) {

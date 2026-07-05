@@ -1,16 +1,26 @@
 const prisma = require('../lib/prisma');
+const crypto = require('crypto');
+const SPPUService = require('../services/sppuService');
 
 exports.scanQR = async (req, res) => {
   try {
-    const { sessionId } = req.body;
+    const { sessionId, sig, exp } = req.body;
     const studentId = req.user.student.id;
     
     console.log('[scanQR] Request:', { sessionId, studentId });
     
-    if (!sessionId) {
-      return res.status(400).json({ success: false, message: 'Missing sessionId' });
+    if (!sessionId || !sig || !exp) {
+      return res.status(400).json({ success: false, message: 'Missing required QR fields' });
     }
     
+    // Verify HMAC Signature
+    const payload = `${sessionId}:${exp}`;
+    const expectedSig = crypto.createHmac('sha256', process.env.JWT_SECRET || 'secret').update(payload).digest('hex');
+    
+    if (sig !== expectedSig) {
+      return res.status(400).json({ success: false, message: 'Invalid or forged QR code' });
+    }
+
     // Validate sessionId format (should be UUID)
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuidRegex.test(sessionId)) {
@@ -76,15 +86,24 @@ exports.scanQR = async (req, res) => {
     
     console.log('[scanQR] Course matched:', matchedCourse.name);
     
-    // Mark attendance (status: PRESENT)
-    const attendance = await prisma.attendance.create({
-      data: {
+    // Mark attendance (status: PRESENT) using upsert to avoid race conditions
+    const attendance = await prisma.attendance.upsert({
+      where: {
+        student_id_qrSessionId: {
+          student_id: studentId,
+          qrSessionId: sessionId
+        }
+      },
+      update: {
+        status: 'PRESENT'
+      },
+      create: {
         student_id: studentId,
         course_id: matchedCourse.id,
         date: qrSession.date,
         status: 'PRESENT',
         qrSessionId: sessionId,
-      },
+      }
     });
     
     console.log('[scanQR] Attendance marked successfully:', attendance.id);
@@ -577,21 +596,29 @@ exports.getAnalytics = async (req, res) => {
     const absent = attendanceRecords.filter(r => r.status === 'ABSENT').length;
     const late = attendanceRecords.filter(r => r.status === 'LATE').length;
     const overallAttendance = total > 0 ? Math.round((present / total) * 100) : 0;
+    
+    const neededForSafety = SPPUService.classesNeededForSafety(present, total);
+    const canMiss = SPPUService.classesCanMiss(present, total);
+
     const courseStats = {};
     attendanceRecords.forEach(r => {
       const code = r.course?.code || r.course_id;
       if (!courseStats[code]) {
-        courseStats[code] = { name: r.course?.name || '', code, total: 0, present: 0, absent: 0, late: 0 };
+        courseStats[code] = { id: r.course_id, name: r.course?.name || '', code, total: 0, present: 0, absent: 0, late: 0 };
       }
       courseStats[code].total++;
       if (r.status === 'PRESENT') courseStats[code].present++;
       if (r.status === 'ABSENT') courseStats[code].absent++;
       if (r.status === 'LATE') courseStats[code].late++;
     });
+    
     const courses = Object.values(courseStats).map(c => ({
       ...c,
-      attendance: c.total > 0 ? Math.round((c.present / c.total) * 100) : 0
+      attendance: c.total > 0 ? Math.round((c.present / c.total) * 100) : 0,
+      neededForSafety: SPPUService.classesNeededForSafety(c.present, c.total),
+      canMiss: SPPUService.classesCanMiss(c.present, c.total)
     }));
+
     const now = new Date();
     const monthlyData = [];
     for (let i = 5; i >= 0; i--) {
@@ -622,6 +649,8 @@ exports.getAnalytics = async (req, res) => {
       success: true,
       data: {
         overallAttendance,
+        neededForSafety,
+        canMiss,
         present,
         absent,
         late,
